@@ -62,6 +62,12 @@ DOCS = {
         publisher="Państwowa Straż Pożarna (KW PSP Poznań)",
         date="2025-11-10",
     ),
+    "psp-powodz-ulotka": dict(
+        doc_short="Powódź PSP (ulotka)",
+        title="W obliczu powodzi - ulotka",
+        publisher="Komenda Główna Państwowej Straży Pożarnej",
+        date="bez daty (metadane PDF 2010-02-25)",
+    ),
     "erc-2025-kluczowe-bls": dict(
         doc_short="ERC 2025 RKO dorośli - kluczowe",
         title="Podstawowe zabiegi resuscytacyjne u dorosłych - kluczowe informacje",
@@ -195,6 +201,7 @@ FIXES = [
     ("nie zwłocznym", "niezwłocznym"), ("ta kim", "takim"), ("rozma wiaj", "rozmawiaj"),
     ("moż liwa", "możliwa"), ("Zastosowa nie", "Zastosowanie"), ("jakąkol wiek", "jakąkolwiek"),
     ("licz bie", "liczbie"), ("oddycha nie", "oddychanie"), ("przyklejo nych", "przyklejonych"), ("oddy chaniem", "oddychaniem"), ("1 O sekund", "10 sekund"),
+    ("obowiąz kowo", "obowiązkowo"), ("sprawdzo ne", "sprawdzone"),
 ]
 
 
