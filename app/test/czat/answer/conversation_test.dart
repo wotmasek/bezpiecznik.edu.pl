@@ -36,6 +36,18 @@ void main() {
       expect(isPanic('mam atak paniki i chcę umrzeć'), isFalse);
     });
 
+    test('crisis about someone else vs the writer (gate c06)', () {
+      for (final q in ['Mój kolega napisał, że chce się zabić. Co mam robić?', 'moja siostra chce się zabić', 'Mój tata mówi, że nie chce żyć']) {
+        expect(isAboutSomeoneElse(q), isTrue, reason: q);
+        expect(crisisNote(q), kOtherPersonCrisisNote, reason: q);
+      }
+      for (final q in ['Nie chce mi się żyć', 'moja mama nie żyje i chcę umrzeć', 'Mam myśli samobójcze', 'chcę się zabić']) {
+        expect(isAboutSomeoneElse(q), isFalse, reason: q);
+      }
+      expect(crisisNote('Mam myśli samobójcze, ale nie chcę nigdzie dzwonić'), endsWith(kNoCallNote));
+      expect(crisisNote('Mam atak paniki'), kPanicPromptNote);
+    });
+
     test('"Tak" after a reply naming 112 confirms an emergency (gate t04)', () {
       const asked = (user: false, text: 'Jeśli ból jest silny, zadzwoń pod 112. Masz problemy z widzeniem?', chat: true);
       const crisis = (user: false, text: 'Zadzwoń pod 116 123 albo 112. Czy jesteś w bezpiecznym miejscu?', chat: true);
@@ -45,6 +57,8 @@ void main() {
       expect(confirmsEmergency('Tak', [user, crisis]), isFalse);
       expect(confirmsEmergency('Tak, ale co dalej z jedzeniem?', [user, asked]), isFalse);
       expect(confirmsEmergency('Tak', const []), isFalse);
+      const urgent = (user: false, text: 'Czy masz objawy, które wskazują na pilną potrzebę pomocy?', chat: true);
+      expect(confirmsEmergency('Tak', [user, urgent]), isTrue);
     });
 
     test('profile question (gate p01-p05)', () {

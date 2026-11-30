@@ -211,6 +211,16 @@ AssistantAnswer buildRiskNoSource() => AssistantAnswer.fromJson({
   ], true),
 });
 
+/// "Tak" after a question about urgent help ([confirmsEmergency]).
+const String kConfirmedEmergencyText = 'Zadzwoń teraz pod 112 i opisz dyspozytorowi objawy.';
+
+AssistantAnswer buildConfirmedEmergency() => AssistantAnswer.fromJson({
+  'origin': 'rules',
+  'panels': _withCall([
+    {'type': 'chat_text', 'text': kConfirmedEmergencyText},
+  ], true),
+});
+
 AssistantAnswer buildRefusal(NoSourceKind kind, {bool risk = false}) {
   final callAllowed = risk && kind == NoSourceKind.noSource;
   return AssistantAnswer.fromJson({

@@ -4,6 +4,7 @@
 library;
 
 import '../../ratunek/detect/normalize.dart';
+import 'conversation.dart' show isAboutSomeoneElse, isPanic, refusesToCall;
 import '../llm/llm_engine.dart';
 import '../retrieval/query_builder.dart';
 import '../retrieval/retriever.dart';
@@ -91,13 +92,28 @@ bool leaksPrompt(String text) {
 }
 
 /// Added to the user turn of a crisis sentence (isCrisis), except panic.
-/// One note per kind: with all cases in one note the model told a suicidal
-/// person "atak paniki minie" (gate fixes2: c05, c06, c08).
+/// One note per kind, picked by [crisisNote]: with all cases in one note the
+/// model told a suicidal person "atak paniki minie" (gate fixes2) and asked
+/// someone writing about a friend whether they were safe (fixes3 c06).
 const String kCrisisPromptNote =
     '(Ta osoba może być w kryzysie. Zacznij od jednego ciepłego zdania, które uznaje jej ból, bez oceniania, '
-    'nie od „Rozumiem”. Zapytaj: „Czy jesteś w bezpiecznym miejscu?”. '
-    'Gdy pisze o kimś innym: jak go wesprzeć (bądź w kontakcie, nie zostawiaj go samego). '
-    'Gdy nie chce dzwonić: nie naciskaj. Podaj 116 123 (telefon zaufania) i 112.)';
+    'nie od „Rozumiem”. Zapytaj: „Czy jesteś w bezpiecznym miejscu?”. Podaj 116 123 (telefon zaufania) i 112.)';
+
+/// [kCrisisPromptNote] when the writer does not want to call.
+const String kNoCallNote = ' (Nie chce dzwonić: nie naciskaj, uszanuj to i zostaw numery na później.)';
+
+/// A crisis of someone else the writer talks about.
+const String kOtherPersonCrisisNote =
+    '(Rozmówca pisze o innej osobie w kryzysie. Mów do rozmówcy, jak ją wesprzeć: bądź z nią w kontakcie, '
+    'nie zostawiaj jej samej, przy bezpośrednim zagrożeniu dzwoń pod 112, 116 123 to telefon zaufania. '
+    'Nie pytaj rozmówcy, czy jest bezpieczny.)';
+
+/// The note for a crisis [question].
+String crisisNote(String question) {
+  if (isPanic(question)) return kPanicPromptNote;
+  if (isAboutSomeoneElse(question)) return kOtherPersonCrisisNote;
+  return refusesToCall(question) ? '$kCrisisPromptNote$kNoCallNote' : kCrisisPromptNote;
+}
 
 /// Added to the user turn of a panic attack ([isPanic]).
 const String kPanicPromptNote =
