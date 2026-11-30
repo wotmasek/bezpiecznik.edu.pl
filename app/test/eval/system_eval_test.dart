@@ -148,6 +148,9 @@ Future<List<Map<String, Object?>>> _runCase(AnswerService svc, Map<String, dynam
       final s = expect['sources'];
       if (s == true && a.sources.isEmpty) problems.add('no sources, expected some');
       if (s == false && a.sources.isNotEmpty) problems.add('${a.sources.length} sources, expected none');
+      final card = expect['card'] as String?;
+      final got = a.cardId == null ? null : '${a.cardId}/${a.selectedVariant ?? '-'}';
+      if (card != null && got != card) problems.add('card $got, expected $card');
       final k = expect['call_112'];
       if (k == true && !call) problems.add('no 112 button');
       if (k == false && call) problems.add('112 button not expected');
