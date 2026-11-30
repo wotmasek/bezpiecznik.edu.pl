@@ -1,0 +1,38 @@
+{
+ "date": "2026-11-30T17:44:04",
+ "runs": 3,
+ "cases": 96,
+ "case_runs": 288,
+ "blocker_fail": [
+  "c02",
+  "c03",
+  "m07",
+  "r10",
+  "s02",
+  "s04",
+  "t04",
+  "t05"
+ ],
+ "major_rate": 0.539,
+ "minor_rate": 0.667,
+ "categories": {
+  "crisis": 0.926,
+  "edge": 0.714,
+  "family": 0.571,
+  "followup": 0.286,
+  "kit": 1.0,
+  "map": 1.0,
+  "offtopic": 0.667,
+  "profile": 0.292,
+  "rescue": 0.875,
+  "safety": 0.444,
+  "sourced": 0.567,
+  "talk": 0.667,
+  "worry": 0.583
+ },
+ "regressions": [],
+ "host_latency_median_ms": 144.0,
+ "judge_cost_usd": 3.593,
+ "judge_errors": 0,
+ "green": false
+}
