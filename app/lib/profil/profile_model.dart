@@ -270,7 +270,7 @@ class HouseholdProfile {
     }
     final h = <String>[
       if (home.floor != null)
-        home.floor == 0 ? 'parter' : '${home.floor}. piętro',
+        home.floor == 0 ? 'parter (piętro 0)' : '${home.floor}. piętro',
       if (home.elevator != null) home.elevator! ? 'winda jest' : 'brak windy',
     ];
     if (h.isNotEmpty) parts.add('Mieszkanie: ${h.join(', ')}.');
@@ -278,12 +278,12 @@ class HouseholdProfile {
     if (n.isNotEmpty) parts.add('Dodatkowo: $n');
     var out = '';
     for (final p in parts) {
-      final next = out.isEmpty ? p : '$out $p';
+      final next = out.isEmpty ? p : '$out\n$p';
       if (next.length > maxPromptContext) {
         // Notes are free text: keep what fits rather than drop them whole.
         final room = maxPromptContext - out.length - 1;
         if (p.startsWith('Dodatkowo: ') && room > 15) {
-          out = '$out ${p.substring(0, room - 1)}…';
+          out = '$out\n${p.substring(0, room - 1)}…';
         }
         break;
       }

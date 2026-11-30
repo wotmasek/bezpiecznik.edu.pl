@@ -56,6 +56,12 @@ void main() {
   });
 
   group('cleanAnswerText', () {
+    test('garbled help line becomes 116 123, 116 111 stays', () {
+      for (final g in ['116 lub 123', '116-123', '116123', '116 i 123', '116, 123']) {
+        expect(cleanAnswerText('Zadzwoń pod $g.'), 'Zadzwoń pod 116 123.', reason: g);
+      }
+      expect(cleanAnswerText('Dzieci: 116 111.'), 'Dzieci: 116 111.');
+    });
     test('drops a leading "Rozumiem, że" and keeps the rest', () {
       expect(cleanAnswerText('Rozumiem, że czujesz lęk. Co się stało?'), 'Czujesz lęk. Co się stało?');
       expect(cleanAnswerText('Oczywiście. Weź wodę [1].'), 'Weź wodę [1].');

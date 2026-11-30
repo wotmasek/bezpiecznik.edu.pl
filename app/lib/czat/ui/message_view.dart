@@ -13,10 +13,14 @@ const String copyLabel = 'Kopiuj';
 /// One message of the list: user bubble on the right (bg-200, radius 18, max
 /// 80% wide), assistant content on the full width on the left.
 class MessageView extends StatelessWidget {
-  const MessageView({super.key, required this.message, required this.onAnswerChanged});
+  const MessageView({super.key, required this.message, required this.onAnswerChanged, this.latest = true});
 
   final ChatMessage message;
   final ValueChanged<AssistantAnswer> onAnswerChanged;
+
+  /// The latest assistant message: only it offers "Pokaż więcej" (a
+  /// "Kontynuuj." for an older answer would continue the wrong one).
+  final bool latest;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +63,7 @@ class MessageView extends StatelessWidget {
       case MessageStatus.done:
         final answer = message.answer;
         if (answer == null) return const SizedBox.shrink();
-        return TemplateRenderer(answer: answer, onChanged: onAnswerChanged);
+        return TemplateRenderer(answer: latest ? answer : answer.copyWith(truncated: false), onChanged: onAnswerChanged);
     }
   }
 

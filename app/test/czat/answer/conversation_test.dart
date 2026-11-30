@@ -118,7 +118,7 @@ void main() {
       expect(req.messages.first.content, 'Pytanie: Poklocilem sie z mama');
       expect(req.messages[1].role, LlmRole.assistant);
       expect(req.conversationId, 'c');
-      expect(req.systemPrompt, contains('Profil domu rozmówcy: Domownicy: 1 dziecko.'));
+      expect(req.systemPrompt, contains('Profil domu rozmówcy:\n- Domownicy: 1 dziecko.'));
     });
 
     test('empty profile is said in the prompt', () async {

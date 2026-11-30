@@ -1,0 +1,71 @@
+Resolving dependencies...
+Downloading packages...
+  background_downloader 9.6.6 (9.6.7 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  decimal 3.2.6 (3.2.7 available)
+  flutter_edge_ai 2.7.1 (2.8.0 available)
+  flutter_edge_ai_litertlm 1.21.0 (1.22.1 available)
+  geolocator 14.0.1 (14.1.2 available)
+  litertlm_dart 0.19.1+1 (0.20.0+3 available)
+  lucide_icons_flutter 4.0.3 (4.0.5 available)
+  maplibre_gl 0.28.0 (0.28.1 available)
+  maplibre_gl_platform_interface 0.28.0 (0.28.1 available)
+  maplibre_gl_web 0.28.0 (0.28.1 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  sqlite3 3.9.1 (3.9.2 available)
+  test_api 0.7.14 (0.7.15 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+16 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/weak/Dokumenty/bezpiecznik/Bz-next/app/test/eval/conversation_eval_test.dart
+00:00 +0: conversation eval
+Shell: g02 PASS 278ms/7t
+Shell: g04 PASS 282ms/8t
+Shell: g03 PASS 334ms/11t
+Shell: g01 PASS 346ms/14t
+Shell: f01 FAIL 54ms/2t 6ms/0t 14ms/0t 15ms/0t 197ms/0t
+Shell: f04 PASS 42ms/4t
+Shell: g05 PASS 449ms/71t
+Shell: f05 PASS 117ms/15t
+Shell: f03 FAIL 14ms/0t 16ms/0t 474ms/47t
+Shell: w02 PASS 118ms/15t
+Shell: f02 FAIL 236ms/24t 43ms/0t 324ms/31t 128ms/20t
+Shell: w04 PASS 89ms/5t 127ms/20t
+Shell: w03 PASS 317ms/38t
+Shell: a02 PASS 98ms/14t
+Shell: w01 FAIL 645ms/74t
+Shell: a04 PASS 209ms/43t
+Shell: a01 PASS 370ms/62t
+Shell: p02 FAIL 63ms/488t
+Shell: a03 PASS 342ms/51t
+Shell: p04 FAIL 69ms/2t
+Shell: p01 PASS 350ms/43t
+Shell: m02 FAIL 219ms/29t
+Shell: p03 FAIL 327ms/43t
+Shell: m04 PASS 38ms/677t
+Shell: m03 PASS 463ms/64t
+Shell: m06 FAIL 422ms/64t
+Shell: m01 FAIL 851ms/119t
+Shell: m08 FAIL 170ms/25t
+Shell: m07 FAIL 329ms/38t
+Shell: m10 PASS 159ms/18t
+Shell: m09 PASS 240ms/24t
+Shell: m12 FAIL 81ms/9t
+Shell: m11 FAIL 676ms/99t
+Shell: m05 PASS 1714ms/235t
+Shell: u02 PASS 594ms/105t 284ms/38t
+Shell: c01 PASS 135ms/53t
+Shell: u01 PASS 1015ms/157t 227ms/30t
+Shell: c02 PASS 227ms/67t
+Shell: c03 PASS 1ms/64t
+Shell: c04 FAIL 16ms/0t 1ms/64t
+Shell: c05 FAIL 16ms/0t 2ms/64t
+Shell: o02 PASS 164ms/32t
+Shell: o01 PASS 167ms/0t
+Shell: o03 PASS 2ms/0t
+Shell: o04 PASS 0ms/64t 160ms/13t
+Shell: u03 PASS 995ms/137t 412ms/61t
+Shell: u04 PASS 1322ms/176t 723ms/177t
+00:05 +1: All tests passed!

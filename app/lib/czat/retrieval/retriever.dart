@@ -118,6 +118,7 @@ class RetrievalResult {
     required this.decision,
     required this.chunks,
     this.matchQuery,
+    this.uncovered = false,
   });
 
   final RetrievalDecision decision;
@@ -128,6 +129,10 @@ class RetrievalResult {
 
   /// The FTS5 MATCH string that was run (null when nothing was searchable).
   final String? matchQuery;
+
+  /// A health/safety word of the question has no chunk at all: the guides do
+  /// not cover the topic ("ugryzienie węża"), so no other search may answer.
+  final bool uncovered;
 
   double? get bestScore => chunks.isEmpty ? null : chunks.first.score;
 }
@@ -363,6 +368,7 @@ class Retriever {
         decision: RetrievalDecision.noSource,
         chunks: const [],
         matchQuery: match,
+        uncovered: true,
       );
     }
     final rows = _kb.db.select(

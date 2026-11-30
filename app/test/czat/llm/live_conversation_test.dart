@@ -55,6 +55,33 @@ void main() {
     expect(h.opened.single.sent.single.map((m) => m.content), ['Pytanie 1']);
   });
 
+  test('prime runs once on a prepared chat; the first turn continues it', () async {
+    final h = _Harness();
+    var primes = 0;
+    Future<void> prime(_Chat c) async => primes++;
+    await h.live.prepare(live(const []));
+    await h.live.prime(prime);
+    await h.live.prepare(live(const [])); // a second warm-up of the same chat
+    await h.live.prime(prime);
+    expect(primes, 1);
+    expect(await h.live.run(live(const [u1])).join(), 'Odpowiedź');
+    expect(h.live.lastReused, isTrue);
+    expect(h.opened, hasLength(1));
+    expect(h.opened.single.sent, [const [u1]]);
+    await h.live.prime(prime); // used chat: never primed again
+    expect(primes, 1);
+  });
+
+  test('a failing prime closes the chat; the next turn reopens with the history', () async {
+    final h = _Harness();
+    await h.live.prepare(live(const []));
+    await expectLater(h.live.prime((_) async => throw StateError('x')), throwsStateError);
+    expect(h.opened.single.closed, isTrue);
+    await h.live.run(live(const [u1])).join();
+    expect(h.live.lastReused, isFalse);
+    expect(h.opened, hasLength(2));
+  });
+
   test('prepare for another chat closes the open one', () async {
     final h = _Harness();
     await h.live.run(live([u1])).drain<void>();

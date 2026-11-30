@@ -25,6 +25,7 @@ import '../ui/answer_service.dart';
 import 'answer_builder.dart';
 import 'answer_prompt.dart';
 import 'conversation.dart';
+import 'diacritics.dart';
 
 typedef SearchFn = Future<RetrievalResult> Function(String question);
 
@@ -131,7 +132,8 @@ class PipelineAnswerService implements AnswerService {
       // "Alarm / schron" quick action: ask for the alarm signals and add the
       // nearest-shelter map card to whatever the answer gives.
       final alarm = isAlarmQuickAction(question);
-      if (alarm) question = kAlarmQuery;
+      // "Dzieki" without Polish letters was read as "dzieci" (Mi 9T Pro).
+      question = alarm ? kAlarmQuery : restoreDiacritics(question);
       // A personal crisis (suicidal thoughts, self-harm, panic) is a risk turn
       // that never goes to the guides: the keyword search turned "atak
       // paniki" into an air-raid evacuation.

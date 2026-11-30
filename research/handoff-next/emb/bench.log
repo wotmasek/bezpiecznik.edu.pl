@@ -1,0 +1,27 @@
+EMB: t=1796043406801 rss_mb=1372 llm_load_ms=10725
+EMB: t=1796043413840 rss_mb=1788 round=A1 prime_ms=7033
+EMB: t=1796043432517 rss_mb=1781 round=A1 q="Jak przygotować się na brak prądu?" embed_ms=-1 pre_ms=51 ttft_ms=5806 total_ms=18674 chunks=3 out_chars=464 decode_cps=36.1 answer=Przygotowanie na brak prądu obejmuje: /  / 1.  Przygotowanie alternatywnych źródeł światła (latarki z zapasem baterii), 
+EMB: t=1796043438335 rss_mb=1778 round=A1 q="A ile wody?" embed_ms=-1 pre_ms=2 ttft_ms=3971 total_ms=5817 chunks=3 out_chars=74 decode_cps=40.1 answer=Przygotuj zapasy wody na minimum 3 dni [2]. Chcesz więcej o zapasach wody?
+EMB: t=1796043439571 rss_mb=1779 round=A1 q="Dzięki" embed_ms=-1 pre_ms=10 ttft_ms=955 total_ms=1234 chunks=0 out_chars=9 decode_cps=32.3 answer=Dziękuję.
+EMB: t=1796043452170 rss_mb=1776 round=A1 q="Co robić, gdy usłyszę syreny alarmowe?" embed_ms=-1 pre_ms=7 ttft_ms=4789 total_ms=12598 chunks=3 out_chars=248 decode_cps=31.8 answer=Usłysz syreny alarmowe: /  / 1.  Zatrzymaj się i uspokój się [1]. / 2.  Słuchaj komunikatów z mediów lub radia [1]. / 3.
+EMB: t=1796043453631 rss_mb=1951 emb_load_ms=1457 backend=PreferredBackend.cpu
+EMB: t=1796043500901 rss_mb=2049 chunks=99 embed_all_ms=47267
+EMB: t=1796043510221 rss_mb=2051 questions=72 query_ms_median=127 p90=129 max=158
+EMB: t=1796043516264 rss_mb=2162 round=B1 prime_ms=5877
+EMB: t=1796043534348 rss_mb=2153 round=B1 q="Jak przygotować się na brak prądu?" embed_ms=202 pre_ms=213 ttft_ms=5146 total_ms=18083 chunks=3 out_chars=464 decode_cps=35.9 answer=Przygotowanie na brak prądu obejmuje: /  / 1.  Przygotowanie alternatywnych źródeł światła (latarki z zapasem baterii), 
+EMB: t=1796043540603 rss_mb=2153 round=B1 q="A ile wody?" embed_ms=140 pre_ms=143 ttft_ms=4365 total_ms=6254 chunks=3 out_chars=74 decode_cps=39.2 answer=Przygotuj zapasy wody na minimum 3 dni [2]. Chcesz więcej o zapasach wody?
+EMB: t=1796043541961 rss_mb=2153 round=B1 q="Dzięki" embed_ms=131 pre_ms=133 ttft_ms=1097 total_ms=1357 chunks=0 out_chars=9 decode_cps=34.6 answer=Dziękuję.
+EMB: t=1796043554309 rss_mb=2155 round=B1 q="Co robić, gdy usłyszę syreny alarmowe?" embed_ms=131 pre_ms=138 ttft_ms=4406 total_ms=12347 chunks=3 out_chars=248 decode_cps=31.2 answer=Usłysz syreny alarmowe: /  / 1.  Zatrzymaj się i uspokój się [1]. / 2.  Słuchaj komunikatów z mediów lub radia [1]. / 3.
+EMB: t=1796043554433 rss_mb=1985 emb_closed
+EMB: t=1796043558759 rss_mb=1566 round=A2 prime_ms=4324
+EMB: t=1796043576901 rss_mb=1566 round=A2 q="Jak przygotować się na brak prądu?" embed_ms=-1 pre_ms=2 ttft_ms=5071 total_ms=18142 chunks=3 out_chars=464 decode_cps=35.5 answer=Przygotowanie na brak prądu obejmuje: /  / 1.  Przygotowanie alternatywnych źródeł światła (latarki z zapasem baterii), 
+EMB: t=1796043583106 rss_mb=1566 round=A2 q="A ile wody?" embed_ms=-1 pre_ms=2 ttft_ms=4307 total_ms=6204 chunks=3 out_chars=74 decode_cps=39.0 answer=Przygotuj zapasy wody na minimum 3 dni [2]. Chcesz więcej o zapasach wody?
+EMB: t=1796043584370 rss_mb=1566 round=A2 q="Dzięki" embed_ms=-1 pre_ms=2 ttft_ms=999 total_ms=1263 chunks=0 out_chars=9 decode_cps=34.1 answer=Dziękuję.
+EMB: t=1796043596625 rss_mb=1566 round=A2 q="Co robić, gdy usłyszę syreny alarmowe?" embed_ms=-1 pre_ms=6 ttft_ms=4295 total_ms=12254 chunks=3 out_chars=248 decode_cps=31.2 answer=Usłysz syreny alarmowe: /  / 1.  Zatrzymaj się i uspokój się [1]. / 2.  Słuchaj komunikatów z mediów lub radia [1]. / 3.
+EMB: t=1796043597230 rss_mb=1885 emb_load_ms=604 backend=PreferredBackend.cpu
+EMB: t=1796043601609 rss_mb=1810 round=B2 prime_ms=4377
+EMB: t=1796043620028 rss_mb=1886 round=B2 q="Jak przygotować się na brak prądu?" embed_ms=223 pre_ms=228 ttft_ms=5233 total_ms=18418 chunks=3 out_chars=464 decode_cps=35.2 answer=Przygotowanie na brak prądu obejmuje: /  / 1.  Przygotowanie alternatywnych źródeł światła (latarki z zapasem baterii), 
+EMB: t=1796043626409 rss_mb=1886 round=B2 q="A ile wody?" embed_ms=141 pre_ms=150 ttft_ms=4475 total_ms=6380 chunks=3 out_chars=74 decode_cps=38.8 answer=Przygotuj zapasy wody na minimum 3 dni [2]. Chcesz więcej o zapasach wody?
+EMB: t=1796043627814 rss_mb=1886 round=B2 q="Dzięki" embed_ms=135 pre_ms=140 ttft_ms=1137 total_ms=1404 chunks=0 out_chars=9 decode_cps=33.7 answer=Dziękuję.
+EMB: t=1796043640267 rss_mb=1886 round=B2 q="Co robić, gdy usłyszę syreny alarmowe?" embed_ms=137 pre_ms=145 ttft_ms=4457 total_ms=12451 chunks=3 out_chars=248 decode_cps=31.0 answer=Usłysz syreny alarmowe: /  / 1.  Zatrzymaj się i uspokój się [1]. / 2.  Słuchaj komunikatów z mediów lub radia [1]. / 3.
+EMB: t=1796043640597 rss_mb=833 done

@@ -64,9 +64,11 @@ const String kCrisisPromptNote =
     'Przy panice zaproponuj spokojny, powolny oddech. Zapytaj: „Czy jesteś w bezpiecznym miejscu?”. '
     'Podaj 116 123 (telefon zaufania) i 112.)';
 
-/// The system prompt with the profile facts.
+/// The system prompt with the profile facts, one bullet per fact (p04: the
+/// floor in a run-on sentence was ignored).
 String answerSystemPrompt({String profile = ''}) {
-  final p = profile.trim().isEmpty ? 'Profil domu: pusty.' : 'Profil domu rozmówcy: ${profile.trim()}';
+  final facts = profile.trim().split('\n').where((l) => l.trim().isNotEmpty);
+  final p = facts.isEmpty ? 'Profil domu: pusty.' : 'Profil domu rozmówcy:\n${facts.map((l) => '- ${l.trim()}').join('\n')}';
   return kSystemPrompt.replaceFirst('\n\nStyl:', '\n$p\n\nStyl:');
 }
 

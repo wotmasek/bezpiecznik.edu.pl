@@ -3,6 +3,9 @@ import 'package:bezpiecznik/czat/templates/form_panel.dart';
 import 'package:bezpiecznik/czat/templates/panel_model.dart';
 import 'package:bezpiecznik/czat/templates/template_registry.dart';
 import 'package:bezpiecznik/czat/templates/template_renderer.dart';
+import 'package:bezpiecznik/czat/data/chat_store.dart' show ChatRole;
+import 'package:bezpiecznik/czat/ui/chat_controller.dart';
+import 'package:bezpiecznik/czat/ui/message_view.dart';
 import 'package:bezpiecznik/wspolne/theme/bz_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,5 +56,27 @@ void main() {
     await t.tap(find.byKey(const Key('show-more')));
     expect(sent, ['Kontynuuj.']);
     expect(changed.single.truncated, isFalse);
+  });
+
+  testWidgets('only the latest answer offers the button', (t) async {
+    Future<void> view(bool latest) => t.pumpWidget(
+      ProviderScope(
+        overrides: [templateRegistryProvider.overrideWithValue(TemplateRegistry.withDefaults())],
+        child: MaterialApp(
+          theme: buildBzTheme(),
+          home: Scaffold(
+            body: MessageView(
+              latest: latest,
+              onAnswerChanged: (_) {},
+              message: ChatMessage(id: 'a', role: ChatRole.assistant, createdAt: DateTime(2026), answer: text.copyWith(truncated: true)),
+            ),
+          ),
+        ),
+      ),
+    );
+    await view(false);
+    expect(find.text('Pokaż więcej'), findsNothing);
+    await view(true);
+    expect(find.text('Pokaż więcej'), findsOneWidget);
   });
 }

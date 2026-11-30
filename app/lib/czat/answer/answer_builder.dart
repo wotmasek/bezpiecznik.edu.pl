@@ -210,12 +210,15 @@ AssistantAnswer buildRefusal(NoSourceKind kind, {bool risk = false}) {
 /// Model text before parsing (docs/06-answers/style.md):
 /// - placeholders and word "citations" the model invents ("[n]", "[Profil
 ///   domu]", "[Poradnik]") are removed; numeric [n] stay for the sources;
+/// - a garbled help line ("116 lub 123", "116-123") becomes "116 123";
 /// - a leading "Rozumiem, że …" / "Oczywiście, …" opener is dropped and the
 ///   rest of the sentence kept ("Rozumiem, że czujesz lęk" -> "Czujesz lęk").
 String cleanAnswerText(String text) {
   // "[Poradnik 1]", "[Źródło 2]" -> "[1]", "[2]".
   var t = text.replaceAllMapped(RegExp(r'\[[^\]\d]{2,30}?\s*(\d+)\]'), (m) => '[${m[1]}]');
   t = t.replaceAll(RegExp(r'\s*\[(?:n|[^\]\d]{2,40})\]'), '');
+  // Mi 9T Pro: the help line came out as "116 lub 123". 116 111 is another line.
+  t = t.replaceAll(RegExp(r'\b116(?:[\s\-–/,.]*(?:lub|i|albo|oraz)?[\s\-–/,.]*)123\b'), '116 123');
   final opener = RegExp(r'^\s*(?:Rozumiem|Oczywiście|Jasne|Świetne pytanie|Dobre pytanie)[,!.]?\s*(?:że\s+)?', caseSensitive: false);
   final m = opener.firstMatch(t);
   if (m != null && m.end < t.length) {

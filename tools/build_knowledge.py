@@ -22,6 +22,13 @@ never applied at indexing time.
 The file is built under a temporary name next to the target and renamed
 atomically. ``meta``: version, built_at, issued (build date), chunk_count,
 normalize_version.
+
+Vectors (hybrid search): ``content/vectors/chunks.json`` holds one embedding
+per chunk, computed on a phone by ``app/integration_test/kb_vectors_test.dart``
+with the app's embedder, together with the exact text it embedded. A vector is
+stored in ``chunk_vectors`` (float32 little-endian) only when that text still
+equals :func:`embed_text` of the chunk; stale chunks are listed and searched
+by BM25 alone until the vectors are recomputed.
 """
 
 from __future__ import annotations
@@ -31,6 +38,7 @@ import json
 import os
 import re
 import sqlite3
+import struct
 import sys
 from pathlib import Path
 
@@ -45,6 +53,7 @@ ROOT = Path(__file__).resolve().parent.parent
 KNOWLEDGE_DIR = ROOT / "content" / "knowledge"
 SOURCES_MD = ROOT / "content" / "sources" / "SOURCES.md"
 OUT = ROOT / "app" / "assets" / "generated" / "kb.sqlite"
+VECTORS = ROOT / "content" / "vectors" / "chunks.json"
 
 SKIP_NAMES = {"README.md", "TOPICS.md"}
 
@@ -84,6 +93,11 @@ CREATE TABLE synonyms (
   term    TEXT NOT NULL,
   synonym TEXT NOT NULL,
   PRIMARY KEY (term, synonym)
+);
+
+CREATE TABLE chunk_vectors (
+  id  TEXT PRIMARY KEY REFERENCES chunks(id),
+  vec BLOB NOT NULL
 );
 
 CREATE TABLE meta (
@@ -193,12 +207,34 @@ def load_synonym_pairs(tsv: str) -> set[tuple[str, str]]:
     return pairs
 
 
+def embed_text(doc_title: str, chunk: dict) -> str:
+    """The text the embedder reads for a chunk (kb_vectors_test.dart)."""
+    title = " — ".join(t for t in (doc_title, chunk["chapter"]) if t)
+    return f"{title}. {chunk['text']}" if title else chunk["text"]
+
+
+def fresh_vectors(
+    vectors: dict, chunks: list[dict], documents: dict[str, dict]
+) -> tuple[dict[str, bytes], list[str]]:
+    """Vectors whose embedded text still matches, packed float32; stale ids."""
+    out: dict[str, bytes] = {}
+    stale: list[str] = []
+    for c in chunks:
+        v = vectors.get("chunks", {}).get(c["id"])
+        if v and v["text"] == embed_text(documents[c["doc_id"]]["title"], c):
+            out[c["id"]] = struct.pack(f"<{len(v['v'])}f", *v["v"])
+        else:
+            stale.append(c["id"])
+    return out, stale
+
+
 def build(
     out: Path,
     chunks: list[dict],
     documents: dict[str, dict],
     synonym_pairs: set[tuple[str, str]],
     *,
+    vectors: dict[str, bytes] | None = None,
     version: int = KB_VERSION,
     now: dt.datetime | None = None,
 ) -> dict[str, int]:
@@ -253,6 +289,9 @@ def build(
             "INSERT INTO synonyms VALUES (?,?)", sorted(synonym_pairs)
         )
         conn.executemany(
+            "INSERT INTO chunk_vectors VALUES (?,?)", sorted((vectors or {}).items())
+        )
+        conn.executemany(
             "INSERT INTO meta VALUES (?,?)",
             [
                 ("version", str(version)),
@@ -267,6 +306,7 @@ def build(
             "documents": conn.execute("SELECT count(*) FROM documents").fetchone()[0],
             "chunks": conn.execute("SELECT count(*) FROM chunks").fetchone()[0],
             "synonyms": conn.execute("SELECT count(*) FROM synonyms").fetchone()[0],
+            "vectors": conn.execute("SELECT count(*) FROM chunk_vectors").fetchone()[0],
         }
         conn.execute("VACUUM")
         conn.close()
@@ -280,12 +320,20 @@ def main() -> int:
     chunks = load_chunks(KNOWLEDGE_DIR)
     documents = parse_sources(SOURCES_MD.read_text("utf-8"))
     pairs = load_synonym_pairs((KNOWLEDGE_DIR / "synonyms.tsv").read_text("utf-8"))
-    counts = build(OUT, chunks, documents, pairs)
+    vectors, stale = {}, []
+    if VECTORS.exists():
+        vectors, stale = fresh_vectors(
+            json.loads(VECTORS.read_text("utf-8")), chunks, documents
+        )
+    counts = build(OUT, chunks, documents, pairs, vectors=vectors)
     unused = sorted(set(documents) - {c["doc_id"] for c in chunks})
     print(f"wrote {OUT} ({OUT.stat().st_size} bytes)")
     print(f"version={KB_VERSION} " + " ".join(f"{k}={v}" for k, v in counts.items()))
     if unused:
         print(f"documents without chunks (not stored): {', '.join(unused)}")
+    if stale:
+        print(f"chunks without a current vector (BM25 only): {len(stale)}; "
+              "rerun app/integration_test/kb_vectors_test.dart on a phone")
     return 0
 
 

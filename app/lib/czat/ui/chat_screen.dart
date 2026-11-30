@@ -307,6 +307,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                 ),
                                 child: MessageView(
                                   message: m,
+                                  latest: i == state.messages.lastIndexWhere((x) => !x.isUser),
                                   onAnswerChanged: (a) =>
                                       controller.updateAnswer(m.id, a),
                                 ),
