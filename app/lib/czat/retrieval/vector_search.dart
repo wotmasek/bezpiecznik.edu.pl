@@ -87,31 +87,46 @@ class QueryEmbedder {
   final Future<List<double>> Function(String text) _embed;
   final Duration debounce;
 
-  final Map<String, Future<List<double>?>> _cache = {};
+  final Map<String, Future<List<double>?>> _pending = {};
+  final Map<String, List<double>> _done = {};
   Timer? _timer;
   bool _broken = false;
 
-  /// The vector of [text], from the cache when [prefetch] already ran it.
+  /// The vector of [text]: from the cache when [prefetch] already ran it; for
+  /// a follow-up searched as `previous + " " + question` the mean of the two
+  /// cached vectors, so a follow-up costs no second embedding.
   Future<List<double>?> embed(String text) {
     final key = text.trim();
     if (key.isEmpty || _broken) return Future.value();
-    return _cache[key] ??= _run(key);
+    final hit = _done[key] ?? _joined(key);
+    if (hit != null) return Future.value(hit);
+    return _pending[key] ??= _run(key);
+  }
+
+  List<double>? _joined(String key) {
+    for (final a in _done.keys) {
+      final b = _done[key.startsWith('$a ') ? key.substring(a.length + 1) : ''];
+      if (b != null) return [for (var i = 0; i < b.length; i++) (_done[a]![i] + b[i]) / 2];
+    }
+    return null;
   }
 
   Future<List<double>?> _run(String key) async {
     try {
-      return await _embed(key);
+      final v = await _embed(key);
+      _done[key] = v;
+      // ponytail: keep the last few questions only.
+      while (_done.length > 8) {
+        _done.remove(_done.keys.first);
+      }
+      return v;
     } catch (_) {
-      // ponytail: one failure turns vectors off until restart; a retry
-      // policy only if loads turn out to fail transiently.
+      // ponytail: one failure turns vectors off until restart (missing model
+      // file, failed load); a retry policy only if loads fail transiently.
       _broken = true;
-      _cache.remove(key);
       return null;
     } finally {
-      // ponytail: keep the last few questions only.
-      while (_cache.length > 8) {
-        _cache.remove(_cache.keys.first);
-      }
+      _pending.remove(key);
     }
   }
 

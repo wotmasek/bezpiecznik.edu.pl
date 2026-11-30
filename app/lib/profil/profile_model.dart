@@ -100,19 +100,33 @@ class Medication {
 }
 
 class Home {
-  const Home({this.floor, this.elevator});
+  const Home({this.floor, this.elevator, this.lat, this.lon});
   final int? floor;
   final bool? elevator;
 
-  bool get isEmpty => floor == null && elevator == null;
+  /// Pin set on the map ("Ustaw tutaj dom"); both null when not set. Never
+  /// goes into the model's prompt.
+  final double? lat;
+  final double? lon;
+
+  bool get hasLocation => lat != null && lon != null;
+
+  bool get isEmpty => floor == null && elevator == null && !hasLocation;
+
+  Home withLocation(double? lat, double? lon) => Home(floor: floor, elevator: elevator, lat: lat, lon: lon);
 
   Map<String, dynamic> toJson() => {
     if (floor != null) 'floor': floor,
     if (elevator != null) 'elevator': elevator,
+    if (lat != null && lon != null) ...{'lat': lat, 'lon': lon},
   };
 
-  factory Home.fromJson(Map<String, dynamic> j) =>
-      Home(floor: j['floor'] as int?, elevator: j['elevator'] as bool?);
+  factory Home.fromJson(Map<String, dynamic> j) => Home(
+    floor: j['floor'] as int?,
+    elevator: j['elevator'] as bool?,
+    lat: (j['lat'] as num?)?.toDouble(),
+    lon: (j['lon'] as num?)?.toDouble(),
+  );
 }
 
 class IceContact {

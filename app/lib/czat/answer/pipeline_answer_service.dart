@@ -125,6 +125,7 @@ class PipelineAnswerService implements AnswerService {
 
     var risk = false;
     var crisis = false;
+    final sw = Stopwatch()..start();
     try {
       if (await _noAiMode()) run.engine = OffEngine();
       if (run.cancelled) return;
@@ -145,6 +146,7 @@ class PipelineAnswerService implements AnswerService {
       if (risk) emit(const AnswerThinking(ThinkingPhase.searching, true));
 
       final result = crisis ? null : await _retrieve(question, ctx);
+      final searchMs = sw.elapsedMilliseconds;
       if (run.cancelled) return;
       final chunks = result != null && result.decision == RetrievalDecision.found
           ? result.chunks.take(kMaxPromptChunks).toList()
@@ -165,6 +167,7 @@ class PipelineAnswerService implements AnswerService {
         run: run,
       );
       if (answer != null) emit(AnswerReady(alarm ? _withShelterMap(answer) : answer));
+      onLog?.call('turn_ms=${sw.elapsedMilliseconds} search_ms=$searchMs chunks=${chunks.length} ${engine.lastTiming}');
     } catch (e) {
       // Retrieval or an unexpected bug: never crash the chat.
       onLog?.call('pipeline error: $e');
@@ -340,7 +343,7 @@ final answerRiskDetectorProvider = FutureProvider<RiskDetector>(
 /// `answerServiceProvider` at this.
 final pipelineAnswerServiceProvider = Provider<AnswerService>((ref) {
   return PipelineAnswerService(
-    search: (q) async => (await ref.read(retrieverProvider.future)).search(q),
+    search: (q) => knowledgeSearch(ref, q),
     engine: ref.watch(llmEngineProvider),
     // "Tryb bez AI" (opt-in): awaits the settings so the first question after
     // a cold start already honours it.

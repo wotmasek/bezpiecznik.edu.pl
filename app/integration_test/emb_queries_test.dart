@@ -9,7 +9,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-/// Query vectors on the phone: reads `queries.tsv` (id<TAB>text) from the
+/// Query vectors on the phone: reads `queries.tsv` (id, tab, text) from the
 /// external files dir, writes `emb_queries.json`. Embedder as in emb_bench_test.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

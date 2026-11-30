@@ -10,7 +10,10 @@ enum ShelterIntent {
   whereToGo('nearest_shelter'),
 
   /// Mentions a hospital or ER ("szpital", "SOR").
-  hospital('nearest_hospital');
+  hospital('nearest_hospital'),
+
+  /// Wants to be led home ("zaprowadź mnie do domu"): the profile's pin.
+  home('home');
 
   const ShelterIntent(this.target);
 
@@ -183,6 +186,12 @@ const _blockWords = [
 /// Detects the "shelter / where to go / hospital" intent in [text]. Pure and
 /// model-free. Returns null for anything else (informational questions such as
 /// "jak przygotować schronienie dla zwierząt?" included).
+/// Verbs and nouns that ask to be led somewhere (normalised).
+const Set<String> _homeLeadWords = {
+  'zaprowadz', 'prowadz', 'doprowadz', 'wroc', 'wrocic', 'wracam', 'wracac',
+  'dojsc', 'dojde', 'dojechac', 'trafic', 'droga', 'droge', 'drogi', 'nawiguj', 'kierunek',
+};
+
 ShelterIntent? detectShelterIntent(String text) {
   final norm = normalizePl(text);
   if (norm.isEmpty) return null;
@@ -191,6 +200,12 @@ ShelterIntent? detectShelterIntent(String text) {
   if (isAlarmQuickAction(text)) return null;
   final tokens = norm.split(' ');
   if (tokens.any(_blockWords.contains)) return null;
+
+  // "Zaprowadź mnie do domu", "jak wrócić do domu": the home pin. "Jak
+  // zabezpieczyć dom" has no leading verb and stays a guide question.
+  if (tokens.any((t) => t == 'domu' || t == 'dom') && tokens.any(_homeLeadWords.contains)) {
+    return ShelterIntent.home;
+  }
 
   final hasCue = tokens.any((t) => _locationCues.any((c) => _wordMatch(t, c)));
   final startsAsQuestion = _questionStarters.contains(tokens.first);

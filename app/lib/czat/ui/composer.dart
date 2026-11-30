@@ -21,9 +21,13 @@ class Composer extends StatefulWidget {
     required this.onSend,
     required this.onStop,
     required this.generating,
+    this.onTyping,
   });
 
   final ValueChanged<String> onSend;
+
+  /// The text after each edit (the question embedder starts early).
+  final ValueChanged<String>? onTyping;
   final VoidCallback onStop;
   final bool generating;
 
@@ -40,7 +44,10 @@ class _ComposerState extends State<Composer> {
   @override
   void initState() {
     super.initState();
-    _controller.addListener(() => setState(() {}));
+    _controller.addListener(() {
+      setState(() {});
+      widget.onTyping?.call(_controller.text);
+    });
     _focus.addListener(() => setState(() {}));
   }
 

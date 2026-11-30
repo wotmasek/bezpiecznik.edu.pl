@@ -8,7 +8,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../ratunek/cpr/cpr_session.dart';
 import '../../ratunek/cpr/cpr_view.dart';
 import '../../wspolne/theme/bz_theme.dart';
+import '../answer/diacritics.dart';
 import '../llm/llm_provider.dart';
+import '../retrieval/retrieval_provider.dart' show queryEmbedderProvider;
 import '../templates/call/call_panel_view.dart';
 import '../templates/panel_model.dart';
 import 'chat_controller.dart';
@@ -357,6 +359,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     generating: state.generating,
                     onSend: controller.send,
                     onStop: controller.stop,
+                    // While an answer streams the CPU belongs to the model.
+                    onTyping: (t) {
+                      if (!state.generating) ref.read(queryEmbedderProvider).prefetch(restoreDiacritics(t));
+                    },
                   ),
                 ),
               ],

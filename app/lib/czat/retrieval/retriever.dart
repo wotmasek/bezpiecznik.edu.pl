@@ -208,6 +208,9 @@ class Retriever {
 
   final KbDatabase _kb;
 
+  /// The knowledge base this retriever searches (vector index, tests).
+  KbDatabase get kb => _kb;
+
   /// bm25 floor (see [kDefaultBm25Floor]).
   final double floor;
 

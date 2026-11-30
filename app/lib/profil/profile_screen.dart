@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import '../czat/templates/map/home_card.dart' show homeSetButtonText, setHomeLocation;
 
 import '../wspolne/theme/bz_buttons.dart';
 import '../wspolne/theme/bz_theme.dart';
@@ -9,6 +12,13 @@ import '../wspolne/theme/top_fade.dart';
 import 'profile_form.dart';
 import 'profile_model.dart';
 import 'profile_store.dart';
+import 'section_card.dart';
+
+// Drafted copy (verify:true).
+const homePinTitle = 'Dom na mapie';
+const homePinSetText = 'Ustawiony. W czacie napisz „zaprowadź mnie do domu”.';
+const homePinUnsetText = 'Nieustawiony. Na mapie przytrzymaj palec w miejscu domu.';
+const homePinChangeText = 'Zmień na mapie';
 
 /// E4 `edit`: autosave 500 ms after the last valid change, "Zapisano" toast.
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -103,6 +113,28 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ],
                   SizedBox(height: bz.space2),
                   ProfileForm(initial: p, onChanged: _onChanged),
+                  SizedBox(height: bz.space4),
+                  // Handoff item 5: the pin lives in the profile but is set
+                  // on the map (long-press), so the chat can lead home.
+                  SectionCard(
+                    title: homePinTitle,
+                    icon: LucideIcons.house,
+                    children: [
+                      Text(
+                        p.home.hasLocation ? homePinSetText : homePinUnsetText,
+                        style: bz.caption.copyWith(color: bz.ink200),
+                      ),
+                      SizedBox(height: bz.space3),
+                      BzButton(
+                        key: const Key('profile-home-pin'),
+                        label: p.home.hasLocation ? homePinChangeText : homeSetButtonText,
+                        icon: LucideIcons.mapPin,
+                        onPressed: () => context.push(setHomeLocation),
+                        variant: BzButtonVariant.secondary,
+                        size: BzButtonSize.md,
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),

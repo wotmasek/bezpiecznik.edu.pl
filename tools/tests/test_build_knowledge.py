@@ -6,6 +6,7 @@ import datetime as dt
 import json
 import re
 import sqlite3
+import struct
 import sys
 from pathlib import Path
 
@@ -122,7 +123,7 @@ def db(tmp_path):
     out = tmp_path / "gen" / "kb.sqlite"
     now = dt.datetime(2026, 1, 2, 3, 4, 5, tzinfo=dt.timezone.utc)
     counts = bk.build(out, chunks, docs, pairs, version=7, now=now)
-    assert counts == {"documents": 1, "chunks": 2, "synonyms": 4}
+    assert counts == {"documents": 1, "chunks": 2, "synonyms": 4, "vectors": 0}
     assert [p.name for p in out.parent.iterdir()] == ["kb.sqlite"]  # no temp left
     conn = sqlite3.connect(out)
     yield conn
@@ -190,3 +191,16 @@ def test_real_content_parses():
     chunks = bk.load_chunks(ROOT / "content" / "knowledge")
     assert len(chunks) > 50
     assert all(c["original"] and c["keywords"] for c in chunks)
+
+
+def test_fresh_vectors_skip_changed_text():
+    docs = {"d": {"title": "Poradnik"}}
+    a = {"id": "a", "doc_id": "d", "chapter": "Woda", "text": "Trzy litry."}
+    b = {"id": "b", "doc_id": "d", "chapter": None, "text": "Nowy tekst."}
+    vec = {"chunks": {
+        "a": {"text": "Poradnik — Woda. Trzy litry.", "v": [1.0, 0.5]},
+        "b": {"text": "Poradnik. Stary tekst.", "v": [0.0, 1.0]},
+    }}
+    fresh, stale = bk.fresh_vectors(vec, [a, b], docs)
+    assert list(fresh) == ["a"] and stale == ["b"]
+    assert struct.unpack("<2f", fresh["a"]) == (1.0, 0.5)
