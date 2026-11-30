@@ -382,4 +382,17 @@ void main() {
       }
     });
   });
+
+  test('a personal conversation going on with nothing found gets the talk note (gate f03)', () async {
+    final e = FakeEngine([['Napisz do niego pierwszy.']]);
+    const talk = ChatContext(chatId: 't', history: [
+      (user: true, text: 'Pokłóciłem się z kolegą', chat: false),
+      (user: false, text: 'O co poszło?', chat: true),
+    ]);
+    await svc(e, result: const RetrievalResult(decision: RetrievalDecision.noSource, chunks: [])).answer('Co mam zrobić?', talk).toList();
+    expect(e.requests.single.messages.last.content, contains(kTalkPromptNote));
+    final e2 = FakeEngine([['Poradniki tego nie opisują.']]);
+    await svc(e2, result: const RetrievalResult(decision: RetrievalDecision.noSource, chunks: [])).answer('Co mam zrobić?', ctx).toList();
+    expect(e2.requests.single.messages.last.content, isNot(contains(kTalkPromptNote)));
+  });
 }
