@@ -6,7 +6,7 @@
 |---|---|---|
 | 1. Mi 9T Pro bugs | Done. The no-diacritics cases pass 3/3. p04 passes 2/3: run 3 had "parter" but went over the length target | `research/eval/hyb-*.md`, unit and widget tests |
 | 2. Hybrid retrieval | Done. hit@3 45/45 (BM25 44/45), main page facts 12/12 (10/12), conversation eval 41–45/49 (BM25 40–41) | `research/handoff-next/retrieval.md` |
-| 2. Speed rule (≤ 5% slower) | Met on the Mi 9T Pro. A/B ABAB, sum of first-token times over the same 12 turns: r1–r2 37.0 s (A) vs 36.9 s (B). Confirm run r3–r4 with the follow-up fix: per-turn first token within ±5% except the first turn, follow-up search 9–22 ms. Decode 10.7 tok/s on both. PSS +190–250 MB | `research/handoff-next/ab/` (`analyze.py . r3,r4`) |
+| 2. Speed rule (≤ 5% slower) | Met on the Mi 9T Pro. A/B ABAB, sum of first-token times over the same 12 turns: r1–r2 37.0 s (A) vs 36.9 s (B). Confirm run r3–r4 with the follow-up fix: sum over the same turns 18.8 s (A) vs 19.2 s (B), +2.5%. Without turn 1 it is −0.7%: turn 1 swings 4.9–6.3 s between runs on either build. Short turns cost +0–57 ms. Follow-up search takes 9–22 ms (the cache hits). Decode 10.7 tok/s on both. PSS +190–250 MB | `research/handoff-next/ab/` (`analyze.py . r3,r4`) |
 | 3.1 Shorter prompt | Measured, not shipped. 2×400 and 3×400 lose main cases in every run | `retrieval.md` |
 | 3.2 Session clone | Not possible without forking the plugin: clone exists only in the raw FFI bindings | — |
 | 3.3 / 3.4 Gemma 3 1B, Bielik | Not done (high quality risk; not in budget) | — |
