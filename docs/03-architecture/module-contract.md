@@ -1,5 +1,7 @@
 # Module contract
 
+> **Status 2026-11-30 (M2 done, M5 measured):** model-side tool calling stays off (phone eval: 10/30, see `research/handoff-next/tools/results.md`). The contract in use is the smaller one in `app/lib/czat/chat_module.dart`: `ChatModule { id; tryAnswer(question) }`, registered in priority order in `chatModulesProvider` (`answer_router.dart`): rescue → map → kit, then the sourced pipeline. A new chat feature is one `ChatModule` + one registry line + its own tests + cases in `content/tests/system/` (QUALITY.md). The `AgentTool` shape below is kept for when a model passes the tool eval (≥ 80%).
+
 Every capability the agent has is a module. A module is a folder with one definition, one executor and its tests. Adding a feature means adding a folder and one line in the registry.
 
 ## Shape (Dart sketch, not final code)
