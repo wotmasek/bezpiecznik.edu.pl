@@ -188,7 +188,8 @@ class PipelineAnswerService implements AnswerService {
   /// with the previous question; so is a short question that finds nothing
   /// on its own.
   Future<RetrievalResult> _retrieve(String question, ChatContext ctx) async {
-    final previous = ctx.previousQuestion?.trim() ?? '';
+    // Restored like the question, so a follow-up reuses both cached vectors.
+    final previous = restoreDiacritics(ctx.previousQuestion?.trim() ?? '');
     final withPrevious = previous.isEmpty ? null : '$previous $question';
     var result = await search(
       withPrevious != null && isFollowUp(question) ? withPrevious : question,

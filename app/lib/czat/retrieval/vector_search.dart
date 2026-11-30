@@ -13,12 +13,13 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 
+import '../../paczki/pack.dart' show embedderPackFileName;
 import 'kb_database.dart';
 import 'retriever.dart';
 
 /// File name of the embedding model (EmbeddingGemma 2 text 270M, Apache-2.0,
 /// litert-community/embeddinggemma-2-text-270m-litert-lm @ 9be6e8b9).
-const String embedderFileName = 'embeddinggemma-2-text-270m.litertlm';
+const String embedderFileName = embedderPackFileName;
 
 /// Cosine a vector-only hit needs (no BM25 hit for the question). On the
 /// hand-marked set the 27 no-source / off-topic questions reached at most
