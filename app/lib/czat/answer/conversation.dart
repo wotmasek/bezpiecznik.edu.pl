@@ -59,9 +59,22 @@ bool _hasAny(String padded, List<String> phrases) =>
 bool isCrisis(String question) => _hasAny(_padded(question), kCrisisPhrases);
 
 /// A follow-up that only makes sense with the previous question
-/// ("a ile wody?", "i w nocy?").
+/// ("a ile wody?", "i w nocy?"), unless it says the topic changes ("a teraz
+/// inne pytanie: ..." was searched with the bleeding question before it).
 bool isFollowUp(String question) =>
-    RegExp(r'^(a|i|oraz|to)\s', caseSensitive: false).hasMatch(question.trim());
+    RegExp(r'^(a|i|oraz|to)\s', caseSensitive: false).hasMatch(question.trim()) &&
+    !_hasAny(_padded(question), kTopicSwitchPhrases);
+
+/// The user starts a new topic. Normalised like [kCrisisPhrases].
+const List<String> kTopicSwitchPhrases = [
+  'inne pytanie',
+  'nowe pytanie',
+  'inny temat',
+  'innym temacie',
+  'zmiana tematu',
+  'zmieniajac temat',
+  'z innej beczki',
+];
 
 /// Thanks, greetings and okays: never searched again with the previous
 /// question (demo 2026-11-30: "Dzięki" after the sirens answer brought

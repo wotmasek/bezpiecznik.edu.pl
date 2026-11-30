@@ -34,6 +34,9 @@ void main() {
       expect(isFollowUp('A ile wody?'), isTrue);
       expect(isFollowUp('i w nocy?'), isTrue);
       expect(isFollowUp('Ile wody?'), isFalse);
+      // Gate u07: a stated topic change is a new question.
+      expect(isFollowUp('a teraz inne pytanie: co robić, gdy nie ma prądu?'), isFalse);
+      expect(isFollowUp('A z innej beczki, jak spakować plecak?'), isFalse);
     });
   });
 
