@@ -266,6 +266,10 @@ def main():
     elif a.rejudge:
         shutil.copy(Path(a.rejudge) / "rows.jsonl", out / "rows.jsonl")
     else:
+        # The eval reads app/assets/generated/kb.sqlite (gitignored): rebuild
+        # it, or chunk and synonym changes are not what gets tested.
+        if sh(["uv", "run", "--script", str(ROOT / "tools/build_knowledge.py")], cwd=ROOT).returncode:
+            sys.exit("knowledge base build failed")
         if not a.skip_unit and (err := step_unit()):
             sys.exit(err)
         if not a.skip_vectors:
