@@ -51,14 +51,17 @@ if f:
 EOF
 pss2=$($A shell dumpsys meminfo $PKG | awk '/TOTAL PSS:/{print int($3/1024)}'); echo "- PSS after soak: ${pss2} MB" >> $R
 
-new; xy=$($A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; $A shell cat /sdcard/ui.xml | grep -oE 'class="android.widget.EditText"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr -d '[]' | tr ',' ' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
-$A shell input tap $xy; sleep 0.5; $A shell input text "Jak%sprzygotowac%ssie%sna%spowodz?"; sleep 0.5; "$H/drive.sh" tap "Wyślij" >/dev/null
+new; xy=$($A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; $A shell cat /sdcard/ui.xml | python3 -c "
+import sys, re
+m = re.search(r'class=\"android.widget.EditText\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"', sys.stdin.read())
+print((int(m[1]) + int(m[3])) // 2, (int(m[2]) + int(m[4])) // 2) if m else print('')")
+$A shell input tap $xy; sleep 0.6; $A shell input text "Jak%sprzygotowac%ssie%sna%spowodz?"; sleep 0.6; "$H/drive.sh" tap "Wyślij" >/dev/null
 sleep 2; $A shell input keyevent KEYCODE_HOME; sleep 30; launch; sleep 8
 "$H/drive.sh" dump > bg.txt
 alive=$($A shell pidof $PKG | tr -d '\r')
 { echo; echo "## 3. Home during an answer, back after 30 s"; echo
-  echo "- process alive: ${alive:+yes}${alive:-no}"
-  echo "- answer visible: $(grep -qiE 'powodz|powódź|wod' bg.txt && echo yes || echo no) (screen text in bg.txt)"; } >> $R
+  echo "- process alive: $([ -n "$alive" ] && echo yes || echo no)"
+  echo "- answer finished after return: $(grep -qiE 'Układam' bg.txt && echo 'no, still writing (see logcat turn_ms)' || echo yes) (screen text in bg.txt)"; } >> $R
 
 $A shell input keyevent KEYCODE_HOME; sleep 3; $A shell am kill $PKG; sleep 3
 gone=$($A shell pidof $PKG | tr -d '\r'); $A logcat -c; launch; sleep 10

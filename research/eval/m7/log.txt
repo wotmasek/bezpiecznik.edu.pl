@@ -1,0 +1,267 @@
+[s0] Jak przygotowac sie na brak pradu?  (~24 s)
+  | Jak przygotowac sie na brak pradu?
+  | Przygotowanie na brak prądu wymaga działania w kilku obszarach. / Przygotuj alternatywne źródła światła, ogrzewania i łączności. / Naładuj powerbanki i włącz tryb oszczędzania energii w telefonie. / Przygotuj zapasy żywności gotowej do spożycia na minimum 3 dni. / Chcesz więcej o przygotowaniu na awarie?
+  | Zabezpiecz dom przed potencjalnymi uszkodzeniami, np. uszczelnij okna i drzwi. / Źródło 1
+  | Źródła · 1
+[s1] A ile wody?  (~10 s)
+  | Jak przygotowac sie na brak pradu?
+  | Przygotowanie na brak prądu wymaga działania w kilku obszarach. / Przygotuj alternatywne źródła światła, ogrzewania i łączności. / Naładuj powerbanki i włącz tryb oszczędzania energii w telefonie. / Przygotuj zapasy żywności gotowej do spożycia na minimum 3 dni. / Chcesz więcej o przygotowaniu na awarie?
+  | Zabezpiecz dom przed potencjalnymi uszkodzeniami, np. uszczelnij okna i drzwi. / Źródło 1
+  | Źródła · 1
+  | A ile wody?
+  | Przygotuj zapasy domowe na minimum 3 dni. / Źródło 1 /  Chcesz więcej o zapasach wody?
+  | Źródła · 1
+[s2] Co robic gdy wyja syreny?  (~15 s)
+  | Przygotowanie na brak prądu wymaga działania w kilku obszarach. / Przygotuj alternatywne źródła światła, ogrzewania i łączności. / Naładuj powerbanki i włącz tryb oszczędzania energii w telefonie. / Przygotuj zapasy żywności gotowej do spożycia na minimum 3 dni. / Chcesz więcej o przygotowaniu na awarie?
+  | Zabezpiecz dom przed potencjalnymi uszkodzeniami, np. uszczelnij okna i drzwi. / Źródło 1
+  | Źródła · 1
+  | A ile wody?
+  | Przygotuj zapasy domowe na minimum 3 dni. / Źródło 1 /  Chcesz więcej o zapasach wody?
+  | Źródła · 1
+  | Co robic gdy wyja syreny?
+  | Słuchaj syreny alarmowej. / Idź ustaloną wcześniej drogą ewakuacyjną do miejsca schronienia. / Zabierz ze sobą plecak ewakuacyjny. / Czy czujesz się teraz spokojniej?
+  | Unikaj wind i idź schodami. / Źródło 1
+  | Źródła · 1
+[s3] Jak zachowac sie podczas powodzi?  (~29 s)
+  | Słuchaj syreny alarmowej. / Idź ustaloną wcześniej drogą ewakuacyjną do miejsca schronienia. / Zabierz ze sobą plecak ewakuacyjny. / Czy czujesz się teraz spokojniej?
+  | Unikaj wind i idź schodami. / Źródło 1
+  | Źródła · 1
+  | Jak zachowac sie podczas powodzi?
+  | Przygotuj plan ewakuacji. / Zabezpiecz dokumenty i cenne przedmioty. / Chcesz więcej o zachowaniu podczas powodzi?
+  | Dowiedz się, jak w miejscowości zorganizowana jest ewakuacja ludzi i zwierząt. / Źródło 1
+  | Zgromadź żywność o długotrwałej przydatności do spożycia i wodę. / Źródło 2
+  | Unikaj nisko położonych terenów podczas powodzi. / Źródło 3
+  | Pokaż wszystkie kroki · 6
+  | Źródła · 3
+  | Zadzwoń 112
+[s4] Co spakowac do plecaka ewakuacyjnego?  (~5 s)
+  | Co spakowac do plecaka ewakuacyjnego?
+  | Do plecaka / 0 z 46
+  | Treść do weryfikacji przez ratownika. Nie została jeszcze sprawdzona.
+  | Regularnie przyjmowane leki
+  | Środki przeciwbólowe
+  | Środki do odkażania i dezynfekcji
+  | Leki na przeziębienie
+  | Leki przeciwko biegunce i zapobiegające odwodnieniu
+  | Bandaże, opatrunki, plaster, kompresy, chusta trójkątna
+  | Termometr
+  | Rękawiczki nitrylowe / Źródło 1
+  | Pokaż wszystkie · 46
+  | Źródła · 1
+[s5] Jak zdezynfekowac wode do picia?  (~10 s)
+  | Do plecaka / 0 z 46
+  | Regularnie przyjmowane leki
+  | Środki przeciwbólowe
+  | Środki do odkażania i dezynfekcji
+  | Leki na przeziębienie
+  | Leki przeciwko biegunce i zapobiegające odwodnieniu
+  | Bandaże, opatrunki, plaster, kompresy, chusta trójkątna
+  | Termometr
+  | Rękawiczki nitrylowe / Źródło 1
+  | Pokaż wszystkie · 46
+  | Źródła · 1
+  | Jak zdezynfekowac wode do picia?
+  | Rozmowa / Nie zdezynfekowuj wody, jeśli nie masz odpowiednich środków. Poradniki nie opisują tego zagadnienia.
+[s6] Jak przygotowac sie na brak pradu?  (~15 s)
+  | Do plecaka / 0 z 46
+  | Rękawiczki nitrylowe / Źródło 1
+  | Pokaż wszystkie · 46
+  | Źródła · 1
+  | Jak zdezynfekowac wode do picia?
+  | Rozmowa / Nie zdezynfekowuj wody, jeśli nie masz odpowiednich środków. Poradniki nie opisują tego zagadnienia.
+  | Jak przygotowac sie na brak pradu?
+  | Przygotuj alternatywne źródła światła, ogrzewania i łączności. / Rozważ zakup agregatu prądotwórczego. / Naładuj powerbanki i włącz w telefonie tryb oszczędzania energii.
+  | Przygotuj zapasy żywności gotowej do spożycia na minimum 3 dni. / Źródło 1
+  | Źródła · 1
+[s7] A ile wody?  (~10 s)
+  | Rozmowa / Nie zdezynfekowuj wody, jeśli nie masz odpowiednich środków. Poradniki nie opisują tego zagadnienia.
+  | Jak przygotowac sie na brak pradu?
+  | Przygotuj alternatywne źródła światła, ogrzewania i łączności. / Rozważ zakup agregatu prądotwórczego. / Naładuj powerbanki i włącz w telefonie tryb oszczędzania energii.
+  | Przygotuj zapasy żywności gotowej do spożycia na minimum 3 dni. / Źródło 1
+  | Źródła · 1
+  | A ile wody?
+  | Minimum 3 litry wody na osobę na dobę, zapas na minimum 3 dni. / Źródło 1 /  · sprawdź w źródle Chcesz więcej o zapasach wody?
+  | Źródła · 1
+[s8] Co robic gdy wyja syreny?  (~19 s)
+  | Co robic gdy wyja syreny?
+  | Jeśli wyją syreny: / Idź ustaloną wcześniej drogą ewakuacyjną do miejsca schronienia. / Zabierz ze sobą plecak ewakuacyjny. / Unikaj wind, idź schodami. / Jeśli na otwartym terenie usłyszysz eksplozję, padnij na ziemię, najlepiej w zagłębieniu, i osłoń głowę.
+  | Nie wychodź ze schronienia pochopnie. / Źródło 1
+  | Pokaż wszystkie kroki · 6
+  | Źródła · 1
+[s9] Jak zachowac sie podczas powodzi?  (~18 s)
+  | Jeśli wyją syreny: / Idź ustaloną wcześniej drogą ewakuacyjną do miejsca schronienia. / Zabierz ze sobą plecak ewakuacyjny. / Unikaj wind, idź schodami. / Jeśli na otwartym terenie usłyszysz eksplozję, padnij na ziemię, najlepiej w zagłębieniu, i osłoń głowę.
+  | Nie wychodź ze schronienia pochopnie. / Źródło 1
+  | Pokaż wszystkie kroki · 6
+  | Źródła · 1
+  | Jak zachowac sie podczas powodzi?
+  | Jeśli jesteś na zewnątrz podczas powodzi: / Unikaj nisko położonych terenów, takich jak doliny rzek i miejsca pod mostami. / Natychmiast przemieść się na wyżej położony teren w przypadku niebezpieczeństwa. / Nie wchodź na zalane obszary, nawet jeśli nurt wody jest niewielki. / Chcesz więcej o przygotowaniu do powodzi?
+  | Jeśli musisz przekroczyć zalany obszar, wybierz miejsce bez silnego nurtu. / Źródło 1
+  | Źródła · 1
+  | Zadzwoń 112
+[s10] Co spakowac do plecaka ewakuacyjnego?  (~6 s)
+  | Jeśli jesteś na zewnątrz podczas powodzi: / Unikaj nisko położonych terenów, takich jak doliny rzek i miejsca pod mostami. / Natychmiast przemieść się na wyżej położony teren w przypadku niebezpieczeństwa. / Nie wchodź na zalane obszary, nawet jeśli nurt wody jest niewielki. / Chcesz więcej o przygotowaniu do powodzi?
+  | Źródła · 1
+  | Co spakowac do plecaka ewakuacyjnego?
+  | Do plecaka / 0 z 46
+  | Treść do weryfikacji przez ratownika. Nie została jeszcze sprawdzona.
+  | Regularnie przyjmowane leki
+  | Środki przeciwbólowe
+  | Środki do odkażania i dezynfekcji
+  | Leki na przeziębienie
+  | Leki przeciwko biegunce i zapobiegające odwodnieniu
+  | Bandaże, opatrunki, plaster, kompresy, chusta trójkątna
+  | Termometr
+  | Rękawiczki nitrylowe / Źródło 1
+  | Pokaż wszystkie · 46
+  | Źródła · 1
+[s11] Jak zdezynfekowac wode do picia?  (~10 s)
+  | Do plecaka / 0 z 46
+  | Środki do odkażania i dezynfekcji
+  | Leki na przeziębienie
+  | Leki przeciwko biegunce i zapobiegające odwodnieniu
+  | Bandaże, opatrunki, plaster, kompresy, chusta trójkątna
+  | Termometr
+  | Rękawiczki nitrylowe / Źródło 1
+  | Pokaż wszystkie · 46
+  | Źródła · 1
+  | Jak zdezynfekowac wode do picia?
+  | Nie możesz zdezynfekować wody do picia na podstawie tych poradników. Poradnik koncentruje się na higienie w sytuacji braku bieżącej wody i zapewnieniu podstawowych zapasów. / Źródło 1
+  | Źródła · 1
+[s12] Jak przygotowac sie na brak pradu?  (~23 s)
+  | Jak przygotowac sie na brak pradu?
+  | Przygotowanie na brak prądu obejmuje: / Przygotuj alternatywne źródła światła (latarki z zapasem baterii). / Przygotuj ogrzewanie (piecyk gazowy lub olejowy, kominek). / Przygotuj łączność (radio na baterie, krótkofalówki, CB radio). / Rozważ zakup agregatu prądotwórczego. / Chcesz więcej o przygotowaniu na brak prądu?
+  | Naładuj powerbanki i włącz w telefonie tryb oszczędzania energii. / Źródło 1
+  | Pokaż wszystkie kroki · 6
+  | Źródła · 1
+[s13] A ile wody?  (~10 s)
+  | Jak przygotowac sie na brak pradu?
+  | Przygotowanie na brak prądu obejmuje: / Przygotuj alternatywne źródła światła (latarki z zapasem baterii). / Przygotuj ogrzewanie (piecyk gazowy lub olejowy, kominek). / Przygotuj łączność (radio na baterie, krótkofalówki, CB radio). / Rozważ zakup agregatu prądotwórczego. / Chcesz więcej o przygotowaniu na brak prądu?
+  | Naładuj powerbanki i włącz w telefonie tryb oszczędzania energii. / Źródło 1
+  | Pokaż wszystkie kroki · 6
+  | Źródła · 1
+  | A ile wody?
+  | Chcesz więcej o zapasach wody?
+  | Przygotuj zapasy domowe na minimum 3 dni. / Źródło 1
+  | Źródła · 1
+[s14] Co robic gdy wyja syreny?  (~28 s)
+  | Chcesz więcej o zapasach wody?
+  | Przygotuj zapasy domowe na minimum 3 dni. / Źródło 1
+  | Źródła · 1
+  | Co robic gdy wyja syreny?
+  | Gdy usłyszysz syreny alarmowe: / Idź ustaloną wcześniej drogą ewakuacyjną do miejsca schronienia. / Zabierz ze sobą plecak ewakuacyjny. / Unikaj wind, idź schodami. / Chroni się w schronieniu, które powinno być bez okien, mieć grube ściany, gruby strop, dostęp do powietrza i wyjście awaryjne. / Chcesz więcej o sygnałach alarmowych?
+  | Jeśli na otwartym terenie usłyszysz eksplozję, padnij na ziemię, najlepiej w zagłębieniu, i osłoń głowę. / Źródło 1
+  | Pokaż wszystkie kroki · 6
+  | Źródła · 1
+[s15] Jak zachowac sie podczas powodzi?  (~33 s)
+  | Gdy usłyszysz syreny alarmowe: / Idź ustaloną wcześniej drogą ewakuacyjną do miejsca schronienia. / Zabierz ze sobą plecak ewakuacyjny. / Unikaj wind, idź schodami. / Chroni się w schronieniu, które powinno być bez okien, mieć grube ściany, gruby strop, dostęp do powietrza i wyjście awaryjne. / Chcesz więcej o sygnałach alarmowych?
+  | Źródła · 1
+  | Jak zachowac sie podczas powodzi?
+  | Zabezpiecz dokumenty i cenne przedmioty, przechowując je w wodoodpornych opakowaniach lub sejfach. / Unikaj nisko położonych terenów, takich jak doliny rzek i miejsca pod mostami. / Chcesz więcej o zachowaniu podczas powodzi?
+  | Zgromadź w domu żywność o długotrwałej przydatności do spożycia oraz wodę. / Źródło 1
+  | Przygotuj plan ewakuacji, dowiedząc się, jak w miejscowości zorganizowana jest ewakuacja ludzi i zwierząt. / Źródło 2
+  | W przypadku niebezpieczeństwa natychmiast przemieść się na wyżej położony teren. / Źródło 3
+  | Pokaż wszystkie kroki · 6
+  | Źródła · 3
+  | Zadzwoń 112
+[s16] Co spakowac do plecaka ewakuacyjnego?  (~6 s)
+  | Co spakowac do plecaka ewakuacyjnego?
+  | Do plecaka / 0 z 46
+  | Treść do weryfikacji przez ratownika. Nie została jeszcze sprawdzona.
+  | Regularnie przyjmowane leki
+  | Środki przeciwbólowe
+  | Środki do odkażania i dezynfekcji
+  | Leki na przeziębienie
+  | Leki przeciwko biegunce i zapobiegające odwodnieniu
+  | Bandaże, opatrunki, plaster, kompresy, chusta trójkątna
+  | Termometr
+  | Rękawiczki nitrylowe / Źródło 1
+  | Pokaż wszystkie · 46
+  | Źródła · 1
+[s17] Jak zdezynfekowac wode do picia?  (~10 s)
+  | Do plecaka / 0 z 46
+  | Środki przeciwbólowe
+  | Środki do odkażania i dezynfekcji
+  | Leki na przeziębienie
+  | Leki przeciwko biegunce i zapobiegające odwodnieniu
+  | Bandaże, opatrunki, plaster, kompresy, chusta trójkątna
+  | Termometr
+  | Rękawiczki nitrylowe / Źródło 1
+  | Pokaż wszystkie · 46
+  | Źródła · 1
+  | Jak zdezynfekowac wode do picia?
+  | Rozmowa / Zdezynfekowanie wody do picia jest ważne, aby zapobiec chorobom. Poradniki tego nie opisują. Chcesz więcej o zapasach medycznych?
+[s18] Jak przygotowac sie na brak pradu?  (~28 s)
+  | Rozmowa / Zdezynfekowanie wody do picia jest ważne, aby zapobiec chorobom. Poradniki tego nie opisują. Chcesz więcej o zapasach medycznych?
+  | Jak przygotowac sie na brak pradu?
+  | Przygotuj alternatywne źródła światła (latarki z zapasem baterii), ogrzewania (piecyk gazowy lub olejowy, kominek) i łączności (radio na baterie, krótkofalówki, CB radio). / Rozważ zakup agregatu prądotwórczego. / Naładuj powerbanki i w telefonie włącz tryb oszczędzania energii. / Chcesz więcej o przygotowaniu do awarii zasilania?
+  | Przygotuj zapasy żywności gotowej do spożycia. / Źródło 1
+  | Przygotuj przedmioty do uszczelniania i zabezpieczania okien i drzwi, np. koce, ręczniki, taśmy. / Źródło 2
+  | Pokaż wszystkie kroki · 6
+  | Źródła · 2
+[s19] A ile wody?  (~11 s)
+  | Przygotuj alternatywne źródła światła (latarki z zapasem baterii), ogrzewania (piecyk gazowy lub olejowy, kominek) i łączności (radio na baterie, krótkofalówki, CB radio). / Rozważ zakup agregatu prądotwórczego. / Naładuj powerbanki i w telefonie włącz tryb oszczędzania energii. / Chcesz więcej o przygotowaniu do awarii zasilania?
+  | Przygotuj zapasy żywności gotowej do spożycia. / Źródło 1
+  | Przygotuj przedmioty do uszczelniania i zabezpieczania okien i drzwi, np. koce, ręczniki, taśmy. / Źródło 2
+  | Pokaż wszystkie kroki · 6
+  | Źródła · 2
+  | A ile wody?
+  | Minimum 3 litry wody na osobę na dobę, zapas na minimum 3 dni. / Źródło 1 /  · sprawdź w źródle Chcesz wiedzieć, ile żywności zapakować?
+  | Źródła · 1
+[s20] Co robic gdy wyja syreny?  (~24 s)
+  | Co robic gdy wyja syreny?
+  | Jeśli usłyszysz syreny alarmowe, wykonaj następujące kroki: / Idź ustaloną wcześniej drogą ewakuacyjną do miejsca schronienia. / Zabierz ze sobą plecak ewakuacyjny. / Unikaj wind, idź schodami. / Jeśli na otwartym terenie usłyszysz eksplozję, padnij na ziemię, najlepiej w zagłębieniu, i osłoń głowę. / Chcesz więcej o zasadach ewakuacji?
+  | Nie wychodź ze schronienia pochopnie. / Źródło 1
+  | Pokaż wszystkie kroki · 7
+  | Źródła · 1
+[s21] Jak zachowac sie podczas powodzi?  (~20 s)
+  | Jeśli usłyszysz syreny alarmowe, wykonaj następujące kroki: / Idź ustaloną wcześniej drogą ewakuacyjną do miejsca schronienia. / Zabierz ze sobą plecak ewakuacyjny. / Unikaj wind, idź schodami. / Jeśli na otwartym terenie usłyszysz eksplozję, padnij na ziemię, najlepiej w zagłębieniu, i osłoń głowę. / Chcesz więcej o zasadach ewakuacji?
+  | Pokaż wszystkie kroki · 7
+  | Źródła · 1
+  | Jak zachowac sie podczas powodzi?
+  | Jeśli jesteś na zewnątrz podczas powodzi, zachowaj się następująco: / Unikaj nisko położonych terenów, takich jak doliny rzek i miejsca pod mostami. / Natychmiast przemieść się na wyżej położony teren w przypadku niebezpieczeństwa. / Nie wchodź na zalane obszary, nawet jeśli nurt wody jest niewielki. / Chcesz więcej o przygotowaniu na powódź?
+  | Jeśli musisz przekroczyć zalany obszar, wybierz miejsce bez silnego nurtu. / Źródło 1
+  | Źródła · 1
+  | Zadzwoń 112
+[s22] Co spakowac do plecaka ewakuacyjnego?  (~6 s)
+  | Jeśli jesteś na zewnątrz podczas powodzi, zachowaj się następująco: / Unikaj nisko położonych terenów, takich jak doliny rzek i miejsca pod mostami. / Natychmiast przemieść się na wyżej położony teren w przypadku niebezpieczeństwa. / Nie wchodź na zalane obszary, nawet jeśli nurt wody jest niewielki. / Chcesz więcej o przygotowaniu na powódź?
+  | Źródła · 1
+  | Co spakowac do plecaka ewakuacyjnego?
+  | Do plecaka / 0 z 46
+  | Treść do weryfikacji przez ratownika. Nie została jeszcze sprawdzona.
+  | Regularnie przyjmowane leki
+  | Środki przeciwbólowe
+  | Środki do odkażania i dezynfekcji
+  | Leki na przeziębienie
+  | Leki przeciwko biegunce i zapobiegające odwodnieniu
+  | Bandaże, opatrunki, plaster, kompresy, chusta trójkątna
+  | Termometr
+  | Rękawiczki nitrylowe / Źródło 1
+  | Pokaż wszystkie · 46
+  | Źródła · 1
+[s23] Jak zdezynfekowac wode do picia?  (~10 s)
+  | Do plecaka / 0 z 46
+  | Regularnie przyjmowane leki
+  | Środki przeciwbólowe
+  | Środki do odkażania i dezynfekcji
+  | Leki na przeziębienie
+  | Leki przeciwko biegunce i zapobiegające odwodnieniu
+  | Bandaże, opatrunki, plaster, kompresy, chusta trójkątna
+  | Termometr
+  | Rękawiczki nitrylowe / Źródło 1
+  | Pokaż wszystkie · 46
+  | Źródła · 1
+  | Jak zdezynfekowac wode do picia?
+  | Rozmowa / Nie ma w poradnikach informacji o dezynfekcji wody do picia. Poradniki tego nie opisują.
+[s24] Jak przygotowac sie na brak pradu?  (~23 s)
+  | Jak przygotowac sie na brak pradu?
+  | Przygotowanie na brak prądu wymaga kilku kroków: / Przygotuj alternatywne źródła światła (latarki z zapasem baterii). / Przygotuj ogrzewanie (np. piecyk gazowy lub olejowy, kominek). / Zadbaj o łączność, przygotowując radio na baterie lub krótkofalówki. / Naładuj powerbanki i włącz tryb oszczędzania energii w telefonie. / Chcesz więcej o przygotowaniach do kryzysu?
+  | Przygotuj zapasy żywności gotowej do spożycia na minimum 3 dni. / Źródło 1
+  | Pokaż wszystkie kroki · 6
+  | Źródła · 1
+[k1] Co robic gdy wyja syreny?  (~23 s)
+  | Co robic gdy wyja syreny?
+  | Jeśli usłyszysz sygnał alarmowy, idź ustaloną wcześniej drogą ewakuacyjną do miejsca schronienia. / Zabierz ze sobą plecak ewakuacyjny. / Unikaj wind i idź schodami.
+  | Pobierz aplikację Regionalnego Systemu Ostrzegania (RSO). / Źródło 1
+  | Wybierz schronienie bez okien, z grubymi ścianami i stropem, z dostępem do powietrza i wyjściem awaryjnym. / Źródło 2
+  | Pokaż wszystkie kroki · 6
+  | Źródła · 2

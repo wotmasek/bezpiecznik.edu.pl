@@ -66,11 +66,16 @@ Research 2026-11-23 (źródła sprawdzone):
 | Telefon | RAM | Backend | Czas do pełnej odpowiedzi |
 |---|---|---|---|
 | Pixel 9 (Tensor G4) | 12 GB | CPU, kontekst 2048 | 5–45 s; rozmowa 6–11 s, odpowiedź z poradników 15–45 s |
+| Mi 9T Pro (Snapdragon 855) | 6 GB | CPU, kontekst 4096, wyszukiwanie hybrydowe | pierwsze słowo ok. 1 s (rozmowa) do 5–6 s (z poradników), pełna odpowiedź 15–21 s |
 
-Brakuje pomiaru na telefonie z 6 GB RAM. To warunek, żeby uznać minimum za potwierdzone.
+**Minimum 6 GB RAM potwierdzone na Mi 9T Pro (2026-11-30, `research/eval/m7/soak.md`, `tools/phone/soak.sh`):**
+
+- Zimny start po instalacji: model gotowy po 11,5 s; kolejne uruchomienia 4,4–5,9 s.
+- Pamięć aplikacji (PSS): 1,4 GB po starcie, 2,35 GB po 10 minutach rozmowy (czat i embedder w pamięci).
+- 10 minut ciągłej rozmowy (21 tur): bateria 24,5 → 32,5 °C, system nie zgłosił stanu termicznego (status 0), pierwsze słowo nie zwolniło (ostatnia ćwiartka szybsza od pierwszej, która obejmuje zimny start).
+- Wyjście do ekranu głównego w trakcie odpowiedzi: proces żyje, odpowiedź kończy się po powrocie, ale w tle generowanie zwalnia ok. 2,5 raza (52,8 s zamiast ok. 20 s). Naprawa razem z [RKO w tle](../10-do-zrobienia/rko-w-tle.md) (usługa pierwszoplanowa).
+- Zabicie w tle przez system (`am kill`): lista czatów zostaje, po ponownym uruchomieniu aplikacja odpowiada.
 
 ## Do potwierdzenia
 
-- Test na telefonie z 6 GB RAM: ładowanie modelu, odpowiedź, czy system nie zamyka aplikacji w tle.
-- Kontekst 4096 na telefonie z 6 GB RAM (Pixel 9: zmierzone, patrz wyżej).
 - Strona pobierania i opis w sklepie podają wymagania z tej tabeli.
