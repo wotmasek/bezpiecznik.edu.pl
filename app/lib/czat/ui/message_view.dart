@@ -34,7 +34,7 @@ class MessageView extends StatelessWidget {
           child: Align(
             alignment: Alignment.centerRight,
             child: GestureDetector(
-              onLongPressStart: (d) => _copyMenu(context, d.globalPosition),
+              onLongPressStart: (d) => _copyMenu(context, d.globalPosition, message.text),
               child: Container(
                 key: const Key('user-bubble'),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -63,17 +63,24 @@ class MessageView extends StatelessWidget {
       case MessageStatus.done:
         final answer = message.answer;
         if (answer == null) return const SizedBox.shrink();
-        return TemplateRenderer(answer: latest ? answer : answer.copyWith(truncated: false), onChanged: onAnswerChanged);
+        final copy = answer.copyText();
+        final rendered = TemplateRenderer(answer: latest ? answer : answer.copyWith(truncated: false), onChanged: onAnswerChanged);
+        if (copy.isEmpty) return rendered;
+        return GestureDetector(
+          key: const Key('answer-copy'),
+          onLongPressStart: (d) => _copyMenu(context, d.globalPosition, copy),
+          child: rendered,
+        );
     }
   }
 
-  Future<void> _copyMenu(BuildContext context, Offset at) async {
+  Future<void> _copyMenu(BuildContext context, Offset at, String text) async {
     final overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
     final picked = await showMenu<String>(
       context: context,
       position: RelativeRect.fromRect(at & const Size(1, 1), Offset.zero & overlay.size),
       items: const [PopupMenuItem(value: 'copy', child: Text(copyLabel))],
     );
-    if (picked == 'copy') await Clipboard.setData(ClipboardData(text: message.text));
+    if (picked == 'copy') await Clipboard.setData(ClipboardData(text: text));
   }
 }

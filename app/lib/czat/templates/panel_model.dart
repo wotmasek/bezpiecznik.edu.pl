@@ -586,6 +586,35 @@ class AssistantAnswer {
   /// with the message and [PanelScope.onDoneChanged] can set it.
   bool formClosed(int panelIndex) => doneFor(panelIndex, null).isNotEmpty;
 
+  /// Plain text for "Kopiuj" (team report 2026-11-24: answers could not be
+  /// copied): the chat text, list titles and items (the selected variant),
+  /// numbered steps. Buttons, maps and the CPR instructor have no text.
+  String copyText() {
+    final out = <String>[];
+    void list(String title, List<PanelItem> items, {bool numbered = false}) {
+      if (title.isNotEmpty) out.add(title);
+      for (var i = 0; i < items.length; i++) {
+        out.add('${numbered ? '${i + 1}.' : '-'} ${items[i].text}');
+      }
+    }
+
+    for (final p in panels) {
+      switch (p) {
+        case ChatTextPanel(:final text) when text.trim().isNotEmpty:
+          out.add(text.trim());
+        case StepsPanel():
+          list(p.title, p.itemsFor(selectedVariant), numbered: true);
+        case BulletsPanel():
+          list(p.title, p.items);
+        case TodoPanel():
+          list(p.title, p.items);
+        default:
+          break;
+      }
+    }
+    return out.join('\n');
+  }
+
   AssistantAnswer copyWith({
     List<ChatPanel>? panels,
     Map<String, SourceRecord>? sources,

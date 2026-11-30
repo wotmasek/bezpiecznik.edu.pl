@@ -50,6 +50,9 @@ class _FakeGateway implements LocationGateway {
     settingsOpened++;
     return true;
   }
+
+  @override
+  Stream<AccessEvent> accessEvents() => const Stream.empty();
 }
 
 Position _pos() => Position(
