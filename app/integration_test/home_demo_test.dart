@@ -51,6 +51,9 @@ class _MovingGateway implements LocationGateway {
 
   @override
   Future<bool> openSettings() async => true;
+
+  @override
+  Stream<AccessEvent> accessEvents() => const Stream.empty();
 }
 
 void main() {

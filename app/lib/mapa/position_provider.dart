@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -24,6 +25,19 @@ abstract class LocationGateway {
   Stream<Position> positions();
 
   Future<bool> openSettings();
+
+  /// Moments when [ensureAccess] may give a new answer: the location switch
+  /// changed, or the app came back with the permission now granted (team
+  /// report 2026-11-24: the map kept "no location" until a restart).
+  Stream<AccessEvent> accessEvents();
+}
+
+enum AccessEvent {
+  /// The location services switch was turned on or off.
+  serviceChanged,
+
+  /// The app resumed and the permission is granted (checked without asking).
+  resumedGranted,
 }
 
 /// Single source of position settings. `forceLocationManager` makes the plugin
@@ -63,15 +77,53 @@ class GeolocatorGateway implements LocationGateway {
 
   @override
   Future<bool> openSettings() => Geolocator.openAppSettings();
+
+  @override
+  Stream<AccessEvent> accessEvents() {
+    late final StreamController<AccessEvent> c;
+    StreamSubscription<ServiceStatus>? service;
+    AppLifecycleListener? life;
+    c = StreamController<AccessEvent>(
+      onListen: () {
+        service = Geolocator.getServiceStatusStream().listen(
+          (_) => c.add(AccessEvent.serviceChanged),
+          onError: (Object _) {},
+        );
+        // Only a silent check here: asking again on every resume would loop
+        // the permission dialog (its own close is a resume).
+        life = AppLifecycleListener(
+          onResume: () async {
+            final p = await Geolocator.checkPermission();
+            if (p == LocationPermission.whileInUse || p == LocationPermission.always) {
+              c.add(AccessEvent.resumedGranted);
+            }
+          },
+        );
+      },
+      onCancel: () async {
+        life?.dispose();
+        await service?.cancel();
+      },
+    );
+    return c.stream;
+  }
 }
 
 final locationGatewayProvider = Provider<LocationGateway>((ref) => const GeolocatorGateway());
 
 /// Permission/service state; requests the permission the first time it is read
 /// (E0 onboarding will later ask earlier, then this resolves immediately).
-final locationAccessProvider = FutureProvider<LocationAccess>(
-  (ref) => ref.watch(locationGatewayProvider).ensureAccess(),
-);
+/// Re-checked when the location switch changes, and on resume when the
+/// permission was granted meanwhile; [positionProvider] follows it.
+final locationAccessProvider = FutureProvider<LocationAccess>((ref) async {
+  final gateway = ref.watch(locationGatewayProvider);
+  LocationAccess? now;
+  final sub = gateway.accessEvents().listen((e) {
+    if (e == AccessEvent.serviceChanged || now != LocationAccess.granted) ref.invalidateSelf();
+  });
+  ref.onDispose(sub.cancel);
+  return now = await gateway.ensureAccess();
+});
 
 /// Provenance of [positionProvider] emissions, written by it (the map screen
 /// reads it to tell a live fix from a last-known one). Untouched defaults mean

@@ -64,6 +64,9 @@ class FakeLocationGateway implements LocationGateway {
 
   @override
   Future<bool> openSettings() async => true;
+
+  @override
+  Stream<AccessEvent> accessEvents() => const Stream.empty();
 }
 
 /// Provider override for [FakeLocationGateway].
