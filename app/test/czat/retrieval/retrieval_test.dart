@@ -289,6 +289,13 @@ void main() {
       skip: _hasKb ? false : _skip,
     );
 
+    // Gate 2026-11-30 (m12): the synonym of a phrase with a generic word
+    // ("wodę do picia" -> "uzdatnianie wody") also grounds its hits.
+    test('synonyms of phrases with a generic word ground their hits', () async {
+      final res = await r.search('Jak zdezynfekować wodę do picia?');
+      expect(res.chunks.map((c) => c.id), contains('rcb-poradnik-2025-s26-f1'));
+    }, skip: _hasKb ? false : _skip);
+
     test('typos and missing diacritics are still found', () async {
       for (final q in [
         'co robic gdy wyje syrena',

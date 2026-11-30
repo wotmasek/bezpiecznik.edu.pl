@@ -177,7 +177,7 @@ Nie oddawaj dokumentów osobom, które oferują pomoc lub transport. Jeśli chce
 
 dict(page=26, section="Reagowanie: Ewakuacja. Plecak ewakuacyjny (część 1)",
  topics=["plecak-ewakuacyjny", "ewakuacja"],
- keywords=["plecak ewakuacyjny", "plecak awaryjny", "co spakować", "woda butelkowana", "dokumenty", "pendrive", "latarka", "powerbank", "apteczka", "lista rzeczy"],
+ keywords=["plecak ewakuacyjny", "plecak awaryjny", "co spakować", "woda butelkowana", "dokumenty", "pendrive", "latarka", "powerbank", "apteczka", "lista rzeczy", "uzdatnianie wody"],
  body="""Plecak ewakuacyjny. Przygotuj podręczny zestaw najbardziej potrzebnych rzeczy. Skorzystaj z listy i dopasuj ją do swoich potrzeb. Plecak ewakuacyjny powinien mieć każdy domownik, nawet dzieci.
 
 Na liście znajdują się (część pierwsza):
@@ -285,7 +285,7 @@ W czasie przerwy w dostawie prądu:
 
 dict(page=34, section="Reagowanie: Atak z powietrza",
  topics=["schron-schronienie", "sygnaly-alarmowe"],
- keywords=["atak z powietrza", "nalot", "bombardowanie", "rakiety", "eksplozja", "alarm lotniczy", "jak wygląda schron", "padnij", "SMS zamiast rozmowy"],
+ keywords=["atak z powietrza", "nalot", "bombardowanie", "rakiety", "eksplozja", "alarm lotniczy", "syreny", "sygnał alarmowy", "jak wygląda schron", "padnij", "SMS zamiast rozmowy"],
  body="""Atak z powietrza. Kiedy usłyszysz sygnał alarmowy, idź ustaloną wcześniej drogą ewakuacyjną do miejsca schronienia. Zabierz ze sobą plecak ewakuacyjny. Unikaj wind, idź schodami.
 
 Schronienie, do którego się udajesz, powinno być bez okien, mieć grube ściany, gruby strop, dostęp do powietrza i wyjście awaryjne.

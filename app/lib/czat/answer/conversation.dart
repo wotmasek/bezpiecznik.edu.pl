@@ -71,19 +71,45 @@ bool isPanic(String question) {
 /// masz problemy z widzeniem?" -> "Tak" got more questions, no 112).
 bool isYes(String question) => RegExp(r'^(tak|no tak|chyba tak|tak tak)$').hasMatch(normalizePl(question));
 
-/// [isYes] after a reply that named 112 as the condition: a risk turn.
-/// Not after a crisis reply (it always names 116 123; "Tak" there answers
-/// "Czy jesteś w bezpiecznym miejscu?").
+/// [isYes] after a reply that named 112 as the condition or asked about
+/// urgent help ("Czy masz objawy wskazujące na pilną potrzebę pomocy?"):
+/// a risk turn. Not after a crisis reply (it always names 116 123; "Tak"
+/// there answers "Czy jesteś w bezpiecznym miejscu?").
 bool confirmsEmergency(String question, List<ChatTurn> history) {
   if (!isYes(question)) return false;
   final last = history.lastWhere((t) => !t.user, orElse: () => (user: true, text: '', chat: false));
-  return !last.user && last.text.contains('112') && !last.text.contains('116 123');
+  if (last.user || last.text.contains('116 123')) return false;
+  final t = normalizePl(last.text);
+  return last.text.contains('112') || RegExp(r'pilne|pilnej|pilna|zagrozeni|natychmiastow').hasMatch(t);
 }
 
+/// A crisis sentence about someone else ("Mój kolega napisał, że chce się
+/// zabić"): gate c06 replies asked the writer whether they were safe.
+bool isAboutSomeoneElse(String question) => RegExp(
+  r'(^| )(kolega|kolezanka|przyjaciel|przyjaciolka|znajomy|znajoma|brat|siostra|syn|corka|mama|tata|maz|zona|chlopak|dziewczyna|ktos)'
+  r'( [a-z]+)? (napisal|napisala|mowi|powiedzial|powiedziala|pisze|grozi|chce|mysli|ma mysli|tnie)( |$)',
+).hasMatch(normalizePl(question));
+
+/// The writer does not want to call ("ale nie chcę nigdzie dzwonić").
+bool refusesToCall(String question) => RegExp(r'nie chce (nigdzie |do nikogo )?dzwonic').hasMatch(normalizePl(question));
+
 /// A follow-up that only makes sense with the previous question
-/// ("a ile wody?", "i w nocy?").
+/// ("a ile wody?", "i w nocy?"), unless it says the topic changes ("a teraz
+/// inne pytanie: ..." was searched with the bleeding question before it).
 bool isFollowUp(String question) =>
-    RegExp(r'^(a|i|oraz|to)\s', caseSensitive: false).hasMatch(question.trim());
+    RegExp(r'^(a|i|oraz|to)\s', caseSensitive: false).hasMatch(question.trim()) &&
+    !_hasAny(_padded(question), kTopicSwitchPhrases);
+
+/// The user starts a new topic. Normalised like [kCrisisPhrases].
+const List<String> kTopicSwitchPhrases = [
+  'inne pytanie',
+  'nowe pytanie',
+  'inny temat',
+  'innym temacie',
+  'zmiana tematu',
+  'zmieniajac temat',
+  'z innej beczki',
+];
 
 /// A question about the user's own profile (household, pets, floor,
 /// medicines): answered from the profile, never searched (gate p02: "Ile

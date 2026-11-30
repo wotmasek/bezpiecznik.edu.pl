@@ -20,6 +20,7 @@ import '../llm/llm_engine_off.dart';
 import '../llm/llm_provider.dart';
 import '../retrieval/retrieval_provider.dart';
 import '../retrieval/retriever.dart';
+import '../retrieval/vector_search.dart' show interleave;
 import '../templates/panel_model.dart';
 import '../ui/answer_service.dart';
 import 'answer_builder.dart';
@@ -140,7 +141,15 @@ class PipelineAnswerService implements AnswerService {
       // paniki" into an air-raid evacuation.
       crisis = !alarm && isCrisis(question);
       // Risk first: a pipeline error below must still be able to show 112.
-      risk = crisis || confirmsEmergency(question, ctx.history) || await isRisk(question);
+      final confirmed = !crisis && confirmsEmergency(question, ctx.history);
+      if (confirmed) {
+        // "Tak" to "czy potrzebujesz pilnej pomocy?": 112 now, no model
+        // (gate t04: the model asked the same question again).
+        emit(AnswerReady(buildConfirmedEmergency()));
+        onLog?.call('turn_ms=${sw.elapsedMilliseconds} confirmed_emergency');
+        return;
+      }
+      risk = crisis || await isRisk(question);
       if (run.cancelled) return;
       // Show 112 now, not after the model (owner rule).
       if (risk) emit(const AnswerThinking(ThinkingPhase.searching, true));
@@ -190,15 +199,35 @@ class PipelineAnswerService implements AnswerService {
   }
 
   /// Search on every turn. A follow-up ("a ile wody?") is searched together
-  /// with the previous question; so is a short question that finds nothing
-  /// on its own.
+  /// with the previous question and on its own, the hits taking turns; a
+  /// short question that finds nothing on its own is retried with the
+  /// previous question.
   Future<RetrievalResult> _retrieve(String question, ChatContext ctx) async {
     // Restored like the question, so a follow-up reuses both cached vectors.
     final previous = restoreDiacritics(ctx.previousQuestion?.trim() ?? '');
     final withPrevious = previous.isEmpty ? null : '$previous $question';
-    var result = await search(
-      withPrevious != null && isFollowUp(question) ? withPrevious : question,
-    );
+    final followUp = withPrevious != null && isFollowUp(question);
+    var result = await search(followUp ? withPrevious : question);
+    if (followUp) {
+      // The previous question's words outweigh the follow-up's own: "A ile
+      // wody?" after the power cut got the livestock chunk (water for 14
+      // days) and "a co z psem?" after the flood got no pet chunk at all.
+      // Its own hits count only when they share a chunk with the joined ones
+      // (same topic): "a jak jestem w pracy?" alone finds CPR pages.
+      final own = await search(question);
+      final joined = {for (final c in result.chunks) c.id};
+      if (result.decision == RetrievalDecision.found &&
+          own.decision == RetrievalDecision.found &&
+          own.chunks.any((c) => joined.contains(c.id))) {
+        final byId = {for (final c in [...own.chunks, ...result.chunks]) c.id: c};
+        final ids = interleave([for (final c in result.chunks) c.id], [for (final c in own.chunks) c.id]);
+        return RetrievalResult(
+          decision: RetrievalDecision.found,
+          chunks: [for (final id in ids) byId[id]!],
+          matchQuery: result.matchQuery,
+        );
+      }
+    }
     if (withPrevious != null &&
         !isSmallTalk(question) &&
         result.decision != RetrievalDecision.found &&
@@ -266,7 +295,7 @@ class PipelineAnswerService implements AnswerService {
     // The crisis note goes with the turn, not the system prompt, so the
     // conversation prefix stays the same.
     final user = LlmMessage.user(
-      '${snippetMessage(question, chunks)}${crisis ? '\n${isPanic(question) ? kPanicPromptNote : kCrisisPromptNote}' : ''}',
+      '${snippetMessage(question, chunks)}${crisis ? '\n${crisisNote(question)}' : ''}',
     );
     final past = trimTranscript(system, _transcript(ctx), user);
     final req = buildAnswerRequest(
