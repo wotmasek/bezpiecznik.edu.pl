@@ -386,8 +386,14 @@ class Retriever {
     ];
     // BG03: a hit produced only by a non-domain token (e.g. "weza" -> "wezwij")
     // is not a source: keep chunks that match a domain token (or its synonyms).
+    // Synonyms come from the whole question: a phrase with a generic word
+    // ("wodę do picia" -> "uzdatnianie wody") was lost once "wode" was dropped.
+    final toks = QueryBuilder.tokens(question);
     final domainMatch = _builder.build(
-      domainTokens(question).where((t) => !_isGeneric(t)).join(' '),
+      [
+        ...domainTokens(question),
+        ..._builder.expandTokens(toks).skip(toks.length),
+      ].where((t) => !_stopwords.contains(t) && !_isGeneric(t)).join(' '),
     );
     final grounded = <String>{};
     if (domainMatch != null && chunks.isNotEmpty) {
