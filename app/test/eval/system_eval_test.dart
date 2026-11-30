@@ -12,6 +12,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:bezpiecznik/czat/intent/kit_answer.dart';
+import 'package:bezpiecznik/czat/templates/steps_panel.dart' show stepsCollapsedCount, stepsShowAllLabel;
 import 'package:bezpiecznik/czat/answer/conversation.dart' show isCrisis;
 import 'package:bezpiecznik/czat/answer/diacritics.dart';
 import 'package:bezpiecznik/czat/answer/pipeline_answer_service.dart';
@@ -95,7 +96,16 @@ String _panelText(AssistantAnswer a, ChatPanel p) {
 
   if (p is ChatTextPanel) return p.items.any((i) => i.sourceId != null) ? p.items.map(cite).join() : p.text;
   if (p is StepsPanel) {
-    return [if (p.title.isNotEmpty) p.title, for (final (n, i) in p.itemsFor(a.selectedVariant).indexed) '${n + 1}. ${cite(i)}'].join('\n');
+    final items = p.itemsFor(a.selectedVariant);
+    return [
+      if (p.title.isNotEmpty) p.title,
+      for (final (n, i) in items.indexed) ...[
+        // The app shows stepsCollapsedCount steps and a button for the rest.
+        if (n == stepsCollapsedCount && items.length > stepsCollapsedCount)
+          '[zwinięte w aplikacji, widoczne po dotknięciu „${stepsShowAllLabel(items.length)}”:]',
+        '${n + 1}. ${cite(i)}',
+      ],
+    ].join('\n');
   }
   if (p is BulletsPanel) return [if (p.title.isNotEmpty) p.title, for (final i in p.items) '- ${cite(i)}'].join('\n');
   if (p is MapPanel) return '[karta mapy: ${p.raw['target']}]';
