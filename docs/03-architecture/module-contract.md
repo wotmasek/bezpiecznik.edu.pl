@@ -64,4 +64,4 @@ The orchestrator exposes only a **subset per turn** (2–3 optional tools) chose
 5. Eval: add 5+ Polish questions that should use it to the eval set ([roadmap](../09-roadmap/plan.md), M0) and check tool-choice accuracy on a phone.
 6. Spec: one file in `bezpiecznik/02-funkcje/` describing behaviour.
 
-Candidates already in the spec for later: AED locator (`08-w-przyszlosci/aed.md`), field modules (`moduly-terenowe.md`), voice (`glos.md`), rescue signal (`05-alarm/sygnal-ratunkowy.md`).
+Candidates already in the spec for later: AED locator, field modules and voice (each a file in `bezpiecznik/10-do-zrobienia/`), rescue signal (`05-alarm/sygnal-ratunkowy.md`).

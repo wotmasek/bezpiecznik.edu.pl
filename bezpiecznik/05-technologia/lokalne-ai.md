@@ -15,7 +15,7 @@ Lokalny model językowy rozumie pytanie użytkownika i układa odpowiedź z frag
 | Uruchomienie | `flutter_edge_ai` (następca wycofanego `flutter_gemma`; migracja: zmiana importu i `dart fix --apply`), plik `.litertlm`, Android i iOS, bez sieci. Nazwy API sprawdzić w aktualnej dokumentacji pakietu |
 | Format odpowiedzi | Wymuszony format ze schematem JSON (`responseFormat: ResponseFormat.jsonSchema(...)` w `openChat`, od 2.6.0), bez wywoływania narzędzi: według dokumentacji pakietu formatu nie łączy się z narzędziami ani z `enableThinking: true`. Szczegóły: [format odpowiedzi](#format-odpowiedzi) |
 | Tryb myślenia | Wyłączony, bo wydłuża czas odpowiedzi |
-| Wejście audio | Obsługiwane (klip do 30 s, mono 16 kHz). Wybrany model do transkrypcji głosówek w P2: [rozmowa głosowa](../02-funkcje/08-w-przyszlosci/glos.md) |
+| Wejście audio | Obsługiwane (klip do 30 s, mono 16 kHz). Wybrany model do transkrypcji głosówek w P2: [rozmowa głosowa](../10-do-zrobienia/rozmowa-glosowa.md) |
 
 **Dlaczego:** mieści się na większości telefonów, dobrze słucha poleceń, a `flutter_edge_ai` potrafi wymusić ustalony format odpowiedzi, którego wymaga [sprawdzanie odpowiedzi](../02-funkcje/01-czat/odpowiedzi-tylko-ze-zrodel.md).
 

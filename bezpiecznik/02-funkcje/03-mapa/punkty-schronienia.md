@@ -13,7 +13,7 @@
 | Jednostka PSP lub OSP | wóz | OpenStreetMap, dane PSP |
 | Punkt poboru wody (studnia awaryjna) | kropla | Gminy, wodociągi |
 | Apteka | apteka | OpenStreetMap |
-| Defibrylator AED | serce | P2, zob. [AED](../08-w-przyszlosci/aed.md) |
+| Defibrylator AED | serce | P2, zob. [AED](../../10-do-zrobienia/aed.md) |
 
 ## Karta punktu
 

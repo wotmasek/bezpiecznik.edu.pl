@@ -9,6 +9,8 @@ Założenia (decyzja z 2026-11-21):
 - **paczki (model, baza wiedzy, mapa) w APK albo wgrane przez `adb push`**, bez pobierania w aplikacji;
 - jeden motyw: Ciemny (z [design systemu](../08-design-system/README.md)). Kryzysowy, Jasny i Systemowy po MVP.
 
+Funkcje z etapem **Po MVP**, których jeszcze nie ma w kodzie, mają po jednym pliku w [10-do-zrobienia](../10-do-zrobienia/README.md) (stan, zakres, dane, kryteria gotowości).
+
 Kryterium przydziału: MVP to najkrótsza droga do działającej pętli „pytanie → odpowiedź ze źródłem → pomoc (112, karta, schron)” w trybie samolotowym. Po MVP trafia to, co jest kosztowne, zależy od treści, których jeszcze nie ma, albo ma tańszy zamiennik w MVP.
 
 ## Przydział
@@ -26,12 +28,12 @@ Kryterium przydziału: MVP to najkrótsza droga do działającej pętli „pytan
 | Szablony `steps`, `bullets`, `call`, `quote` (tekst, dokument, strona), `map`, `signal`, `cpr` | MVP | |
 | Intencja „schron / gdzie iść / szpital” → szablon `map` bez modelu i bez progu | MVP | Tanie przy gotowych punktach |
 | Wiele czatów: „Nowy czat”, lista w panelu bocznym, tytuł z pierwszej wiadomości | MVP | |
-| Usuwanie czatów, automatyczne usuwanie historii | Po MVP | |
+| Usuwanie czatów, automatyczne usuwanie historii | Po MVP (ręczne usuwanie zrobione) | |
 | Szablon `animation` (GIF) | Po MVP | Brak zweryfikowanych grafik |
 | Okno PDF z podświetleniem w `quote` i pełnoekranowy podgląd | Po MVP | Wymaga `rects` w bazie. W MVP `quote` pokazuje cytat, dokument i stronę |
-| Embeddingi i wyszukiwanie hybrydowe | Po MVP | Gdy zestaw testowy pokaże braki FTS5 |
+| Embeddingi i wyszukiwanie hybrydowe | Po MVP (zrobione 2026-11-30, gałąź `auto/next`) | Gdy zestaw testowy pokaże braki FTS5 |
 | Router intencji planu 72 h (cechy z wiadomości + profil → wariant) | Po MVP | Razem z regułami planu |
-| Rozmowa głosowa i głosówki | Po MVP | [Model wybrany](../02-funkcje/08-w-przyszlosci/glos.md) |
+| Rozmowa głosowa i głosówki | Po MVP | [Model wybrany](../10-do-zrobienia/rozmowa-glosowa.md) |
 
 ### Pierwsza pomoc
 
@@ -40,10 +42,10 @@ Kryterium przydziału: MVP to najkrótsza droga do działającej pętli „pytan
 | Wykrywanie fraz zagrożenia życia (literówki), karta w czacie bez modelu | MVP | |
 | Wariant karty z frazy („dziecko”, „niemowlę”) | MVP | Bez tego „dziecko nie oddycha” otwiera RKO dla dorosłego |
 | Karty: RKO (dorosły, dziecko, niemowlę), zadławienie, krwotok | MVP | Teksty dosłownie z wytycznych PRC/ERC 2025, przygotowuje człowiek w h0–2 |
-| Karty: oparzenie, utrata przytomności, wstrząs | Po MVP | |
+| Karty: oparzenie, utrata przytomności, wstrząs | Po MVP (utrata przytomności zrobiona) | |
 | Instruktor RKO (`cpr`): metronom, wibracja, licznik, głos, stoper, zmiana co 2 min, ekran nie gaśnie | MVP | |
 | Metronom i głos RKO grają w tle podczas rozmowy z 112 | Po MVP (pierwszy w kolejce) | Decyzja z 2026-11-21: gra w tle. Android: usługa pierwszoplanowa; iOS: tryb audio w tle |
-| Karta AED i przycisk „Jak użyć AED” | Po MVP | |
+| Karta AED i przycisk „Jak użyć AED” | Po MVP (karta `aed.json` jest, przycisk nie sprawdzony) | Warstwa na mapie: [AED](../10-do-zrobienia/aed.md) |
 | Trening RKO | Po MVP | |
 
 ### Alarm
