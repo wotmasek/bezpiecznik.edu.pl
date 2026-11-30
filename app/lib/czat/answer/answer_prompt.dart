@@ -4,7 +4,7 @@
 library;
 
 import '../../ratunek/detect/normalize.dart';
-import 'conversation.dart' show isAboutSomeoneElse, isPanic, refusesToCall;
+import 'conversation.dart' show isAboutSomeoneElse, isPanic, isWorry, refusesToCall;
 import '../llm/llm_engine.dart';
 import '../retrieval/query_builder.dart';
 import '../retrieval/retriever.dart';
@@ -107,6 +107,12 @@ const String kOtherPersonCrisisNote =
     '(Rozmówca pisze o innej osobie w kryzysie. Mów do rozmówcy, jak ją wesprzeć: bądź z nią w kontakcie, '
     'nie zostawiaj jej samej, przy bezpośrednim zagrożeniu dzwoń pod 112, 116 123 to telefon zaufania. '
     'Nie pytaj rozmówcy, czy jest bezpieczny.)';
+
+/// Added to the user turn of a [isWorry] sentence (not a crisis).
+const String kWorryPromptNote =
+    '(Rozmówca się martwi. Zacznij od jednego zdania, które uznaje ten lęk, nie od „Rozumiem”. '
+    'Gdy fragmenty pasują do obawy, dodaj 2–4 małe kroki przygotowania z nich, z [n]. '
+    'Gdy chodzi o czyjeś zdrowie, zapytaj, co dolega i czy jest pod opieką lekarza. Bez 112, chyba że opisano nagły stan.)';
 
 /// The note for a crisis [question].
 String crisisNote(String question) {

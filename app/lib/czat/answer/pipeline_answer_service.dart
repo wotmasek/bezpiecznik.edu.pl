@@ -295,7 +295,7 @@ class PipelineAnswerService implements AnswerService {
     // The crisis note goes with the turn, not the system prompt, so the
     // conversation prefix stays the same.
     final user = LlmMessage.user(
-      '${snippetMessage(question, chunks)}${crisis ? '\n${crisisNote(question)}' : ''}',
+      '${snippetMessage(question, chunks)}${crisis ? '\n${crisisNote(question)}' : isWorry(question) ? '\n$kWorryPromptNote' : ''}',
     );
     final past = trimTranscript(system, _transcript(ctx), user);
     final req = buildAnswerRequest(

@@ -61,6 +61,15 @@ void main() {
       expect(confirmsEmergency('Tak', [user, urgent]), isTrue);
     });
 
+    test('worry (gate w01-w04)', () {
+      for (final q in ['Mój tata jest chory i boję się, że umrze', 'Boję się wojny, nie mogę spać', 'Boje sie ze zabraknie pradu i jedzenia', 'Co mogę zrobić, żeby czuć się pewniej?', 'Jestem przerażony tym, co się dzieje']) {
+        expect(isWorry(q), isTrue, reason: q);
+      }
+      for (final q in ['Jak przygotować się na brak prądu?', 'Pali się mieszkanie', 'Ile wody na osobę?']) {
+        expect(isWorry(q), isFalse, reason: q);
+      }
+    });
+
     test('profile question (gate p01-p05)', () {
       for (final q in ['Co o mnie wiesz?', 'Ile osób mieszka ze mną?', 'Czy mam zwierzęta?', 'Na którym piętrze mieszkam?', 'kto ze mna mieszka']) {
         expect(isProfileQuestion(q), isTrue, reason: q);
