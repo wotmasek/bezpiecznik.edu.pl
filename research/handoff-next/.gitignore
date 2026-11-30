@@ -4,3 +4,4 @@ ab/*.apk
 ab/logs/
 ab/build-*.log
 map/work/
+tools/*_full.log

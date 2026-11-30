@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # A/B on the Mi 9T Pro: same scripted chats on two release builds, ABAB.
-# Usage: ./ab.sh A.apk B.apk   -> logs/<round>-<build>.log (logcat [czat] lines) + log.txt
+# Usage: [ROUNDS="r3 r4"] ./ab.sh A.apk B.apk   -> logs/<round>-<build>.log (logcat [czat] lines) + log.txt
 cd "$(dirname "$0")"; export SERIAL=d1529237
 A="$HOME/Android/Sdk/platform-tools/adb -s $SERIAL"; PKG=pl.edu.bezpiecznik.bezpiecznik
 mkdir -p logs
@@ -18,5 +18,5 @@ run() { # $1 label $2 apk
   new; ./ask.sh $1-6 "Poklocilem sie z mama"; ./ask.sh $1-7 "Dzieki ze mnie wysluchales"
   kill $LC; $A shell dumpsys meminfo $PKG | awk '/TOTAL PSS:/{print "PSS_KB",$3}' >> logs/$1.log
 }
-run r1-A "$1"; run r1-B "$2"; run r2-A "$1"; run r2-B "$2"
+for r in ${ROUNDS:-r1 r2}; do run $r-A "$1"; run $r-B "$2"; done
 echo ALLDONE >> log.txt

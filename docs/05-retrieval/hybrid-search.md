@@ -1,5 +1,7 @@
 # Hybrid retrieval
 
+> **Status 2026-11-30 (branch auto/next):** shipped. `czat/retrieval/vector_search.dart` (`hybridSearch`, `VectorIndex`, `QueryEmbedder`), vectors in `kb.sqlite` `chunk_vectors`, embedder as a download pack. Interleave (vector first) replaced RRF; floors 0.72 / 0.79. Numbers and build path: `research/handoff-next/retrieval.md`. The sections below are the plan as written before.
+
 ## Today
 
 - `retriever.dart` runs BM25 over `kb.sqlite` (FTS5) with synonyms and typo repair, after a domain-word gate.

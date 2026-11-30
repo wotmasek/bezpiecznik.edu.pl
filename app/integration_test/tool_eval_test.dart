@@ -84,6 +84,13 @@ Map<String, dynamic> _fakeResult(FunctionCallResponse c) => c.name == 'get_profi
     ? {'profil': _profile.replaceAll('\n', ' ')}
     : {'miejsca': 'Schron: ul. Szkolna 5, 350 m na północ. Szpital: ul. Długa 2, 1,2 km na wschód.'};
 
+/// `--dart-define=TOOL_HINT=true`: T arm only, with a sentence on when to call
+/// each tool (the 2026-11-24 probe got 11-12/16 with a short prompt).
+const _hint = bool.fromEnvironment('TOOL_HINT');
+const _hintText =
+    ' Narzędzia: get_profile wywołaj, gdy pytanie dotyczy rozmówcy, domowników, leków, zwierząt lub mieszkania; '
+    'map_find_place wywołaj, gdy ktoś chce dokądś dojść albo znaleźć miejsce w okolicy. Nie odpowiadaj, że nie wiesz, zanim wywołasz narzędzie.';
+
 void _log(String m) => debugPrint('TOOLS: t=${DateTime.now().millisecondsSinceEpoch} $m');
 
 void main() {
@@ -101,7 +108,10 @@ void main() {
       final chat = await model.openChat(
         temperature: 0,
         enableThinking: false,
-        systemInstruction: answerSystemPrompt(profile: tools ? '' : _profile),
+        // T: the profile is not pasted; the prompt says where to read it.
+        systemInstruction: tools
+            ? answerSystemPrompt().replaceFirst('Profil domu: pusty.', 'Profil domu: odczytaj go narzędziem get_profile, gdy pytanie dotyczy rozmówcy lub jego domu.${_hint ? _hintText : ''}')
+            : answerSystemPrompt(profile: _profile),
         maxOutputTokens: kAnswerMaxTokens,
         modelType: ModelType.gemma4,
         tools: tools ? _tools : const [],
@@ -121,7 +131,7 @@ void main() {
     var correct = 0;
     final perExpected = <String, List<int>>{};
     for (final (prompt, expected) in _cases) {
-      for (final tools in [false, true]) {
+      for (final tools in _hint ? const [true] : const [false, true]) {
         final chat = await open(tools);
         await chat.addQuery(Message.text(text: '$kNoSnippets\n\nPytanie: $prompt', isUser: true));
         final sw = Stopwatch()..start();

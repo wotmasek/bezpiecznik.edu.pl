@@ -4,8 +4,8 @@
 |---|---|---|---|---|
 | Q1 | Rescue cards deterministic? | Verified assets only / model may rewrite | Verified only; the model opens them (D10) | Decided |
 | Q2 | Should the model decide when to search the guides? | Always app-side / model's tool only / both | Both: app searches every content turn, model may search again (D8) | Decided |
-| Q3 | Which embedding model? | EmbeddingGemma 2, EmbeddingGemma, Gecko | Decide by recall@3 on Polish eval (M3) | Data |
-| Q4 | Whole-Poland offline routing and address search: what data, how big? | Road graph + address index per region pack / Poland-wide | Measure in M6 before promising "anywhere in Poland" | Data, then owner |
+| Q3 | Which embedding model? | EmbeddingGemma 2, EmbeddingGemma, Gecko | **Decided 2026-11-30: EmbeddingGemma 2 Text 270M.** hit@3 45/45 hybrid vs 44/45 BM25, ~135 ms per question on the Mi 9T Pro, embedded while typing (`research/handoff-next/retrieval.md`) | Decided |
+| Q4 | Whole-Poland offline routing and address search: what data, how big? | Road graph + address index per region pack / Poland-wide | **Measured 2026-11-30:** address index 169 MiB download / 766 MiB installed, combined foot+car graph with shapes 190 / 349 MiB; ~0.36 GB download for all of Poland (`research/handoff-next/map/poland-offline-size.md`). Routing engine and query speed not measured | Owner |
 | Q5 | History compaction | Summary pass by the model / keep last N turns | Last N first; summary only if eval shows lost context | Data |
 | Q6 | Tool-choice threshold to enable a tool | 70% / 80% / 90% | 80% on the phone eval | Owner |
 | Q7 | Context by RAM | Fixed 4096 / dynamic | Fixed 4096, RAM only lowers it (D6) | Decided |
