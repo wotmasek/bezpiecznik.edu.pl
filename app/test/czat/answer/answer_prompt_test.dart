@@ -19,7 +19,7 @@ void main() {
     expect(tokens, inInclusiveRange(200, 600));
     expect(kSystemPrompt, isNot(contains('JSON')));
     expect(kSystemPrompt, allOf(contains('[n]'), contains('poradniki'), contains('mapę schronów'), contains('SOS')));
-    expect(answerSystemPrompt(), contains('\nProfil domu: pusty.\n'));
+    expect(answerSystemPrompt(), contains('\nProfil domu: nieuzupełniony.\n'));
     expect(answerSystemPrompt(profile: 'Domownicy: 2 dorosłych.'), contains('\nProfil domu rozmówcy:\n- Domownicy: 2 dorosłych.\n'));
   });
 

@@ -153,7 +153,7 @@ void main() {
     test('empty profile is said in the prompt', () async {
       final e = FakeEngine([['Ok.']]);
       await svc(e).answer('Co o mnie wiesz?', const ChatContext(chatId: 'c')).toList();
-      expect(e.requests.single.systemPrompt, contains('Profil domu: pusty.'));
+      expect(e.requests.single.systemPrompt, contains('Profil domu: nieuzupełniony.'));
     });
 
     test('no source and the model down: the calm refusal', () async {
