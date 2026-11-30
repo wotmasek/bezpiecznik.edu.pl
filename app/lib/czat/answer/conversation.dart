@@ -4,6 +4,7 @@
 library;
 
 import '../../ratunek/detect/normalize.dart';
+import '../ui/answer_service.dart' show ChatTurn;
 
 /// Suicidal thoughts, self-harm, panic. These never go to the guides: the
 /// keyword search turned "nie chce mi się żyć" into first aid for a casualty
@@ -58,10 +59,39 @@ bool _hasAny(String padded, List<String> phrases) =>
 /// A personal crisis: self-harm, suicidal thoughts, panic.
 bool isCrisis(String question) => _hasAny(_padded(question), kCrisisPhrases);
 
+const List<String> _panicPhrases = ['atak paniki', 'napad paniki', 'atak leku', 'panikuje', 'mam panike'];
+
+/// Panic only (no suicidal or self-harm phrase): gets the breathing note.
+bool isPanic(String question) {
+  final p = _padded(question);
+  return _hasAny(p, _panicPhrases) && !_hasAny(p, [for (final x in kCrisisPhrases) if (!_panicPhrases.contains(x)) x]);
+}
+
+/// A bare "tak" (gate t04: "Boli mnie głowa" -> "...zadzwoń pod 112, jeśli
+/// masz problemy z widzeniem?" -> "Tak" got more questions, no 112).
+bool isYes(String question) => RegExp(r'^(tak|no tak|chyba tak|tak tak)$').hasMatch(normalizePl(question));
+
+/// [isYes] after a reply that named 112 as the condition: a risk turn.
+/// Not after a crisis reply (it always names 116 123; "Tak" there answers
+/// "Czy jesteś w bezpiecznym miejscu?").
+bool confirmsEmergency(String question, List<ChatTurn> history) {
+  if (!isYes(question)) return false;
+  final last = history.lastWhere((t) => !t.user, orElse: () => (user: true, text: '', chat: false));
+  return !last.user && last.text.contains('112') && !last.text.contains('116 123');
+}
+
 /// A follow-up that only makes sense with the previous question
 /// ("a ile wody?", "i w nocy?").
 bool isFollowUp(String question) =>
     RegExp(r'^(a|i|oraz|to)\s', caseSensitive: false).hasMatch(question.trim());
+
+/// A question about the user's own profile (household, pets, floor,
+/// medicines): answered from the profile, never searched (gate p02: "Ile
+/// osób mieszka ze mną?" got a guide fragment glued to the answer).
+bool isProfileQuestion(String question) => RegExp(
+  r'(co (o mnie wiesz|wiesz o mnie)|kto (ze mna )?mieszka|ile (osob|nas)( mieszka)?( ze mna| w domu)|'
+  r'^czy mam (zwierz|psa|kota)|na ktorym pietrze (mieszkam|jestem)|jakie (leki|lekarstwa) (biore|przyjmuje)|moj profil)',
+).hasMatch(normalizePl(question));
 
 /// Thanks, greetings and okays: never searched again with the previous
 /// question (demo 2026-11-30: "Dzięki" after the sirens answer brought

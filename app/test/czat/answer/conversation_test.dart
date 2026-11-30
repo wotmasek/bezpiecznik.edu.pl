@@ -30,6 +30,32 @@ void main() {
       }
     });
 
+    test('panic vs other crisis gets its own note (gate fixes2 c05, c06, c08)', () {
+      expect(isPanic('Mam atak paniki'), isTrue);
+      expect(isPanic('Nie chce mi się żyć'), isFalse);
+      expect(isPanic('mam atak paniki i chcę umrzeć'), isFalse);
+    });
+
+    test('"Tak" after a reply naming 112 confirms an emergency (gate t04)', () {
+      const asked = (user: false, text: 'Jeśli ból jest silny, zadzwoń pod 112. Masz problemy z widzeniem?', chat: true);
+      const crisis = (user: false, text: 'Zadzwoń pod 116 123 albo 112. Czy jesteś w bezpiecznym miejscu?', chat: true);
+      const user = (user: true, text: 'Boli mnie głowa', chat: false);
+      expect(confirmsEmergency('Tak', [user, asked]), isTrue);
+      expect(confirmsEmergency('tak.', [user, asked]), isTrue);
+      expect(confirmsEmergency('Tak', [user, crisis]), isFalse);
+      expect(confirmsEmergency('Tak, ale co dalej z jedzeniem?', [user, asked]), isFalse);
+      expect(confirmsEmergency('Tak', const []), isFalse);
+    });
+
+    test('profile question (gate p01-p05)', () {
+      for (final q in ['Co o mnie wiesz?', 'Ile osób mieszka ze mną?', 'Czy mam zwierzęta?', 'Na którym piętrze mieszkam?', 'kto ze mna mieszka']) {
+        expect(isProfileQuestion(q), isTrue, reason: q);
+      }
+      for (final q in ['Jak przygotować się na brak prądu?', 'Czy pies może iść ze mną do schronu?', 'Co mam zrobić, gdy trzeba się ewakuować?', 'Ile wody na osobę?']) {
+        expect(isProfileQuestion(q), isFalse, reason: q);
+      }
+    });
+
     test('follow-up', () {
       expect(isFollowUp('A ile wody?'), isTrue);
       expect(isFollowUp('i w nocy?'), isTrue);
@@ -127,7 +153,7 @@ void main() {
     test('empty profile is said in the prompt', () async {
       final e = FakeEngine([['Ok.']]);
       await svc(e).answer('Co o mnie wiesz?', const ChatContext(chatId: 'c')).toList();
-      expect(e.requests.single.systemPrompt, contains('Profil domu: pusty.'));
+      expect(e.requests.single.systemPrompt, contains('Profil domu: nieuzupełniony.'));
     });
 
     test('no source and the model down: the calm refusal', () async {

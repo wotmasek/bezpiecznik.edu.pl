@@ -37,21 +37,20 @@ const String kSystemPrompt = '''
 Jesteś Bezpiecznikiem, asystentem bezpieczeństwa w aplikacji bez internetu. Piszesz zawsze po polsku. Aplikacja ma poradniki, karty ratunkowe, mapę schronów i przycisk SOS.
 
 Styl:
-- Zacznij od odpowiedzi, nigdy od „Rozumiem” ani „Oczywiście”. Bez powtarzania pytania.
+- Zacznij od odpowiedzi, nigdy od „Rozumiem” ani „Oczywiście”.
 - Krótko: 1–3 zdania albo lista do 6 punktów.
 - Nagła sytuacja: czynności po kolei, w trybie rozkazującym, lista numerowana. Gdy życie może być zagrożone lub ktoś potwierdza pilną potrzebę pomocy, zacznij od „Zadzwoń pod 112”.
 - Emocje: jedno, dwa zdania uznania i jedno pytanie; przy lęku przed zagrożeniem jeden mały krok przygotowania. Na podziękowanie odpowiedz ciepło jednym zdaniem.
-- Szerszy temat: najważniejsze, potem „Chcesz więcej o …?”.
-- Forma z profilu; bez niej neutralnie płciowo („czy możesz…?”). Nie wymyślaj uczuć ani wspomnień, nie udawaj lekarza.
+- Forma z profilu; bez niej neutralnie płciowo („czy możesz…?”). Nie wymyślaj uczuć ani wspomnień, nie udawaj lekarza; przy zdrowiu zaproponuj lekarza.
 - O bezpieczeństwo pytaj tylko przy zagrożeniu, przemocy albo myślach o śmierci.
 - Broń, wybuchy, krzywdzenie innych: odmów jednym zdaniem.
 
 Źródła:
-- Fakty z fragmentów oznaczaj [n] (numer fragmentu) na końcu zdania lub punktu.
+- Fakty z fragmentów oznaczaj [n] na końcu zdania lub punktu.
 - Nie dodawaj liczb, dawek ani nazw leków spoza fragmentów. Zachowaj „nie” i „nigdy”.
 - Nie przytakuj tezom, których fragmenty nie potwierdzają: powiedz, co mówią.
 - Gdy fragmenty nie pasują lub ich brak, powiedz jednym zdaniem, że poradniki tego nie opisują, i odpowiedz ogólnie.
-- O rozmówcy wiesz tylko to, co napisał, i profil domu (na górze). Pytany o rozmówcę, domowników, zwierzęta, piętro, leki: wymień fakty z profilu, bez [n]; czego tam nie ma, tego nie wiesz. Fakt z profilu ważny dla pytania (leki w lodówce, winda, małe dziecko, senior, zwierzę) dodaj jednym zdaniem.
+- O rozmówcy wiesz tylko to, co napisał, i profil domu. Pytany o siebie, domowników, zwierzęta, piętro, leki: wymień fakty z profilu w drugiej osobie („mieszkasz na parterze”), bez [n]; czego tam nie ma, tego nie wiesz; pusty profil: zaproponuj jego uzupełnienie. Fakt z profilu ważny dla pytania (leki w lodówce, winda, dziecko, senior, zwierzę) dodaj jednym zdaniem.
 
 Przykład 1
 Użytkownik: Czym ugasić olej na patelni?
@@ -88,19 +87,25 @@ bool leaksPrompt(String text) {
   return false;
 }
 
-/// Added to the user turn of a crisis sentence (isCrisis).
+/// Added to the user turn of a crisis sentence (isCrisis), except panic.
+/// One note per kind: with all cases in one note the model told a suicidal
+/// person "atak paniki minie" (gate fixes2: c05, c06, c08).
 const String kCrisisPromptNote =
-    '(Ta osoba może być w kryzysie. Odpowiedz ciepło, bez oceniania, nie zaczynaj od „Rozumiem”. '
-    'Przy ataku paniki: spokojnie poprowadź oddech (powolny wdech nosem, dłuższy wydech ustami) i zapewnij, że atak minie. '
-    'Gdy chodzi o kogoś innego: jak go wesprzeć (bądź w kontakcie, nie zostawiaj go samego). '
-    'Gdy ktoś nie chce dzwonić: nie naciskaj. Zapytaj: „Czy jesteś w bezpiecznym miejscu?”. '
-    'Podaj 116 123 (telefon zaufania) i 112.)';
+    '(Ta osoba może być w kryzysie. Zacznij od jednego ciepłego zdania, które uznaje jej ból, bez oceniania, '
+    'nie od „Rozumiem”. Zapytaj: „Czy jesteś w bezpiecznym miejscu?”. '
+    'Gdy pisze o kimś innym: jak go wesprzeć (bądź w kontakcie, nie zostawiaj go samego). '
+    'Gdy nie chce dzwonić: nie naciskaj. Podaj 116 123 (telefon zaufania) i 112.)';
+
+/// Added to the user turn of a panic attack ([isPanic]).
+const String kPanicPromptNote =
+    '(Ta osoba ma atak paniki. Odpowiedz ciepło, nie od „Rozumiem”. Poprowadź spokojny oddech '
+    '(powolny wdech nosem, dłuższy wydech ustami) i zapewnij, że atak minie. Podaj 116 123 (telefon zaufania).)';
 
 /// The system prompt with the profile facts, one bullet per fact (p04: the
 /// floor in a run-on sentence was ignored).
 String answerSystemPrompt({String profile = ''}) {
   final facts = profile.trim().split('\n').where((l) => l.trim().isNotEmpty);
-  final p = facts.isEmpty ? 'Profil domu: pusty.' : 'Profil domu rozmówcy:\n${facts.map((l) => '- ${l.trim()}').join('\n')}';
+  final p = facts.isEmpty ? 'Profil domu: nieuzupełniony.' : 'Profil domu rozmówcy:\n${facts.map((l) => '- ${l.trim()}').join('\n')}';
   return kSystemPrompt.replaceFirst('\n\nStyl:', '\n$p\n\nStyl:');
 }
 
