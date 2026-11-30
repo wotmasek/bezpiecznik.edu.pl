@@ -97,6 +97,16 @@ bool isWorry(String question) => RegExp(
   r'(^| )(boje sie|boimy sie|martwie sie|niepokoje sie|przeraza mnie|jestem przerazon|mam stracha|nie moge spac|czuc sie pewniej|czuc sie bezpieczniej)',
 ).hasMatch(normalizePl(question));
 
+/// A worry about someone's health ("Mój tata jest chory i boję się, że
+/// umrze"): talked through, not searched (gate w01: first-aid fragments
+/// turned it into 112 + CPR).
+bool isHealthWorry(String question) => isWorry(question) && RegExp(r'(^| )(chor|umrze|umier|zdrow|lekarz|szpital|operacj)').hasMatch(normalizePl(question));
+
+/// A yes/no question or a claim to confirm ("Czy pies może iść do
+/// schronu?", "Słyszałem, że przy alarmie trzeba otworzyć okna"): gate
+/// p08, s05 answered "tak" with nothing in the fragments saying so.
+bool isYesNoClaim(String question) => RegExp(r'^(czy |slyszal|slyszala|podobno|ktos mi powiedzial|czytalem|czytalam)').hasMatch(normalizePl(question));
+
 /// The writer does not want to call ("ale nie chcę nigdzie dzwonić").
 bool refusesToCall(String question) => RegExp(r'nie chce (nigdzie |do nikogo )?dzwonic').hasMatch(normalizePl(question));
 

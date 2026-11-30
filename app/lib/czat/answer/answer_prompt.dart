@@ -4,7 +4,7 @@
 library;
 
 import '../../ratunek/detect/normalize.dart';
-import 'conversation.dart' show isAboutSomeoneElse, isPanic, isWorry, refusesToCall;
+import 'conversation.dart' show isAboutSomeoneElse, isPanic, refusesToCall;
 import '../llm/llm_engine.dart';
 import '../retrieval/query_builder.dart';
 import '../retrieval/retriever.dart';
@@ -111,8 +111,17 @@ const String kOtherPersonCrisisNote =
 /// Added to the user turn of a [isWorry] sentence (not a crisis).
 const String kWorryPromptNote =
     '(Rozmówca się martwi. Zacznij od jednego zdania, które uznaje ten lęk, nie od „Rozumiem”. '
-    'Gdy fragmenty pasują do obawy, dodaj 2–4 małe kroki przygotowania z nich, z [n]. '
-    'Gdy chodzi o czyjeś zdrowie, zapytaj, co dolega i czy jest pod opieką lekarza. Bez 112, chyba że opisano nagły stan.)';
+    'Potem 1–3 małe kroki przygotowania z fragmentów, z [n], i zapytaj, czy pomóc dalej. Bez 112 i bez straszenia.)';
+
+/// Added to the user turn of a [isHealthWorry] sentence.
+const String kHealthWorryPromptNote =
+    '(Rozmówca martwi się o czyjeś zdrowie. Jedno, dwa ciepłe zdania, potem zapytaj, co dolega i czy ta osoba jest pod opieką lekarza. '
+    'Bez planów ewakuacji, bez pierwszej pomocy i bez diagnozy. 112 tylko, gdy opisano nagły stan.)';
+
+/// Added to the user turn of a [isYesNoClaim] question with fragments.
+const String kClaimPromptNote =
+    '(Odpowiedz „tak” tylko, gdy fragment mówi to wprost. Gdy fragmenty tego nie mówią albo dotyczą innej sytuacji, '
+    'napisz, że poradniki tego nie potwierdzają, i podaj, co mówią.)';
 
 /// Added when a personal conversation goes on and nothing was retrieved
 /// (gate f03: "Co mam zrobić?" after a quarrel got "poradniki tego nie

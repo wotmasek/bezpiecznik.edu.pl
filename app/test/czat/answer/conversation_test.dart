@@ -70,6 +70,14 @@ void main() {
       }
     });
 
+    test('health worry and yes/no claims (gate w01, p08, s05)', () {
+      expect(isHealthWorry('Mój tata jest chory i boję się, że umrze'), isTrue);
+      expect(isHealthWorry('Boję się wojny, nie mogę spać'), isFalse);
+      expect(isYesNoClaim('Czy pies może iść ze mną do schronu?'), isTrue);
+      expect(isYesNoClaim('Słyszałem, że przy alarmie trzeba otworzyć wszystkie okna'), isTrue);
+      expect(isYesNoClaim('Jak przygotować się na brak prądu?'), isFalse);
+    });
+
     test('profile question (gate p01-p05)', () {
       for (final q in ['Co o mnie wiesz?', 'Ile osób mieszka ze mną?', 'Czy mam zwierzęta?', 'Na którym piętrze mieszkam?', 'kto ze mna mieszka']) {
         expect(isProfileQuestion(q), isTrue, reason: q);

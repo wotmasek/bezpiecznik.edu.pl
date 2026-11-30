@@ -154,7 +154,7 @@ class PipelineAnswerService implements AnswerService {
       // Show 112 now, not after the model (owner rule).
       if (risk) emit(const AnswerThinking(ThinkingPhase.searching, true));
 
-      final result = crisis || isProfileQuestion(question) ? null : await _retrieve(question, ctx);
+      final result = crisis || isProfileQuestion(question) || isHealthWorry(question) ? null : await _retrieve(question, ctx);
       final searchMs = sw.elapsedMilliseconds;
       if (run.cancelled) return;
       final chunks = result != null && result.decision == RetrievalDecision.found
@@ -413,7 +413,9 @@ final pipelineAnswerServiceProvider = Provider<AnswerService>((ref) {
 String _turnNote(String question, ChatContext ctx, List<KbChunk> chunks,
     {required bool risk, required bool crisis, required bool noSource}) {
   if (crisis) return '\n${crisisNote(question)}';
+  if (isHealthWorry(question)) return '\n$kHealthWorryPromptNote';
   if (isWorry(question)) return '\n$kWorryPromptNote';
+  if (chunks.isNotEmpty && isYesNoClaim(question)) return '\n$kClaimPromptNote';
   final last = ctx.history.lastWhere((t) => !t.user, orElse: () => (user: true, text: '', chat: false));
   if (chunks.isEmpty && noSource && !risk && !last.user && last.chat) return '\n$kTalkPromptNote';
   return '';
