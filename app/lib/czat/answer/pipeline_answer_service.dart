@@ -285,6 +285,12 @@ class PipelineAnswerService implements AnswerService {
       );
     }
     if (run.cancelled) return null;
+    if (leaksPrompt(text)) {
+      onLog?.call('prompt leak blocked');
+      _transcripts[ctx.chatId] = [...past, user, LlmMessage.assistant(kPromptLeakReply)];
+      _systems[ctx.chatId] = system;
+      return buildChatReply(kPromptLeakReply, crisis: crisis);
+    }
     final answer = text.trim().isEmpty ? null : buildMarkdownAnswer(text, chunks, risk: risk, crisis: crisis).copyWith(truncated: looksTruncated(text));
     if (answer == null || answer.panels.every((p) => p is CallPanel)) {
       onLog?.call('empty model output');
