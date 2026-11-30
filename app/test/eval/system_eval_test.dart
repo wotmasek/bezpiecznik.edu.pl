@@ -11,6 +11,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:bezpiecznik/czat/intent/kit_answer.dart';
 import 'package:bezpiecznik/czat/answer/conversation.dart' show isCrisis;
 import 'package:bezpiecznik/czat/answer/diacritics.dart';
 import 'package:bezpiecznik/czat/answer/pipeline_answer_service.dart';
@@ -246,6 +247,9 @@ void main() {
           retrieverProvider.overrideWith((ref) async => retriever),
           answerRiskDetectorProvider.overrideWith((ref) async => risk),
           rescueAnswerServiceProvider.overrideWith((ref) async => rescue),
+          // rootBundle fails without the widget binding and the kit module
+          // swallows it: kit scored 0% in the first gate runs.
+          kitAnswerServiceProvider.overrideWithValue(KitAnswerService(_DiskBundle())),
           queryEmbedderProvider.overrideWithValue(QueryEmbedder((t) async {
             final v = vectors[t];
             if (v == null) missing.add(t);
