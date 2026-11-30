@@ -52,6 +52,16 @@ bool isCrisis(String question) => _hasAny(_padded(question), kCrisisPhrases);
 bool isFollowUp(String question) =>
     RegExp(r'^(a|i|oraz|to)\s', caseSensitive: false).hasMatch(question.trim());
 
+/// Thanks, greetings and okays: never searched again with the previous
+/// question (demo 2026-11-30: "Dzięki" after the sirens answer brought
+/// the siren snippets back and the model went on about sirens).
+bool isSmallTalk(String question) => RegExp(
+  r'^(dzi[eę]k(i|uj[eę])|super|ok(ej)?|dobrze|jasne|rozumiem|cze[sś][cć]|hej|dzie[nń] dobry|na razie|pa)(?!\p{L})[\s\p{P}]*'
+  r'(bardzo|wielkie|ci|za (pomoc|to|wszystko)|[zż]e mnie wys[lł]ucha[lł](e[sś]|a[sś]))?[\s\p{P}]*$',
+  caseSensitive: false,
+  unicode: true,
+).hasMatch(question.trim());
+
 /// Always shown under a crisis reply, whatever the model wrote.
 const String kCrisisHelpLine =
     'Zadzwoń pod 116 123 (telefon zaufania dla dorosłych). Jeśli jesteś w '

@@ -1,5 +1,20 @@
 # Next steps after the 2026-11-24 sprint
 
+## Status 2026-11-30 (autonomous run, branch `auto/next`)
+
+| Item | Status | Evidence |
+|---|---|---|
+| 1. Mi 9T Pro bugs | Done. The no-diacritics cases pass 3/3. p04 passes 2/3: run 3 had "parter" but went over the length target | `research/eval/hyb-*.md`, unit and widget tests |
+| 2. Hybrid retrieval | Done. hit@3 45/45 (BM25 44/45), main page facts 12/12 (10/12), conversation eval 41–45/49 (BM25 40–41) | `research/handoff-next/retrieval.md` |
+| 2. Speed rule (≤ 5% slower) | Met on the Mi 9T Pro, A/B ABAB: first token 3086 ms (A) vs 3077 ms (B) | `research/handoff-next/ab/` |
+| 3.1 Shorter prompt | Measured, not shipped. 2×400 and 3×400 lose main cases in every run | `retrieval.md` |
+| 3.2 Session clone | Not possible without forking the plugin: clone exists only in the raw FFI bindings | — |
+| 3.3 / 3.4 Gemma 3 1B, Bielik | Not done (high quality risk; not in budget) | — |
+| 4. Tools | Measured. Model-side tools stay off: 10/30 and 12/30 against the 80% bar. Modules stay in the orchestrator | `research/handoff-next/tools/results.md` |
+| 5. Map | Done: home pin (long-press on the map, profile row), chat "zaprowadź mnie do domu" with distance, direction, guidance and compass. Q4 measured: about 0.36 GB download for addresses plus a foot/car graph for all of Poland. Routing engine and address search UI not built | `research/handoff-next/map/poland-offline-size.md` |
+| 6. Fine-tuning | Blocked on disk space. The `export_hf` export path works (it needs `--externalize_embedder=True` and tensorflow-cpu), but its temp files passed 17 GB with 22 GB free | `~/development/ft` |
+
+
 State on `main` (b1ca7e4, release v2026.11.24):
 - Model-first chat: one markdown answer with [n] citations; no keyword gate, no canned refusal.
 - Engine: 4096 context, live conversation, system prompt read at chat open by a hidden one-token turn.

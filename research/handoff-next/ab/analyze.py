@@ -1,11 +1,13 @@
-"""A/B summary from logs/<round>-<A|B>.log ([czat] turn_ms lines).
+"""A/B summary (optional 2nd arg: rounds, e.g. r3,r4) from logs/<round>-<A|B>.log ([czat] turn_ms lines).
 Time to first token as the user sees it = turn_ms - (total - ttft): everything
 before the first token (risk check, search incl. embedding, prefill)."""
 import re, sys, glob, statistics as st
 pat = re.compile(r'turn_ms=(\d+) search_ms=(\d+) chunks=(\d) ttft=(\d+)ms total=(\d+)ms tokens=(\d+)')
 rows = {}
+rounds = sys.argv[2].split(',') if len(sys.argv) > 2 else None
 for f in sorted(glob.glob(sys.argv[1] + '/logs/*.log')):
     label = f.split('/')[-1][:-4]
+    if rounds and label.split('-')[0] not in rounds: continue
     turns = [tuple(map(int, m.groups())) for m in pat.finditer(open(f).read())]
     pss = re.search(r'PSS_KB (\d+)', open(f).read())
     rows[label] = (turns, int(pss.group(1)) // 1024 if pss else None)

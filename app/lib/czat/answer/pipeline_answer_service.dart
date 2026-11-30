@@ -195,6 +195,7 @@ class PipelineAnswerService implements AnswerService {
       withPrevious != null && isFollowUp(question) ? withPrevious : question,
     );
     if (withPrevious != null &&
+        !isSmallTalk(question) &&
         result.decision != RetrievalDecision.found &&
         question.trim().split(RegExp(r'\s+')).length <= 5) {
       final retry = await search(withPrevious);

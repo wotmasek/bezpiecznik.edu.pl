@@ -149,5 +149,19 @@ void main() {
       ).toList();
       expect(searched, ['ile wody?', 'brak prądu ile wody?']);
     });
+  
+    test('thanks after an answer is not searched again with the previous question', () async {
+      await svc(FakeEngine([])).answer(
+        'Dzięki, że mnie wysłuchałeś!',
+        const ChatContext(chatId: 'c', previousQuestion: 'Co robić, gdy wyją syreny?'),
+      ).toList();
+      expect(searched, ['Dzięki, że mnie wysłuchałeś!']);
+      for (final q in ['Dzięki', 'dziekuje bardzo', 'OK', 'Cześć!']) {
+        expect(isSmallTalk(q), isTrue, reason: q);
+      }
+      for (final q in ['dzięki za pomoc, a ile wody?', 'ile wody?', 'ok, a w nocy?']) {
+        expect(isSmallTalk(q), isFalse, reason: q);
+      }
+    });
   });
 }

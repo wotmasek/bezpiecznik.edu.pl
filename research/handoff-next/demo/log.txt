@@ -1,0 +1,20 @@
+[d1] Co robic gdy wyja syreny?  (~20 s)
+  | Co zrobic gdy wyja syreny?
+  | Idź ustaloną wcześniej drogą ewakuacyjną do miejsca schronienia. / Zabierz ze sobą plecak ewakuacyjny. / Unikaj wind, idź schodami. / Jeśli na otwartym terenie usłyszysz eksplozję, padnij na ziemię, najlepiej w zagłębieniu, i osłoń głowę. / Chcesz więcej o sygnałach alarmowych?
+  | Nie wychodź ze schronienia pochopnie. / Źródło 1
+  | Pokaż wszystkie kroki · 6
+[d2] Dzieki  (~15 s)
+  | Idź ustaloną wcześniej drogą ewakuacyjną do miejsca schronienia. / Zabierz ze sobą plecak ewakuacyjny. / Unikaj wind, idź schodami. / Jeśli na otwartym terenie usłyszysz eksplozję, padnij na ziemię, najlepiej w zagłębieniu, i osłoń głowę. / Chcesz więcej o sygnałach alarmowych?
+  | Źródła · 1
+  | Dzieki
+  | Czy chcesz wiedzieć, jak działa aplikacja RSO?
+  | Jeśli usłyszysz syreny alarmowe, ogłoszenie alarmu będzie ciągłym, modulowanym dźwiękiem syreny przez 3 minuty. Odwołanie alarmu będzie ciągłym, jednostajnym dźwiękiem syreny przez 3 minuty. / Źródło 1
+  | Źródła · 1
+[d5] Zaprowadz mnie do domu  (~6 s)
+  | Bez dostępu do lokalizacji nie pokażę, gdzie jesteś. / Otwórz ustawienia telefonu
+  | Warstwy
+  | Najbliższy schron
+  | © OpenStreetMap contributors
+  | Wyśrodkuj mapę na mojej pozycji
+  | Wróć
+DEMODONE
