@@ -122,8 +122,34 @@ class RiskDetector {
   String? ageVariant(String userMessage) {
     final tokens = _tokenize(userMessage);
     if (tokens.isEmpty) return null;
+    final years = _statedAge(tokens);
+    if (years != null) return years < 1 ? 'infant' : (years < 13 ? 'child' : null);
     final v = _variant(tokens, const ['infant', 'child']);
     return _hasAge(tokens, v) ? v : null;
+  }
+
+  /// Age written with a number: "8letni", "8-letni", "5 lat", "2 latka",
+  /// "10 miesiecy" (team report 2026-11-24: "Mój 8letni brat się udławił"
+  /// got the adult card). Years; months below a year give 0.
+  static int? _statedAge(List<String> msg) {
+    final glued = RegExp(r'^(\d{1,3})(letni|letnia|letniego|letniej|latek|latka|lat|lata|roczny|roczna|roczne|rocznego|miesieczny|miesieczna|miesieczne)$');
+    for (var i = 0; i < msg.length; i++) {
+      var m = glued.firstMatch(msg[i]);
+      String? n = m?.group(1), unit = m?.group(2);
+      if (m == null && RegExp(r'^\d{1,3}$').hasMatch(msg[i]) && i + 1 < msg.length) {
+        final next = msg[i + 1];
+        if (RegExp(r'^(letni|letnia|letniego|letniej|latek|latka|lat|lata|rok|roku|roczny|roczna|roczne|rocznego|miesiac|miesiace|miesiecy|miesieczny|miesieczna|miesieczne|tygodni|tydzien)$').hasMatch(next)) {
+          n = msg[i];
+          unit = next;
+        }
+      }
+      if (n == null || unit == null) continue;
+      final v = int.parse(n);
+      if (unit.startsWith('miesi')) return v < 12 ? 0 : v ~/ 12;
+      if (unit.startsWith('tydz') || unit.startsWith('tygod')) return 0;
+      return v;
+    }
+    return null;
   }
 
   bool _hasAge(List<String> tokens, String v) => tokens.any(
@@ -254,6 +280,12 @@ class RiskDetector {
   }
 
   String _variant(List<String> msg, List<String> allowed) {
+    // A stated age wins over words ("30-letni syn" is an adult).
+    final years = _statedAge(msg);
+    if (years != null) {
+      final v = years < 1 ? 'infant' : (years < 13 ? 'child' : 'adult');
+      if (allowed.contains(v)) return v;
+    }
     bool has(String v) {
       if (!allowed.contains(v)) return false;
       final words = _variantWordsOf(v);

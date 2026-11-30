@@ -81,6 +81,15 @@ void main() {
     card('moja corka sie dusi', 'choking', 'child');
   });
 
+  group('age stated with a number (team report 2026-11-24)', () {
+    card('Mój 8letni brat się udławił', 'choking', 'child');
+    card('mój 8-letni brat się dławi', 'choking', 'child');
+    card('siostra 5 lat nie oddycha', 'rko', 'child');
+    card('10 miesięcy, zadławił się', 'choking', 'infant');
+    card('mój 30-letni syn się dławi', 'choking', 'adult');
+    card('dziadek 80 lat nie oddycha', 'rko', 'adult');
+  });
+
   group('bleeding', () {
     card('krew leci mocno z nogi', 'bleeding', null);
     card('silny krwotok', 'bleeding', null);
