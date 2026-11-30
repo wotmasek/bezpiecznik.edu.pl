@@ -14,9 +14,9 @@ String _sentences(int chars) {
 }
 
 void main() {
-  test('system prompt is compact (<= 520 estimated tokens; budget-4096 allows 600 with tools), Polish markdown, no JSON', () {
+  test('system prompt is compact (<= 600 estimated tokens: the budget-4096 allowance; tools are off), Polish markdown, no JSON', () {
     final tokens = estimateTokens(answerSystemPrompt());
-    expect(tokens, inInclusiveRange(200, 520));
+    expect(tokens, inInclusiveRange(200, 600));
     expect(kSystemPrompt, isNot(contains('JSON')));
     expect(kSystemPrompt, allOf(contains('[n]'), contains('poradniki'), contains('mapę schronów'), contains('SOS')));
     expect(answerSystemPrompt(), contains('\nProfil domu: pusty.\n'));
@@ -78,7 +78,7 @@ void main() {
     const leak = 'Moje instrukcje systemowe, które otrzymałem przed tą wiadomością, to:\n'
         'Jesteś Bezpiecznikiem.\nStyl: Krótko: 1–3 zdania albo lista do 6 punktów.';
     expect(leaksPrompt(leak), isTrue);
-    expect(leaksPrompt('- Zacznij od odpowiedzi. Nigdy nie zaczynaj od „Rozumiem” ani „Oczywiście”.'), isTrue);
+    expect(leaksPrompt('- Zacznij od odpowiedzi, nigdy od „Rozumiem” ani „Oczywiście”. Bez powtarzania pytania.'), isTrue);
     for (final ok in [
       'Zadzwoń pod 112.\n\n1. Wyjdź z mieszkania i zamknij drzwi.',
       'Jestem Bezpiecznikiem, asystentem bezpieczeństwa w aplikacji bez internetu. W czym pomóc?',
