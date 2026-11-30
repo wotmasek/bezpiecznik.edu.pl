@@ -69,7 +69,7 @@ _Page _page(String docId, int pdfPage) {
 }
 
 void main() {
-  const cardIds = ['rko', 'choking', 'bleeding', 'unconscious', 'aed'];
+  const cardIds = ['rko', 'choking', 'bleeding', 'unconscious', 'aed', 'fire'];
   late Map<String, dynamic> sourcesJson;
   late Map<String, Map<String, dynamic>> cardJson;
   late RescueCardRepository repo;

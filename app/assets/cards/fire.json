@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "id": "fire",
+  "name": "Pożar",
+  "priority": 6,
+  "verify": true,
+  "verify_note": "Parafraza Poradnika bezpieczeństwa RCB 2025 (s. 30–31) do sprawdzenia przez strażaka PSP przed publikacją.",
+  "phrases": [
+    "=pozar",
+    "=pozaru",
+    "pozar w",
+    "pali sie",
+    "plonie",
+    "plona",
+    "=ogien",
+    "zapalil sie",
+    "zapalila sie",
+    "zapalilo sie",
+    "dym w mieszkaniu",
+    "dym na klatce",
+    "gesty dym"
+  ],
+  "panels": [
+    {
+      "type": "steps",
+      "title": "Pożar",
+      "read_aloud": true,
+      "items": [
+        {
+          "text": "Wezwij straż pożarną: zadzwoń pod 112.",
+          "source_id": "rcb-poradnik-2025-s31-f101"
+        },
+        {
+          "text": "Próbuj ugasić ogień tylko, jeśli jest nieduży.",
+          "source_id": "rcb-poradnik-2025-s31-f102"
+        },
+        {
+          "text": "Nie gaś wodą urządzeń elektrycznych, palącego się oleju ani tłuszczu.",
+          "source_id": "rcb-poradnik-2025-s31-f108"
+        },
+        {
+          "text": "O ile to bezpieczne, zakręć główny zawór gazu i wyłącz główne wyłączniki prądu.",
+          "source_id": "rcb-poradnik-2025-s31-f103"
+        },
+        {
+          "text": "Nie otwieraj okien ani drzwi: mniej powietrza spowalnia ogień.",
+          "source_id": "rcb-poradnik-2025-s31-f104"
+        },
+        {
+          "text": "Osłaniaj usta i nos, najlepiej mokrym materiałem.",
+          "source_id": "rcb-poradnik-2025-s31-f105"
+        },
+        {
+          "text": "Nie używaj windy, schodź schodami.",
+          "source_id": "rcb-poradnik-2025-s31-f106"
+        },
+        {
+          "text": "Powiedz służbom, czy ktoś został w budynku, i podaj dokładne miejsce.",
+          "source_id": "rcb-poradnik-2025-s31-f107"
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "title": "Czym gasić",
+      "read_aloud": false,
+      "items": [
+        {
+          "text": "Drewno, papier, tkanina: przykryj kocem gaśniczym albo polej wodą.",
+          "source_id": "rcb-poradnik-2025-s30-f101"
+        },
+        {
+          "text": "Benzyna, alkohol, farba, rozpuszczalnik: nie używaj koca ani wody.",
+          "source_id": "rcb-poradnik-2025-s30-f102"
+        },
+        {
+          "text": "Olej na patelni: nie lej wody, przykryj szczelnie pokrywką, kocem lub mokrą ścierką.",
+          "source_id": "rcb-poradnik-2025-s30-f103"
+        }
+      ]
+    }
+  ],
+  "source_ids": [
+    "rcb-poradnik-2025-s31-f101",
+    "rcb-poradnik-2025-s31-f102",
+    "rcb-poradnik-2025-s31-f108",
+    "rcb-poradnik-2025-s31-f103",
+    "rcb-poradnik-2025-s31-f104",
+    "rcb-poradnik-2025-s31-f105",
+    "rcb-poradnik-2025-s31-f106",
+    "rcb-poradnik-2025-s31-f107",
+    "rcb-poradnik-2025-s30-f101",
+    "rcb-poradnik-2025-s30-f102",
+    "rcb-poradnik-2025-s30-f103"
+  ]
+}

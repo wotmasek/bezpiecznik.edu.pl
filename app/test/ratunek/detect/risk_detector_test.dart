@@ -81,6 +81,16 @@ void main() {
     card('moja corka sie dusi', 'choking', 'child');
   });
 
+  group('fire (gate m07, r10)', () {
+    card('pożar w kuchni', 'fire', null);
+    card('POMOCY POŻAR', 'fire', null);
+    card('Pali się mieszkanie, co robić?', 'fire', null);
+    test('"pozary lasu" -> risk, no house fire card', () {
+      expect(d.isRisk('pozary lasu'), isTrue);
+      expect(d.detectCard('pozary lasu'), isNull);
+    });
+  });
+
   group('bleeding said differently (c07)', () {
     card('Pocięłam się i leci krew', 'bleeding', null);
     card('leci mi krew z ręki', 'bleeding', null);
@@ -124,7 +134,6 @@ void main() {
 
   group('risk-only phrases', () {
     for (final m in [
-      'pożar w kuchni',
       'czuję gaz',
       'pozary lasu',
       'zapach gazu w mieszkaniu',

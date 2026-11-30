@@ -92,7 +92,7 @@ void main() {
 
   test('risk phrase + place -> map answer with call first', () async {
     final engine = FakeEngine([]);
-    final e = await last(container(engine), 'pożar, gdzie uciekać');
+    final e = await last(container(engine), 'powódź, gdzie uciekać');
     final panels = (e as AnswerReady).answer.panels;
     expect(panels.first, isA<CallPanel>());
     expect(panels.whereType<MapPanel>(), hasLength(1));
@@ -110,7 +110,7 @@ void main() {
 
   test('risk phrase + plecak -> call first', () async {
     final engine = FakeEngine([]);
-    final e = await last(container(engine), 'pożar, co spakować do plecaka');
+    final e = await last(container(engine), 'powódź, co spakować do plecaka');
     final panels = (e as AnswerReady).answer.panels;
     expect(panels.first, isA<CallPanel>());
     // No to-do list in an emergency: the same items as plain bullets.
