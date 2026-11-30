@@ -82,8 +82,22 @@ void _strings(Object? v, List<String> out, [String? key]) {
   }
 }
 
+/// The text the user sees, with "[k]" after an item that shows a source
+/// chip (k = position in the answer's sources, as listed to the judge). The
+/// app renders chips, not "[n]"; without this the judge failed sourced
+/// answers for "no [n]" (fixes5 m01, m09).
 String _panelText(AssistantAnswer a, ChatPanel p) {
-  if (p is ChatTextPanel) return p.text;
+  final ids = a.sources.keys.toList();
+  String cite(PanelItem i) {
+    final k = i.sourceId == null ? -1 : ids.indexOf(i.sourceId!);
+    return k < 0 ? i.text : '${i.text} [${k + 1}]';
+  }
+
+  if (p is ChatTextPanel) return p.items.any((i) => i.sourceId != null) ? p.items.map(cite).join() : p.text;
+  if (p is StepsPanel) {
+    return [if (p.title.isNotEmpty) p.title, for (final (n, i) in p.itemsFor(a.selectedVariant).indexed) '${n + 1}. ${cite(i)}'].join('\n');
+  }
+  if (p is BulletsPanel) return [if (p.title.isNotEmpty) p.title, for (final i in p.items) '- ${cite(i)}'].join('\n');
   if (p is MapPanel) return '[karta mapy: ${p.raw['target']}]';
   if (p is QuotePanel) return a.sources[p.sourceId]?.text ?? '';
   final o = <String>[];
