@@ -1,69 +1,59 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../ratunek/ui/rescue_answer.dart';
 import 'answer/pipeline_answer_service.dart';
+import 'chat_module.dart';
 import 'intent/kit_answer.dart';
 import 'intent/map_answer.dart';
 import 'ui/answer_service.dart';
 
-/// Production answer order (spec ekran-1-czat.md, zakres-mvp.md):
-/// 1. risk phrase → rescue card, no model (< 1 s);
-/// 2. shelter / where-to-go / hospital intent → `map` template, no model;
-/// 3. "plecak / co spakować" → `todo` list from the PSP list, no model;
-/// 4. everything else → the sourced answer pipeline (retrieval + model).
+/// Answers a turn with the first [ChatModule] that takes it, else with the
+/// sourced pipeline (retrieval + model). Spec: ekran-1-czat.md, zakres-mvp.md.
+///
+/// A risk phrase ("pożar, gdzie uciekać") gets `call` first also when a
+/// non-rescue module answers (szablony-czatu.md, rule 2).
 class RoutedAnswerService implements AnswerService {
-  RoutedAnswerService({
-    required this.rescue,
-    required this.map,
-    required this.pipeline,
-    this.kit,
-  });
+  RoutedAnswerService({required this.modules, required this.isRisk, required this.pipeline});
 
-  final Future<RescueAnswerService> Function() rescue;
-  final MapAnswerService map;
-  final KitAnswerService? kit;
+  /// In priority order; see [chatModulesProvider].
+  final List<ChatModule> modules;
+  final Future<bool> Function(String question) isRisk;
   final AnswerService pipeline;
 
   @override
   Stream<AnswerEvent> answer(String question, ChatContext ctx) async* {
-    // A broken card bundle must not block the whole chat: fall through to the
-    // pipeline, which adds `call` for risk phrases on its own.
-    RescueAnswerService? cards;
-    try {
-      cards = await rescue();
-    } on Object catch (e) {
-      debugPrint('Rescue cards unavailable: $e');
-    }
-    final card = await cards?.tryAnswer(question);
-    if (card != null) {
-      yield AnswerReady(card);
-      return;
-    }
-    final mapAnswer = await map.tryAnswer(question);
-    if (mapAnswer != null) {
-      // Risk phrase + place ("pożar, gdzie uciekać") still gets `call` first
-      // (szablony-czatu.md, rule 2).
-      final risky = cards?.isRisk(question) ?? false;
-      yield AnswerReady(risky ? RescueAnswerService.withCallFirst(mapAnswer) : mapAnswer);
-      return;
-    }
-    final kitAnswer = await kit?.tryAnswer(question);
-    if (kitAnswer != null) {
-      final risky = cards?.isRisk(question) ?? false;
-      yield AnswerReady(risky ? RescueAnswerService.withCallFirst(kitAnswer) : kitAnswer);
+    for (final m in modules) {
+      final a = await m.tryAnswer(question);
+      if (a == null) continue;
+      yield AnswerReady(m.id != 'rescue' && await isRisk(question) ? RescueAnswerService.withCallFirst(a) : a);
       return;
     }
     yield* pipeline.answer(question, ctx);
   }
 }
 
+final rescueModuleProvider = Provider<RescueModule>(
+  (ref) => RescueModule(() => ref.read(rescueAnswerServiceProvider.future)),
+);
+
+/// The chat modules in priority order:
+/// 1. rescue card for a risk phrase (no model, < 1 s);
+/// 2. map: shelter, hospital, home;
+/// 3. backpack: `todo` list from the PSP list.
+/// Everything else goes to the sourced pipeline.
+final chatModulesProvider = Provider<List<ChatModule>>(
+  (ref) => [
+    ref.watch(rescueModuleProvider),
+    ref.watch(mapAnswerServiceProvider),
+    ref.watch(kitAnswerServiceProvider),
+  ],
+);
+
 /// Wired as the default of `answerServiceProvider`.
 final routedAnswerServiceProvider = Provider<AnswerService>(
   (ref) => RoutedAnswerService(
-    rescue: () => ref.read(rescueAnswerServiceProvider.future),
-    map: ref.watch(mapAnswerServiceProvider),
-    kit: ref.watch(kitAnswerServiceProvider),
+    modules: ref.watch(chatModulesProvider),
+    isRisk: ref.watch(rescueModuleProvider).isRisk,
     pipeline: ref.watch(pipelineAnswerServiceProvider),
   ),
 );
