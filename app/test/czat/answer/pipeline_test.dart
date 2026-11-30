@@ -220,14 +220,15 @@ void main() {
       expect(types(a), ['call', 'quote', 'quote']);
     });
 
-    test('risk with no source and the model down: noSource + call', () async {
+    test('risk with no source: 112 and a fixed line, the model is not asked (gate m07, t05)', () async {
+      final engine = FakeEngine([const LlmUnavailable('x')]);
       final a = ready(await run(
-        svc(FakeEngine([const LlmUnavailable('x')]),
-            risk: true, result: const RetrievalResult(decision: RetrievalDecision.offTopic, chunks: [])),
+        svc(engine, risk: true, result: const RetrievalResult(decision: RetrievalDecision.offTopic, chunks: [])),
         'pazar',
       ));
-      expect(types(a), ['call', 'no_source']);
-      expect((a.panels.last as NoSourcePanel).kind, NoSourceKind.noSource);
+      expect(types(a), ['call', 'chat_text']);
+      expect((a.panels.last as ChatTextPanel).text, kRiskNoSourceText);
+      expect(engine.requests, isEmpty);
     });
 
     test('pipeline error on a risk phrase still shows the call panel', () async {

@@ -197,6 +197,20 @@ AssistantAnswer buildChatReply(String text, {bool crisis = false}) {
   });
 }
 
+/// A risk sentence with no rescue card and no matching guide fragment (gate
+/// m07, t05: the model improvised fire steps for drowning). No model steps:
+/// 112 first and one fixed line.
+const String kRiskNoSourceText =
+    'Moje poradniki nie opisują tej sytuacji, więc nie podam kroków. '
+    'Zadzwoń pod 112 i postępuj według poleceń dyspozytora.';
+
+AssistantAnswer buildRiskNoSource() => AssistantAnswer.fromJson({
+  'origin': 'rules',
+  'panels': _withCall([
+    {'type': 'chat_text', 'text': kRiskNoSourceText},
+  ], true),
+});
+
 AssistantAnswer buildRefusal(NoSourceKind kind, {bool risk = false}) {
   final callAllowed = risk && kind == NoSourceKind.noSource;
   return AssistantAnswer.fromJson({

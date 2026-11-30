@@ -152,6 +152,11 @@ class PipelineAnswerService implements AnswerService {
           ? result.chunks.take(kMaxPromptChunks).toList()
           : const <KbChunk>[];
 
+      if (risk && !crisis && chunks.isEmpty) {
+        emit(AnswerReady(buildRiskNoSource()));
+        onLog?.call('turn_ms=${sw.elapsedMilliseconds} search_ms=$searchMs chunks=0 risk_no_source');
+        return;
+      }
       emit(AnswerThinking(ThinkingPhase.composing, risk));
       final profile = await _profile();
       if (run.cancelled) return;
