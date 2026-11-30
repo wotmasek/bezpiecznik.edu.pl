@@ -5,3 +5,9 @@ ab/logs/
 ab/build-*.log
 map/work/
 tools/*_full.log
+demo/*.mp4
+!demo/demo_handoff.mp4
+demo/*.png
+demo/*.jpg
+demo/cap/
+demo/list.txt

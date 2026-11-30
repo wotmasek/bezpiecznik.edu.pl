@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../czat/templates/map/home_card.dart' show homeSetButtonText, setHomeLocation;
+import '../mapa/map_screen.dart' show homeSavedText;
+import '../mapa/position_provider.dart';
 
 import '../wspolne/theme/bz_buttons.dart';
 import '../wspolne/theme/bz_theme.dart';
@@ -19,6 +21,7 @@ const homePinTitle = 'Dom na mapie';
 const homePinSetText = 'Ustawiony. W czacie napisz „zaprowadź mnie do domu”.';
 const homePinUnsetText = 'Nieustawiony. Na mapie przytrzymaj palec w miejscu domu.';
 const homePinChangeText = 'Zmień na mapie';
+const homeHereText = 'Jestem w domu: zapisz tę pozycję';
 
 /// E4 `edit`: autosave 500 ms after the last valid change, "Zapisano" toast.
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -125,6 +128,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         style: bz.caption.copyWith(color: bz.ink200),
                       ),
                       SizedBox(height: bz.space3),
+                      if (ref.watch(positionProvider).value case final here?) ...[
+                        BzButton(
+                          key: const Key('profile-home-here'),
+                          label: homeHereText,
+                          icon: LucideIcons.house,
+                          onPressed: () async {
+                            await ref.read(profileProvider.notifier).setHome(here.latitude, here.longitude);
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(homeSavedText)));
+                            }
+                          },
+                          variant: BzButtonVariant.secondary,
+                          size: BzButtonSize.md,
+                        ),
+                        SizedBox(height: bz.space2),
+                      ],
                       BzButton(
                         key: const Key('profile-home-pin'),
                         label: p.home.hasLocation ? homePinChangeText : homeSetButtonText,

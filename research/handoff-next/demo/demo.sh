@@ -12,10 +12,10 @@ sleep 2
 ./drive.sh tap Menu >/dev/null; sleep 2; ./drive.sh tap "Nowy czat" >/dev/null; sleep 20
 st "Pytanie bez polskich znaków: syreny. Hybryda dokłada stronę o schronie"; ./ask.sh d1 "Co robic gdy wyja syreny?"; sleep 4
 st "„Dzieki” bez polskich liter: już nie „dzieci”"; ./ask.sh d2 "Dzieki"; sleep 3
-st "Mapa: przytrzymaj palec, żeby ustawić dom"; ./drive.sh tap Mapa >/dev/null; sleep 6
-$A shell input swipe 540 1150 540 1150 1200; sleep 2
-./drive.sh shot d3; ./drive.sh tap "Ustaw tutaj dom" >/dev/null; sleep 3
-./drive.sh shot d4; $A shell input keyevent KEYCODE_BACK; sleep 3
+st "Profil: Jestem w domu, zapisz tę pozycję"; ./drive.sh tap Menu >/dev/null; sleep 2; ./drive.sh tap Ustawienia >/dev/null; sleep 2; ./drive.sh tap "Profil domu" >/dev/null; sleep 3
+for i in 1 2 3 4 5 6; do $A shell input swipe 540 1800 540 600 300; sleep 0.7; done; sleep 1
+./drive.sh shot d3; ./drive.sh tap "Jestem w domu" >/dev/null; sleep 3; ./drive.sh shot d4
+$A shell input keyevent KEYCODE_BACK; sleep 1; $A shell input keyevent KEYCODE_BACK; sleep 2
 st "W czacie: zaprowadź mnie do domu"; ./ask.sh d5 "Zaprowadz mnie do domu"; sleep 3
 st "Prowadzenie do domu: linia, odległość, kompas"; ./drive.sh tap "Prowadź do domu" >/dev/null; sleep 6; ./drive.sh shot d6
 ./drive.sh tap Kompas >/dev/null; sleep 5; ./drive.sh shot d7
