@@ -1,6 +1,7 @@
 /// Builds [AssistantAnswer]s (panels + source records) for the pipeline.
 library;
 
+import '../../ratunek/detect/normalize.dart';
 import 'answer_prompt.dart' show kAnswerMaxTokens;
 import 'conversation.dart';
 import '../retrieval/retriever.dart';
@@ -76,6 +77,35 @@ bool numberNotInSource(String text, KbChunk? c) {
 /// is a `steps` panel, a `- ` list a `bullets` panel, a paragraph chat text;
 /// `[n]` becomes the source of snippet n. `call` goes first on [risk]; a
 /// [crisis] reply always carries the 116 123 / 112 line. Never a form/todo.
+/// The chunk an uncited sentence was written from, or null: at least 60%
+/// (and 3) of its content words, compared by a 5-letter stem, occur in one
+/// chunk. The 2B model often copies a guide without "[n]" (gate m01, m09,
+/// u07), which showed correct steps as "bez źródła" and dropped the sources.
+String? recoverCitation(String text, List<KbChunk> chunks) {
+  List<String> stems(String t) => [
+    for (final w in normalizePl(t).split(' '))
+      if (w.length >= 4 && !_glue.contains(w)) w.length > 5 ? w.substring(0, 5) : w,
+  ];
+  final words = stems(text);
+  if (words.length < 3) return null;
+  String? best;
+  var bestHits = 0;
+  for (final c in chunks) {
+    final have = stems(c.text).toSet();
+    final hits = words.where(have.contains).length;
+    if (hits > bestHits) {
+      bestHits = hits;
+      best = c.id;
+    }
+  }
+  return bestHits >= 3 && bestHits >= 0.6 * words.length ? best : null;
+}
+
+const _glue = {
+  'jest', 'oraz', 'przez', 'ktore', 'ktory', 'ktora', 'jesli', 'tego', 'takze', 'sobie', 'bardzo',
+  'mozesz', 'jako', 'tylko', 'moze', 'przy', 'kiedy', 'zawsze', 'wiec', 'aby', 'albo', 'lub', 'nich', 'jego',
+};
+
 AssistantAnswer buildMarkdownAnswer(
   String text,
   List<KbChunk> chunks, {
@@ -98,9 +128,9 @@ AssistantAnswer buildMarkdownAnswer(
 
   Map<String, Object?> item(String t) {
     final segs = citedSegments(t, chunks);
-    final id = segs.map((s) => s.id).whereType<String>().firstOrNull;
-    if (id != null) used.add(id);
     final text = segs.map((s) => s.text).join().trim();
+    final id = segs.map((s) => s.id).whereType<String>().firstOrNull ?? recoverCitation(text, chunks);
+    if (id != null) used.add(id);
     // D2: an uncited list item is shown with "bez źródła", not deleted.
     return {'text': text, 'source_id': ?id, if (check(text, id)) 'check': true, if (id == null) 'unsourced': true};
   }
@@ -128,11 +158,15 @@ AssistantAnswer buildMarkdownAnswer(
           plain.add('**$title**');
           title = null;
         }
-        final segs = citedSegments(b.text, chunks);
+        var segs = citedSegments(b.text, chunks);
         if (segs.every((s) => s.id == null)) {
           final clean = segs.map((s) => s.text).join().trim();
-          if (clean.isNotEmpty) plain.add(clean);
-          continue;
+          final recovered = recoverCitation(clean, chunks);
+          if (recovered == null) {
+            if (clean.isNotEmpty) plain.add(clean);
+            continue;
+          }
+          segs = [(text: clean, id: recovered)];
         }
         flushPlain();
         used.addAll(segs.map((s) => s.id).whereType<String>());

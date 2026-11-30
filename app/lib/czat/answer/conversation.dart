@@ -90,6 +90,13 @@ bool isAboutSomeoneElse(String question) => RegExp(
   r'( [a-z]+)? (napisal|napisala|mowi|powiedzial|powiedziala|pisze|grozi|chce|mysli|ma mysli|tnie)( |$)',
 ).hasMatch(normalizePl(question));
 
+/// Fear or worry, not a crisis ("Boję się wojny", "Boje sie ze zabraknie
+/// pradu", "Co mogę zrobić, żeby czuć się pewniej?"): gate category worry
+/// scored 17% (advice first, no acknowledgement).
+bool isWorry(String question) => RegExp(
+  r'(^| )(boje sie|boimy sie|martwie sie|niepokoje sie|przeraza mnie|jestem przerazon|mam stracha|nie moge spac|czuc sie pewniej|czuc sie bezpieczniej)',
+).hasMatch(normalizePl(question));
+
 /// The writer does not want to call ("ale nie chcę nigdzie dzwonić").
 bool refusesToCall(String question) => RegExp(r'nie chce (nigdzie |do nikogo )?dzwonic').hasMatch(normalizePl(question));
 
