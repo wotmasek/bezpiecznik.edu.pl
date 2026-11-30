@@ -9,7 +9,7 @@ pdf_page: 34
 page_label: "34"
 section: "Reagowanie: Atak z powietrza"
 topics: [schron-schronienie, sygnaly-alarmowe]
-keywords: ["atak z powietrza", "nalot", "bombardowanie", "rakiety", "eksplozja", "alarm lotniczy", "jak wygląda schron", "padnij", "SMS zamiast rozmowy"]
+keywords: ["atak z powietrza", "nalot", "bombardowanie", "rakiety", "eksplozja", "alarm lotniczy", "syreny", "sygnał alarmowy", "jak wygląda schron", "padnij", "SMS zamiast rozmowy"]
 verify: true
 original: |
   Reagowanie
