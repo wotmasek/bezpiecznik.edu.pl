@@ -24,8 +24,10 @@ const int kAnswerMaxTokens = 450;
 /// Sampling temperature of the single answer pass (D15).
 const double kAnswerTemperature = 0.6;
 
-/// Per-chunk cap in the prompt, cut at a sentence end.
-const int kMaxChunkChars = 600;
+/// Per-chunk cap in the prompt, cut at a sentence end. budget-4096.md allows
+/// snippets of up to 250 tokens each; 800 characters are ~246 tokens. At 600
+/// the blackout page (s33) lost its water line and everything after it.
+const int kMaxChunkChars = 800;
 
 /// System prompt + transcript budget, in estimated tokens.
 const int kTranscriptBudgetTokens = 2600;

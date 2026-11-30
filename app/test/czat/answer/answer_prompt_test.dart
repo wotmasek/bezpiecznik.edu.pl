@@ -23,7 +23,7 @@ void main() {
     expect(answerSystemPrompt(profile: 'Domownicy: 2 dorosłych.'), contains('\nProfil domu rozmówcy:\n- Domownicy: 2 dorosłych.\n'));
   });
 
-  test('a snippet is cut at a sentence end to at most 600 characters', () {
+  test('a snippet is cut at a sentence end to at most kMaxChunkChars characters', () {
     final cut = fitSnippet(_sentences(1400));
     expect(cut.length, lessThanOrEqualTo(kMaxChunkChars));
     expect(cut, endsWith('.'));
