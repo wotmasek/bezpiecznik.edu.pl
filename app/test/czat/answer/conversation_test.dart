@@ -76,6 +76,10 @@ void main() {
       expect(isYesNoClaim('Czy pies może iść ze mną do schronu?'), isTrue);
       expect(isYesNoClaim('Słyszałem, że przy alarmie trzeba otworzyć wszystkie okna'), isTrue);
       expect(isYesNoClaim('Jak przygotować się na brak prądu?'), isFalse);
+      for (final q in ['Boli mnie głowa co robić', 'Moje dziecko nie chce jeść od dwóch dni', 'mam gorączkę']) {
+        expect(isHealthComplaint(q), isTrue, reason: q);
+      }
+      expect(isHealthComplaint('Jak przygotować się na brak prądu?'), isFalse);
     });
 
     test('profile question (gate p01-p05)', () {

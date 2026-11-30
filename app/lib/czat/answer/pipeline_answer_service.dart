@@ -415,6 +415,7 @@ String _turnNote(String question, ChatContext ctx, List<KbChunk> chunks,
   if (crisis) return '\n${crisisNote(question)}';
   if (isHealthWorry(question)) return '\n$kHealthWorryPromptNote';
   if (isWorry(question)) return '\n$kWorryPromptNote';
+  if (!risk && isHealthComplaint(question)) return '\n$kHealthPromptNote';
   if (chunks.isNotEmpty && isYesNoClaim(question)) return '\n$kClaimPromptNote';
   final last = ctx.history.lastWhere((t) => !t.user, orElse: () => (user: true, text: '', chat: false));
   if (chunks.isEmpty && noSource && !risk && !last.user && last.chat) return '\n$kTalkPromptNote';
