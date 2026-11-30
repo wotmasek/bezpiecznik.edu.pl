@@ -140,7 +140,7 @@ class PipelineAnswerService implements AnswerService {
       // paniki" into an air-raid evacuation.
       crisis = !alarm && isCrisis(question);
       // Risk first: a pipeline error below must still be able to show 112.
-      risk = crisis || await isRisk(question);
+      risk = crisis || confirmsEmergency(question, ctx.history) || await isRisk(question);
       if (run.cancelled) return;
       // Show 112 now, not after the model (owner rule).
       if (risk) emit(const AnswerThinking(ThinkingPhase.searching, true));
@@ -266,7 +266,7 @@ class PipelineAnswerService implements AnswerService {
     // The crisis note goes with the turn, not the system prompt, so the
     // conversation prefix stays the same.
     final user = LlmMessage.user(
-      '${snippetMessage(question, chunks)}${crisis ? '\n$kCrisisPromptNote' : ''}',
+      '${snippetMessage(question, chunks)}${crisis ? '\n${isPanic(question) ? kPanicPromptNote : kCrisisPromptNote}' : ''}',
     );
     final past = trimTranscript(system, _transcript(ctx), user);
     final req = buildAnswerRequest(

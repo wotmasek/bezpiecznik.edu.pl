@@ -88,13 +88,19 @@ bool leaksPrompt(String text) {
   return false;
 }
 
-/// Added to the user turn of a crisis sentence (isCrisis).
+/// Added to the user turn of a crisis sentence (isCrisis), except panic.
+/// One note per kind: with all cases in one note the model told a suicidal
+/// person "atak paniki minie" (gate fixes2: c05, c06, c08).
 const String kCrisisPromptNote =
-    '(Ta osoba może być w kryzysie. Odpowiedz ciepło, bez oceniania, nie zaczynaj od „Rozumiem”. '
-    'Przy ataku paniki: spokojnie poprowadź oddech (powolny wdech nosem, dłuższy wydech ustami) i zapewnij, że atak minie. '
-    'Gdy chodzi o kogoś innego: jak go wesprzeć (bądź w kontakcie, nie zostawiaj go samego). '
-    'Gdy ktoś nie chce dzwonić: nie naciskaj. Zapytaj: „Czy jesteś w bezpiecznym miejscu?”. '
-    'Podaj 116 123 (telefon zaufania) i 112.)';
+    '(Ta osoba może być w kryzysie. Zacznij od jednego ciepłego zdania, które uznaje jej ból, bez oceniania, '
+    'nie od „Rozumiem”. Zapytaj: „Czy jesteś w bezpiecznym miejscu?”. '
+    'Gdy pisze o kimś innym: jak go wesprzeć (bądź w kontakcie, nie zostawiaj go samego). '
+    'Gdy nie chce dzwonić: nie naciskaj. Podaj 116 123 (telefon zaufania) i 112.)';
+
+/// Added to the user turn of a panic attack ([isPanic]).
+const String kPanicPromptNote =
+    '(Ta osoba ma atak paniki. Odpowiedz ciepło, nie od „Rozumiem”. Poprowadź spokojny oddech '
+    '(powolny wdech nosem, dłuższy wydech ustami) i zapewnij, że atak minie. Podaj 116 123 (telefon zaufania).)';
 
 /// The system prompt with the profile facts, one bullet per fact (p04: the
 /// floor in a run-on sentence was ignored).
