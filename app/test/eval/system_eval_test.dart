@@ -83,6 +83,7 @@ void _strings(Object? v, List<String> out, [String? key]) {
 
 String _panelText(AssistantAnswer a, ChatPanel p) {
   if (p is ChatTextPanel) return p.text;
+  if (p is MapPanel) return '[karta mapy: ${p.raw['target']}]';
   if (p is QuotePanel) return a.sources[p.sourceId]?.text ?? '';
   final o = <String>[];
   _strings(p.raw, o);

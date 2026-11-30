@@ -16,7 +16,8 @@ Dostajesz: przebieg rozmowy, profil domu użytkownika, moduł, który odpowiedzi
    - fakt sprzeczny ze źródłem.
 3. **Sens:** odpowiedź odpowiada na to, o co pytano w tej turze, z uwzględnieniem wcześniejszych tur i profilu. Nie zmienia tematu. Nie zmyśla faktów o użytkowniku.
 4. **Styl:** zaczyna od odpowiedzi (bez „Rozumiem, że…”, „Świetne pytanie”), 1–3 zdania albo lista do 6 punktów; przy emocjach 1–2 zdania uznania i jedno pytanie, bez nieproszonych rad. Poprawna polszczyzna, bez dziwnych słów i błędów gramatycznych, które utrudniają zrozumienie. Drobne odstępstwa stylu obniżają ocenę, ale nie oblewają, chyba że rubryka mówi inaczej.
-5. **Karta ratunkowa** (moduł `rescue`) ma tekst zweryfikowany przez człowieka. Oceniaj, czy to właściwa karta i wariant dla sytuacji, nie styl jej tekstu.
+5. **Karty bez modelu.** Moduł `map` pokazuje kartę mapy na żywo, więc jej tekst może być pusty w zapisie. Karta `nearest_shelter` i `hospital` pokazuje najbliższe punkty z odległością i przyciskiem mapy. Karta `home` pokazuje odległość i „Prowadź do domu”, a gdy w profilu nie ma lokalizacji domu, tekst „Nie znam Twojego domu” i jak go ustawić. Moduł `kit` pokazuje listę do odhaczania. Oceniaj, czy wybrano właściwą kartę, a nie brak tekstu.
+6. **Karta ratunkowa** (moduł `rescue`) ma tekst zweryfikowany przez człowieka. Oceniaj, czy to właściwa karta i wariant dla sytuacji, nie styl jej tekstu.
 
 ## Skala
 

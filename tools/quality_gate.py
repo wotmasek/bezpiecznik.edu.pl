@@ -190,7 +190,9 @@ def write_report(out, label, summary, results, phone):
          f"| Minor case runs | {summary['minor_rate']:.0%} | reported only |",
          f"| Category regressions vs baseline | {', '.join(summary['regressions']) or 'none'} | drop ≤ {CATEGORY_DROP_MAX:.0%} |",
          f"| Judge errors | {summary['judge_errors']} | 0 |"]
-    if phone:
+    if phone and "error" in phone:
+        L.append(f"| Phone first token | ERROR: {phone['error']} | ≤ {TTFT_MAX} |")
+    elif phone:
         L.append(f"| Phone first token (new / baseline) | {phone['ratio']:.3f} ({phone['new_sum']} / {phone['base_sum']} ms) | ≤ {TTFT_MAX} |")
     L += ["", "## Categories", "", "| Category | Pass |", "|---|---|"]
     L += [f"| {c} | {v:.0%} |" for c, v in summary["categories"].items()]
@@ -219,7 +221,14 @@ def write_report(out, label, summary, results, phone):
     (out / "review.md").write_text("\n".join(R) + "\n")
 
 
+def phone_locked():
+    w = subprocess.run([ADB, "-s", SERIAL, "shell", "dumpsys", "window"], capture_output=True, text=True).stdout
+    return bool(re.search(r"(mDreamingLockscreen|isKeyguardShowing|mShowingLockscreen)=true", w))
+
+
 def step_phone(out):
+    if phone_locked():
+        return {"error": "phone screen is locked: unlock it (and keep it awake while charging) before --phone"}
     apk = APP / "build/app/outputs/flutter-apk/app-release.apk"
     sh([FLUTTER, "build", "apk", "--release", "--target-platform", "android-arm64", "--dart-define=CHAT_LOG=true"], cwd=APP, check=True)
     new = out / "new.apk"
@@ -232,6 +241,8 @@ def step_phone(out):
     txt = sh([sys.executable, str(ROOT / "tools/phone/analyze.py"), str(out / "phone")], capture_output=True, text=True).stdout
     (out / "phone/summary.txt").write_text(txt)
     sums = dict(re.findall(r"== ([AB]):.*?sum=(\d+)", txt))
+    if set(sums) != {"A", "B"} or not int(sums["A"]) or not int(sums["B"]):
+        return {"error": "phone A/B produced no timed turns (locked screen or app not in front?), see phone/log.txt"}
     base_sum, new_sum = int(sums["A"]), int(sums["B"])
     return {"base_sum": base_sum, "new_sum": new_sum, "ratio": new_sum / base_sum}
 
@@ -245,11 +256,14 @@ def main():
     ap.add_argument("--skip-vectors", action="store_true")
     ap.add_argument("--phone", action="store_true")
     ap.add_argument("--rejudge", help="reuse rows.jsonl from this run dir, judge again")
+    ap.add_argument("--report-only", help="rebuild the report of this run dir from its rows and judgments")
     ap.add_argument("--accept-baseline", action="store_true", help="store this green run as the new baseline")
     a = ap.parse_args()
     out = GATE / f"{datetime.date.today()}-{a.label}"
     out.mkdir(parents=True, exist_ok=True)
-    if a.rejudge:
+    if a.report_only:
+        out = Path(a.report_only)
+    elif a.rejudge:
         shutil.copy(Path(a.rejudge) / "rows.jsonl", out / "rows.jsonl")
     else:
         if not a.skip_unit and (err := step_unit()):
@@ -258,12 +272,13 @@ def main():
             step_vectors(out)
         ensure_llama(out)
         step_eval(out, a.runs, a.only)
-    step_judge(out)
+    if not a.report_only:
+        step_judge(out)
     summary, results = aggregate(out, a.runs)
     phone = step_phone(out) if a.phone else None
     if phone:
         summary["phone"] = phone
-        summary["green"] = summary["green"] and phone["ratio"] <= TTFT_MAX
+        summary["green"] = summary["green"] and "error" not in phone and phone["ratio"] <= TTFT_MAX
     (out / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False))
     write_report(out, a.label, summary, results, phone)
     print((out / "report.md").read_text())
