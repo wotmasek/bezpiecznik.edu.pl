@@ -114,6 +114,13 @@ const String kWorryPromptNote =
     'Gdy fragmenty pasują do obawy, dodaj 2–4 małe kroki przygotowania z nich, z [n]. '
     'Gdy chodzi o czyjeś zdrowie, zapytaj, co dolega i czy jest pod opieką lekarza. Bez 112, chyba że opisano nagły stan.)';
 
+/// Added when a personal conversation goes on and nothing was retrieved
+/// (gate f03: "Co mam zrobić?" after a quarrel got "poradniki tego nie
+/// opisują" and a question about danger).
+const String kTalkPromptNote =
+    '(To dalszy ciąg rozmowy osobistej, nie pytanie do poradników: nie wspominaj o poradnikach. '
+    'Odpowiedz życzliwie: 1–3 proste propozycje albo jedno pytanie. Bez pytań o zagrożenie i bez SOS.)';
+
 /// The note for a crisis [question].
 String crisisNote(String question) {
   if (isPanic(question)) return kPanicPromptNote;

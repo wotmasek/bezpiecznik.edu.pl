@@ -176,6 +176,7 @@ class PipelineAnswerService implements AnswerService {
         profile: profile,
         chunks: chunks,
         offTopic: result?.decision == RetrievalDecision.offTopic,
+        noSource: result?.decision == RetrievalDecision.noSource,
         risk: risk,
         crisis: crisis,
         run: run,
@@ -287,6 +288,7 @@ class PipelineAnswerService implements AnswerService {
     required String profile,
     required List<KbChunk> chunks,
     required bool offTopic,
+    bool noSource = false,
     required bool risk,
     required bool crisis,
     required _Run run,
@@ -295,7 +297,7 @@ class PipelineAnswerService implements AnswerService {
     // The crisis note goes with the turn, not the system prompt, so the
     // conversation prefix stays the same.
     final user = LlmMessage.user(
-      '${snippetMessage(question, chunks)}${crisis ? '\n${crisisNote(question)}' : isWorry(question) ? '\n$kWorryPromptNote' : ''}',
+      '${snippetMessage(question, chunks)}${_turnNote(question, ctx, chunks, risk: risk, crisis: crisis, noSource: noSource)}',
     );
     final past = trimTranscript(system, _transcript(ctx), user);
     final req = buildAnswerRequest(
@@ -405,3 +407,14 @@ final pipelineAnswerServiceProvider = Provider<AnswerService>((ref) {
         (await ref.read(profileProvider.future)).toPromptContext(),
   );
 });
+
+/// Hint appended to the user turn: crisis, worry, or a personal conversation
+/// going on with nothing retrieved; empty otherwise.
+String _turnNote(String question, ChatContext ctx, List<KbChunk> chunks,
+    {required bool risk, required bool crisis, required bool noSource}) {
+  if (crisis) return '\n${crisisNote(question)}';
+  if (isWorry(question)) return '\n$kWorryPromptNote';
+  final last = ctx.history.lastWhere((t) => !t.user, orElse: () => (user: true, text: '', chat: false));
+  if (chunks.isEmpty && noSource && !risk && !last.user && last.chat) return '\n$kTalkPromptNote';
+  return '';
+}
