@@ -138,7 +138,8 @@ void main() {
         'A ile wody?',
         const ChatContext(chatId: 'c', previousQuestion: 'Jak przygotowac sie na brak pradu?'),
       ).toList();
-      expect(searched.first, 'Jak przygotowac sie na brak pradu? A ile wody?');
+      // The previous question gets its Polish letters back, like the question.
+      expect(searched.first, 'Jak przygotować się na brak prądu? A ile wody?');
     });
 
     test('short question with no source: one retry with the previous question', () async {

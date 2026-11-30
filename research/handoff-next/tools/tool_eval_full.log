@@ -32,3 +32,56 @@ If you are a plugin author, please migrate your plugin to Built-in Kotlin using 
 Running Gradle task 'assembleDebug'...                              9,6s
 ✓ Built build/app/outputs/flutter-apk/app-debug.apk
 Installing build/app/outputs/flutter-apk/app-debug.apk...          10,0s
+00:00 +0: tool eval
+[ModelManager] restored active inference model: gemma-4-E2B-it.litertlm
+[ModelManager] restored active embedding record: embeddinggemma-2-text-270m.litertlm
+UnifiedModelManager initialized
+✅ Set active inference model: gemma-4-E2B-it
+✅ Inference model installed and set as active: gemma-4-E2B-it
+UnifiedModelManager: Model gemma-4-E2B-it installed: true
+Using unified model file: /storage/emulated/0/Android/data/pl.edu.bezpiecznik.bezpiecznik/files/gemma-4-E2B-it.litertlm
+[LiteRtLmFfi/perf] libraries loaded on a spawned isolate: 45ms
+[LiteRtLmFfi] Loading native libraries...
+[LiteRtLmFfi/perf] _ensureBindings total: 18ms
+[LiteRtLmFfi] Libraries loaded
+[LiteRtLmFfi/perf] _ensureBindings: 38ms
+[LiteRtLmFfi] Creating engine from /storage/emulated/0/Android/data/pl.edu.bezpiecznik.bezpiecznik/files/gemma-4-E2B-it.litertlm (backend=cpu, maxTokens=4096) ...
+[LiteRtLmFfi/perf] === START litert_lm_engine_create (native — settings + model load + accelerator init + KV cache prefill) ===
+Download-temp reclaim: kept 0, reclaimed 0 (#383)
+[LiteRtLmFfi/perf] === END litert_lm_engine_create: 9288ms (includes isolate spawn ~50-200ms and the settings) ===
+[LiteRtLmFfi] litert_lm_engine_create took 9288ms
+[LiteRtLmFfi] bundle sampler: none
+[LiteRtLmFfi/perf] initialize() total: 9395ms
+[LiteRtLmFfi] Engine initialized successfully
+[LiteRtLmEngine] open sessions: virtual conversations on cpu (android_arm64); linear attention state: false
+--- Sending to Native ---
+-------------------------
+[transformToChatPrompt] modelType=ModelType.gemma4, fileType=ModelFileType.litertlm, messageType=MessageType.text, isUser=true
+[transformToChatPrompt] Using _formatToolResponseContent, result length=52
+InferenceChat: Starting async stream generation
+InferenceChat: Starting to iterate over native tokens...
+[FfiInferenceModelSession/perf] time-to-first-chunk (prefill): 7272ms
+[LiteRtLmFfi] Generation cancelled
+[LiteRtLmFfi] Generation cancelled
+[LiteRtLmFfi] Generation cancelled
+--- Sending to Native ---
+-------------------------
+[transformToChatPrompt] modelType=ModelType.gemma4, fileType=ModelFileType.litertlm, messageType=MessageType.text, isUser=true
+[transformToChatPrompt] Using _formatToolResponseContent, result length=73
+InferenceChat: Starting async stream generation
+InferenceChat: Starting to iterate over native tokens...
+[FfiInferenceModel] rewound the conversation after a stopped turn or a full context
+[FfiInferenceModelSession/perf] time-to-first-chunk (prefill): 1705ms
+[FfiInferenceModelSession/perf] generation total: 3407ms (prefill 1705ms + decode 1702ms over 21 chunks, ~11.8 chunks/sec)
+InferenceChat: Native token stream ended
+InferenceChat: Calculating response tokens...
+InferenceChat: Current total tokens: 21
+InferenceChat: generateChatResponseAsync completed successfully
+[LiteRtLmFfi] Conversation closed
+TOOLS: t=1796045757707 arm=N expected=get_profile total_ms=3425 q="Ile osób mieszka ze mną?" a=W domu mieszka dorosły i dziecko [1]. Czy możesz podać więcej informacji o sytuacji?
+--- Sending to Native ---
+-------------------------
+[transformToChatPrompt] modelType=ModelType.gemma4, fileType=ModelFileType.litertlm, messageType=MessageType.text, isUser=true
+[transformToChatPrompt] Using _formatToolResponseContent, result length=52
+InferenceChat: Starting async stream generation
+InferenceChat: Starting to iterate over native tokens...
