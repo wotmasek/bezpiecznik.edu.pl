@@ -84,7 +84,7 @@ void main() {
     expect(a.sources.keys.toSet(), {'c1', 'c2'});
   });
 
-  test('only 3 chunks go to the model, each cut to <= 600 characters', () async {
+  test('only 3 chunks go to the model, each cut to <= kMaxChunkChars characters', () async {
     final long = 'To jest zdanie o bezpieczeństwie. ' * 40;
     final many = [for (var i = 0; i < 5; i++) chunk('k$i', long)];
     final e = FakeEngine([['Ok [1].']]);
@@ -93,7 +93,7 @@ void main() {
     expect(m, contains('[3]'));
     expect(m, isNot(contains('[4]')));
     for (final line in m.split('\n').where((l) => l.startsWith('['))) {
-      expect(line.length, lessThan(600 + 20));
+      expect(line.length, lessThan(kMaxChunkChars + 20));
     }
   });
 

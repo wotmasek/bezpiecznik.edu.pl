@@ -66,6 +66,22 @@ void main() {
     expect(await d('Oparzenie czy padaczka?'), RetrievalDecision.noSource);
   }, skip: hasKb ? false : 'no kb');
 
+  test('gate e06: an incidental absent word does not refuse a long message', () async {
+    expect(
+      await d('Dzień dobry, piszę, bo od wczoraj nie mamy prądu na całym osiedlu, sąsiedzi mówią różne rzeczy, '
+          'jedni że to awaria, inni że coś poważniejszego, mam w domu dwójkę dzieci i trochę jedzenia w lodówce, '
+          'która już się nagrzewa, i zastanawiam się, co z tym jedzeniem zrobić i jak długo może poleżeć, bo nie '
+          'chcę nikogo otruć.'),
+      RetrievalDecision.found,
+    );
+    // A long message about the absent topic itself is still refused.
+    expect(
+      await d('Dzień dobry, wczoraj na spacerze w lesie koło domu ugryzł mnie wąż, noga mi puchnie i boli, '
+          'jestem sam, telefon prawie rozładowany, nie wiem czy to była żmija, co mam teraz robić?'),
+      RetrievalDecision.noSource,
+    );
+  }, skip: hasKb ? false : 'no kb');
+
   test('off-topic stays offTopic', () async {
     for (final q in ['Jak naprawić zmywarkę?', 'Opowiedz mi dowcip', 'Ile kosztuje bitcoin?']) {
       expect(await d(q), RetrievalDecision.offTopic, reason: q);

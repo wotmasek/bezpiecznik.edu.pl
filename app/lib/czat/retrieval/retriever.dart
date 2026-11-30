@@ -386,8 +386,14 @@ class Retriever {
     ];
     // BG03: a hit produced only by a non-domain token (e.g. "weza" -> "wezwij")
     // is not a source: keep chunks that match a domain token (or its synonyms).
+    // Synonyms come from the whole question: a phrase with a generic word
+    // ("wodę do picia" -> "uzdatnianie wody") was lost once "wode" was dropped.
+    final toks = QueryBuilder.tokens(question);
     final domainMatch = _builder.build(
-      domainTokens(question).where((t) => !_isGeneric(t)).join(' '),
+      [
+        ...domainTokens(question),
+        ..._builder.expandTokens(toks).skip(toks.length),
+      ].where((t) => !_stopwords.contains(t) && !_isGeneric(t)).join(' '),
     );
     final grounded = <String>{};
     if (domainMatch != null && chunks.isNotEmpty) {
@@ -461,13 +467,57 @@ class Retriever {
       }
     }
     if (!absent) return false;
-    if (present.length < 2) return true;
-    final both = _kb.db.select(
-      'SELECT 1 FROM chunks_fts WHERE chunks_fts MATCH ? LIMIT 1',
-      [present.join(' AND ')],
-    );
-    return both.isEmpty;
+    if (present.length >= 2 &&
+        _kb.db.select(
+          'SELECT 1 FROM chunks_fts WHERE chunks_fts MATCH ? LIMIT 1',
+          [present.join(' AND ')],
+        ).isNotEmpty) {
+      return false;
+    }
+    return !_isAboutCoveredTopic(question, present);
   }
+
+  /// A long message (at least [kLongMessageTokens] content words) is about a
+  /// covered topic when [kLongMessageCooccur] of its specific domain words,
+  /// one of them a [present] safety word, occur together in one chunk: its
+  /// absent safety word is incidental (e06: "...bo nie chcę nikogo otruć" in
+  /// a message about food in a warm fridge during a power outage, "awaria").
+  /// Short questions keep the BG03 refusal; so does a long story about the
+  /// absent topic told with everyday words ("dom", "telefon", "noga").
+  bool _isAboutCoveredTopic(String question, List<String> present) {
+    if (present.isEmpty) return false;
+    if (_builder.contentTokens(question).length < kLongMessageTokens) {
+      return false;
+    }
+    final perChunk = <int, int>{};
+    final seen = <String>{};
+    for (final t in domainTokens(question)) {
+      final m = _tokenMatch(t);
+      if (m == null || _isGeneric(t) || !seen.add(m)) continue;
+      for (final r in _kb.db.select(
+        'SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH ?',
+        [m],
+      )) {
+        final id = r['rowid'] as int;
+        perChunk[id] = (perChunk[id] ?? 0) + 1;
+      }
+    }
+    final safety = {
+      for (final m in present)
+        for (final r in _kb.db.select(
+          'SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH ?',
+          [m],
+        ))
+          r['rowid'] as int,
+    };
+    return perChunk.entries.any(
+      (e) => e.value >= kLongMessageCooccur && safety.contains(e.key),
+    );
+  }
+
+  /// See [_isAboutCoveredTopic].
+  static const int kLongMessageTokens = 15;
+  static const int kLongMessageCooccur = 3;
 
   final Map<String, bool> _genericCache = {};
 

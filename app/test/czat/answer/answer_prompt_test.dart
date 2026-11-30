@@ -23,11 +23,28 @@ void main() {
     expect(answerSystemPrompt(profile: 'Domownicy: 2 dorosłych.'), contains('\nProfil domu rozmówcy:\n- Domownicy: 2 dorosłych.\n'));
   });
 
-  test('a snippet is cut at a sentence end to at most 600 characters', () {
+  test('a snippet is cut at a sentence end to at most kMaxChunkChars characters', () {
     final cut = fitSnippet(_sentences(1400));
     expect(cut.length, lessThanOrEqualTo(kMaxChunkChars));
     expect(cut, endsWith('.'));
     expect(fitSnippet('Krótko.'), 'Krótko.');
+  });
+
+  test('a long snippet keeps the run of lines that matches the question', () {
+    final text = [
+      _sentences(500),
+      for (var i = 0; i < 8; i++) '- Punkt numer $i o zapasach i bateriach.',
+      '- Ogranicz otwieranie lodówki i zamrażarki.',
+    ].join('\n');
+    expect(fitSnippet(text), isNot(contains('lodówki')));
+    final cut = fitSnippet(text, kMaxChunkChars, 'Co z jedzeniem w lodówce?');
+    expect(cut, endsWith('- Ogranicz otwieranie lodówki i zamrażarki.'));
+    expect(cut, startsWith('- Punkt numer 0'));
+    expect(cut.length, lessThanOrEqualTo(kMaxChunkChars));
+    // Nothing matches, or only the head does: the plain cut.
+    expect(fitSnippet(text, kMaxChunkChars, 'Jak wezwać pomoc?'), fitSnippet(text));
+    expect(fitSnippet(text, kMaxChunkChars, 'zdanie o domu'), fitSnippet(text));
+    expect(snippetMessage('Co z lodówką?', [chunk('a', text)]), contains('lodówki'));
   });
 
   test('snippet block: numbered snippets with publisher and page, then the question', () {

@@ -9,7 +9,7 @@ pdf_page: 26
 page_label: "26"
 section: "Reagowanie: Ewakuacja. Plecak ewakuacyjny (część 1)"
 topics: [plecak-ewakuacyjny, ewakuacja]
-keywords: ["plecak ewakuacyjny", "plecak awaryjny", "co spakować", "woda butelkowana", "dokumenty", "pendrive", "latarka", "powerbank", "apteczka", "lista rzeczy"]
+keywords: ["plecak ewakuacyjny", "plecak awaryjny", "co spakować", "woda butelkowana", "dokumenty", "pendrive", "latarka", "powerbank", "apteczka", "lista rzeczy", "uzdatnianie wody"]
 verify: true
 original: |
   Ewakuacja
