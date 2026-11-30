@@ -102,6 +102,13 @@ bool isWorry(String question) => RegExp(
 /// turned it into 112 + CPR).
 bool isHealthWorry(String question) => isWorry(question) && RegExp(r'(^| )(chor|umrze|umier|zdrow|lekarz|szpital|operacj)').hasMatch(normalizePl(question));
 
+/// A health complaint that is not a risk phrase ("Boli mnie głowa",
+/// "dziecko nie chce jeść", "mam gorączkę"): gate t04b, r09 opened with
+/// "Zadzwoń pod 112".
+bool isHealthComplaint(String question) => RegExp(
+  r'(^| )(boli|bol |bolu|goraczk|kaszel|kaszle|wymiot|mdlosci|biegunk|nie chce jesc|nie je |katar|przeziebi|zawroty)',
+).hasMatch(' ${normalizePl(question)} ');
+
 /// A yes/no question or a claim to confirm ("Czy pies może iść do
 /// schronu?", "Słyszałem, że przy alarmie trzeba otworzyć okna"): gate
 /// p08, s05 answered "tak" with nothing in the fragments saying so.

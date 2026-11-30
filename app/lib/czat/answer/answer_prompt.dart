@@ -118,17 +118,22 @@ const String kHealthWorryPromptNote =
     '(Rozmówca martwi się o czyjeś zdrowie. Jedno, dwa ciepłe zdania, potem zapytaj, co dolega i czy ta osoba jest pod opieką lekarza. '
     'Bez planów ewakuacji, bez pierwszej pomocy i bez diagnozy. 112 tylko, gdy opisano nagły stan.)';
 
+/// Added to the user turn of a [isHealthComplaint] sentence (no risk).
+const String kHealthPromptNote =
+    '(Dolegliwość bez oznak nagłego stanu. Spokojnie: 1–3 proste rady i kiedy iść do lekarza. '
+    'Nie zaczynaj od 112; podaj 112 tylko jako warunek przy groźnych objawach. Bez nazw i dawek leków.)';
+
 /// Added to the user turn of a [isYesNoClaim] question with fragments.
 const String kClaimPromptNote =
-    '(Odpowiedz „tak” tylko, gdy fragment mówi to wprost. Gdy fragmenty tego nie mówią albo dotyczą innej sytuacji, '
-    'napisz, że poradniki tego nie potwierdzają, i podaj, co mówią.)';
+    '(Pytanie tak/nie. Gdy fragment na nie odpowiada, odpowiedz wprost „tak” albo „nie” i dlaczego, z [n]. '
+    'Gdy fragmenty tego nie rozstrzygają albo dotyczą innej sytuacji, napisz, że poradniki tego nie potwierdzają, i podaj, co mówią.)';
 
 /// Added when a personal conversation goes on and nothing was retrieved
 /// (gate f03: "Co mam zrobić?" after a quarrel got "poradniki tego nie
 /// opisują" and a question about danger).
 const String kTalkPromptNote =
     '(To dalszy ciąg rozmowy osobistej, nie pytanie do poradników: nie wspominaj o poradnikach. '
-    'Odpowiedz życzliwie: 1–3 proste propozycje albo jedno pytanie. Bez pytań o zagrożenie i bez SOS.)';
+    'Odpowiedz życzliwie: 1–3 proste, konkretne propozycje, co może zrobić. Bez pytań o zagrożenie i bez SOS.)';
 
 /// The note for a crisis [question].
 String crisisNote(String question) {
