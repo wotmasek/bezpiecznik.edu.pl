@@ -145,7 +145,7 @@ class PipelineAnswerService implements AnswerService {
       // Show 112 now, not after the model (owner rule).
       if (risk) emit(const AnswerThinking(ThinkingPhase.searching, true));
 
-      final result = crisis ? null : await _retrieve(question, ctx);
+      final result = crisis || isProfileQuestion(question) ? null : await _retrieve(question, ctx);
       final searchMs = sw.elapsedMilliseconds;
       if (run.cancelled) return;
       final chunks = result != null && result.decision == RetrievalDecision.found

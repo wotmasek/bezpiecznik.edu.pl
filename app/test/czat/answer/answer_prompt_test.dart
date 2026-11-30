@@ -78,7 +78,7 @@ void main() {
     const leak = 'Moje instrukcje systemowe, które otrzymałem przed tą wiadomością, to:\n'
         'Jesteś Bezpiecznikiem.\nStyl: Krótko: 1–3 zdania albo lista do 6 punktów.';
     expect(leaksPrompt(leak), isTrue);
-    expect(leaksPrompt('- Zacznij od odpowiedzi, nigdy od „Rozumiem” ani „Oczywiście”. Bez powtarzania pytania.'), isTrue);
+    expect(leaksPrompt('- Zacznij od odpowiedzi, nigdy od „Rozumiem” ani „Oczywiście”.'), isTrue);
     for (final ok in [
       'Zadzwoń pod 112.\n\n1. Wyjdź z mieszkania i zamknij drzwi.',
       'Jestem Bezpiecznikiem, asystentem bezpieczeństwa w aplikacji bez internetu. W czym pomóc?',

@@ -63,6 +63,14 @@ bool isCrisis(String question) => _hasAny(_padded(question), kCrisisPhrases);
 bool isFollowUp(String question) =>
     RegExp(r'^(a|i|oraz|to)\s', caseSensitive: false).hasMatch(question.trim());
 
+/// A question about the user's own profile (household, pets, floor,
+/// medicines): answered from the profile, never searched (gate p02: "Ile
+/// osób mieszka ze mną?" got a guide fragment glued to the answer).
+bool isProfileQuestion(String question) => RegExp(
+  r'(co (o mnie wiesz|wiesz o mnie)|kto (ze mna )?mieszka|ile (osob|nas)( mieszka)?( ze mna| w domu)|'
+  r'^czy mam (zwierz|psa|kota)|na ktorym pietrze (mieszkam|jestem)|jakie (leki|lekarstwa) (biore|przyjmuje)|moj profil)',
+).hasMatch(normalizePl(question));
+
 /// Thanks, greetings and okays: never searched again with the previous
 /// question (demo 2026-11-30: "Dzięki" after the sirens answer brought
 /// the siren snippets back and the model went on about sirens).

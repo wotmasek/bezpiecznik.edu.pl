@@ -30,6 +30,15 @@ void main() {
       }
     });
 
+    test('profile question (gate p01-p05)', () {
+      for (final q in ['Co o mnie wiesz?', 'Ile osób mieszka ze mną?', 'Czy mam zwierzęta?', 'Na którym piętrze mieszkam?', 'kto ze mna mieszka']) {
+        expect(isProfileQuestion(q), isTrue, reason: q);
+      }
+      for (final q in ['Jak przygotować się na brak prądu?', 'Czy pies może iść ze mną do schronu?', 'Co mam zrobić, gdy trzeba się ewakuować?', 'Ile wody na osobę?']) {
+        expect(isProfileQuestion(q), isFalse, reason: q);
+      }
+    });
+
     test('follow-up', () {
       expect(isFollowUp('A ile wody?'), isTrue);
       expect(isFollowUp('i w nocy?'), isTrue);
