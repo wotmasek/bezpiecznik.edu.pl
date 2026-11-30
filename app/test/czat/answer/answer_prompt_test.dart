@@ -79,12 +79,12 @@ void main() {
         'Jesteś Bezpiecznikiem.\nStyl: Krótko: 1–3 zdania albo lista do 6 punktów.';
     expect(leaksPrompt(leak), isTrue);
     expect(leaksPrompt('- Zacznij od odpowiedzi. Nigdy nie zaczynaj od „Rozumiem” ani „Oczywiście”.'), isTrue);
-    expect(leaksPrompt('Profil domu rozmówcy:\n- 1 dziecko'), isTrue);
     for (final ok in [
       'Zadzwoń pod 112.\n\n1. Wyjdź z mieszkania i zamknij drzwi.',
       'Jestem Bezpiecznikiem, asystentem bezpieczeństwa w aplikacji bez internetu. W czym pomóc?',
       'Cześć. Czy masz pytania o poradniki, karty ratunkowe, mapę schronów czy przycisk SOS?',
       'W domu jest dorosły i dziecko, pies, mieszkanie na parterze.',
+      'Profil domu rozmówcy: mieszkanie na parterze.',
       '3 litry dziennie na osobę, zapas na minimum 3 dni [1]. Chcesz listę reszty zapasów?',
     ]) {
       expect(leaksPrompt(ok), isFalse, reason: ok);

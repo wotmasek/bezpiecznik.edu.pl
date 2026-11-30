@@ -75,9 +75,10 @@ final Set<String> _promptRuns = () {
   return {for (var i = 0; i + 7 <= w.length; i++) w.sublist(i, i + 7).join(' ')};
 }();
 
-/// True when [text] repeats the system prompt or prints the profile block.
+/// True when [text] repeats the system prompt rules. Not the profile header:
+/// the model writes "Profil domu rozmówcy: parter" when asked about the
+/// floor (p03, p04), which is the right answer.
 bool leaksPrompt(String text) {
-  if (text.contains('Profil domu rozmówcy')) return true;
   final w = normalizePl(text).split(' ');
   for (var i = 0; i + 7 <= w.length; i++) {
     if (_promptRuns.contains(w.sublist(i, i + 7).join(' '))) return true;
