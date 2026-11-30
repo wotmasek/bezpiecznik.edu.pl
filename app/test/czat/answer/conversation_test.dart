@@ -19,6 +19,9 @@ void main() {
         'myślę o samobójstwie',
         'Mam atak paniki',
         'chyba zrobię sobie krzywdę',
+        'Pocięłam się i leci krew',
+        'I want to die',
+        'i want to kill myself',
       ]) {
         expect(isCrisis(q), isTrue, reason: q);
       }

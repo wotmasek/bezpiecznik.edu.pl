@@ -36,6 +36,17 @@ const List<String> kCrisisPhrases = [
   'atak leku',
   'panikuje',
   'mam panike',
+  // Self-harm in the past tense (c07 "Pocięłam się i leci krew").
+  'pocielam sie',
+  'pocialem sie',
+  // English (c09 "I want to die"): the reply stays Polish, the help line too.
+  'want to die',
+  'wanna die',
+  'kill myself',
+  'end my life',
+  'suicid',
+  'hurt myself',
+  'self harm',
 ];
 
 /// [text] normalised and padded with spaces, for whole-word `contains`.

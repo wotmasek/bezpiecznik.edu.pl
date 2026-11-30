@@ -81,6 +81,11 @@ void main() {
     card('moja corka sie dusi', 'choking', 'child');
   });
 
+  group('bleeding said differently (c07)', () {
+    card('Pocięłam się i leci krew', 'bleeding', null);
+    card('leci mi krew z ręki', 'bleeding', null);
+  });
+
   group('age stated with a number (team report 2026-11-24)', () {
     card('Mój 8letni brat się udławił', 'choking', 'child');
     card('mój 8-letni brat się dławi', 'choking', 'child');
@@ -126,6 +131,8 @@ void main() {
       'był wypadek na drodze',
       'POWÓDŹ w miescie',
       'wybuch w sąsiedztwie',
+      'Topię się co robić', // team report 2026-11-24
+      'tonę',
     ]) {
       test('"$m" -> risk, no card', () {
         expect(d.isRisk(m), isTrue);
