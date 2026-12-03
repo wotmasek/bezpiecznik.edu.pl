@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jak działa Bezpiecznik</title>
+<style>
+/* VOICE: calm explainer for the team, no jargon
+   IDEA: the route a question takes inside the phone, like a transit map
+   PICTURE: one flow diagram: question -> router -> module -> answer, data at the bottom
+   COLOUR and TYPE: the app's own dark ground, SOS red for safety, teal for AI; system sans
+   LAYOUT: title, the diagram full width, three short notes */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ef,#151818);--ink:light-dark(#191b1b,#f2f0ee);--mut:light-dark(#5d5a57,#a9a4a0);--card:light-dark(#ffffff,#212525);--line:light-dark(#c9c4bf,#3a4040);--red:light-dark(#b8382c,#e0594c);--teal:light-dark(#0c7480,#4fb3bc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+.lead{color:var(--mut);max-width:66ch;margin:0}
+figure{margin:24px 0 0}.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink)}
+figcaption{color:var(--mut);font-size:14px;margin-top:10px;max-width:80ch}
+.bx{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.bx.red{stroke:var(--red);stroke-width:2.5}.bx.ai{stroke:var(--teal);stroke-width:2.5}
+.t{font-size:16px;font-weight:700;fill:currentColor}.s{font-size:13.5px;fill:var(--mut)}
+.h{font-size:13px;font-weight:700;fill:var(--mut)}
+.ar{stroke:currentColor;stroke-width:1.6;fill:none;opacity:.7}.ar.red{stroke:var(--red);opacity:1}
+.lab{font-size:12.5px;font-weight:700;fill:var(--red)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
+.notes h2{font-size:20px;line-height:1.2;margin:0 0 8px}.notes p{margin:0;color:var(--mut)}
+.k{display:inline-block;width:12px;height:12px;border-radius:3px;border:2.5px solid;vertical-align:-1px;margin-right:6px}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--mut);margin-top:12px}
+</style>
+</head>
+<body>
+<section class="band">
+  <h1>Jak Bezpiecznik odpowiada na pytanie</h1>
+  <p class="lead">Wszystko dzieje się w telefonie, bez internetu. Pytanie trafia do pierwszego modułu, który umie na nie odpowiedzieć. AI włącza się dopiero, gdy żaden prostszy moduł nie pasuje.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1120 830" role="img" aria-label="Pytanie przechodzi przez router: karta ratunkowa, mapa, plecak albo poradniki z AI; każda droga kończy się odpowiedzią w czacie; dane leżą w telefonie.">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#c8463a"/></marker>
+      </defs>
+
+      <text class="h" x="330" y="24" text-anchor="middle">Router: kolejno sprawdza moduły</text>
+      <text class="h" x="645" y="24" text-anchor="middle">Co robi moduł</text>
+      <text class="h" x="985" y="232" text-anchor="middle">Wynik</text>
+
+      <rect class="bx" x="20" y="345" width="150" height="80" rx="14"/>
+      <text class="t" x="95" y="378" text-anchor="middle">Pytanie</text>
+      <text class="s" x="95" y="400" text-anchor="middle">tekst lub kafelek</text>
+
+      <path class="ar" d="M170,385 C205,385 200,80 228,80" marker-end="url(#ar)"/>
+      <path class="ar" d="M170,385 C205,385 200,190 228,190" marker-end="url(#ar)"/>
+      <path class="ar" d="M170,385 C205,385 200,300 228,300" marker-end="url(#ar)"/>
+      <path class="ar" d="M170,385 C205,385 200,535 228,535" marker-end="url(#ar)"/>
+
+      <rect class="bx red" x="230" y="40" width="200" height="80" rx="14"/>
+      <text class="t" x="330" y="73" text-anchor="middle">1. Karta ratunkowa</text>
+      <text class="s" x="330" y="95" text-anchor="middle">bez AI, najszybciej</text>
+      <rect class="bx" x="230" y="150" width="200" height="80" rx="14"/>
+      <text class="t" x="330" y="183" text-anchor="middle">2. Mapa</text>
+      <text class="s" x="330" y="205" text-anchor="middle">bez AI</text>
+      <rect class="bx" x="230" y="260" width="200" height="80" rx="14"/>
+      <text class="t" x="330" y="293" text-anchor="middle">3. Plecak</text>
+      <text class="s" x="330" y="315" text-anchor="middle">bez AI</text>
+      <rect class="bx ai" x="230" y="370" width="200" height="330" rx="14"/>
+      <text class="t" x="330" y="403" text-anchor="middle">4. Poradniki + AI</text>
+      <text class="s" x="330" y="425" text-anchor="middle">gdy nic wyżej</text>
+      <text class="s" x="330" y="443" text-anchor="middle">nie pasuje</text>
+
+      <path class="ar" d="M430,80 H478" marker-end="url(#ar)"/>
+      <path class="ar" d="M430,190 H478" marker-end="url(#ar)"/>
+      <path class="ar" d="M430,300 H478" marker-end="url(#ar)"/>
+      <path class="ar" d="M430,403 H478" marker-end="url(#ar)"/>
+
+      <rect class="bx red" x="480" y="40" width="330" height="80" rx="14"/>
+      <text class="t" x="645" y="73" text-anchor="middle">Rozpoznaje zagrożenie i wiek</text>
+      <text class="s" x="645" y="95" text-anchor="middle">karta z wytycznych ERC / RCB i przycisk 112</text>
+      <rect class="bx" x="480" y="150" width="330" height="80" rx="14"/>
+      <text class="t" x="645" y="183" text-anchor="middle">GPS i mapa offline</text>
+      <text class="s" x="645" y="205" text-anchor="middle">najbliższy schron, szpital, droga do domu</text>
+      <rect class="bx" x="480" y="260" width="330" height="80" rx="14"/>
+      <text class="t" x="645" y="293" text-anchor="middle">Lista do odhaczania</text>
+      <text class="s" x="645" y="315" text-anchor="middle">plecak ewakuacyjny według PSP</text>
+
+      <rect class="bx" x="480" y="370" width="330" height="66" rx="12"/>
+      <text class="t" x="645" y="398" text-anchor="middle">Wykrywacze</text>
+      <text class="s" x="645" y="419" text-anchor="middle">kryzys, zagrożenie, profil, zmartwienie</text>
+      <path class="ar" d="M645,436 V456" marker-end="url(#ar)"/>
+      <rect class="bx ai" x="480" y="458" width="330" height="66" rx="12"/>
+      <text class="t" x="645" y="486" text-anchor="middle">Wyszukiwarka</text>
+      <text class="s" x="645" y="507" text-anchor="middle">po słowach i po znaczeniu: 3 fragmenty</text>
+      <path class="ar" d="M645,524 V544" marker-end="url(#ar)"/>
+      <rect class="bx ai" x="480" y="546" width="330" height="66" rx="12"/>
+      <text class="t" x="645" y="574" text-anchor="middle">Gemma na telefonie</text>
+      <text class="s" x="645" y="595" text-anchor="middle">pisze krótko, tylko z fragmentów</text>
+      <path class="ar" d="M645,612 V632" marker-end="url(#ar)"/>
+      <rect class="bx red" x="480" y="634" width="330" height="66" rx="12"/>
+      <text class="t" x="645" y="662" text-anchor="middle">Strażnicy w kodzie</text>
+      <text class="s" x="645" y="683" text-anchor="middle">odnośniki do źródeł, 112, blokada wycieku</text>
+
+      <rect class="bx" x="870" y="250" width="230" height="200" rx="16"/>
+      <text class="t" x="985" y="290" text-anchor="middle">Odpowiedź w czacie</text>
+      <text class="s" x="985" y="322" text-anchor="middle">tekst albo kroki</text>
+      <text class="s" x="985" y="346" text-anchor="middle">odnośniki do poradników</text>
+      <text class="s" x="985" y="370" text-anchor="middle">karta mapy lub lista</text>
+      <text class="s" x="985" y="394" text-anchor="middle">przycisk 112</text>
+      <text class="s" x="985" y="412" text-anchor="middle">przy zagrożeniu</text>
+
+      <path class="ar" d="M810,80 C850,80 840,268 868,268" marker-end="url(#ar)"/>
+      <path class="ar" d="M810,190 C845,190 840,300 868,300" marker-end="url(#ar)"/>
+      <path class="ar" d="M810,300 C840,300 845,335 868,335" marker-end="url(#ar)"/>
+      <path class="ar red" d="M810,403 C845,403 845,432 868,432" marker-end="url(#arr)"/>
+      <text class="lab" x="820" y="470">kryzys albo zagrożenie</text>
+      <text class="lab" x="820" y="487">bez źródła: od razu 112</text>
+      <path class="ar" d="M810,667 C1060,667 1060,560 1060,452" marker-end="url(#ar)"/>
+
+      <text class="h" x="20" y="746">Dane: wszystko w telefonie, nic nie wychodzi do internetu</text>
+      <rect class="bx" x="20" y="758" width="204" height="60" rx="10"/>
+      <text class="t" x="122" y="784" text-anchor="middle">Baza wiedzy</text>
+      <text class="s" x="122" y="805" text-anchor="middle">99 fragmentów RCB, PSP, ERC</text>
+      <rect class="bx" x="244" y="758" width="204" height="60" rx="10"/>
+      <text class="t" x="346" y="784" text-anchor="middle">Karty ratunkowe</text>
+      <text class="s" x="346" y="805" text-anchor="middle">6 kart z wytycznych</text>
+      <rect class="bx" x="468" y="758" width="204" height="60" rx="10"/>
+      <text class="t" x="570" y="784" text-anchor="middle">Profil domu</text>
+      <text class="s" x="570" y="805" text-anchor="middle">domownicy, piętro, leki</text>
+      <rect class="bx" x="692" y="758" width="204" height="60" rx="10"/>
+      <text class="t" x="794" y="784" text-anchor="middle">Mapy i punkty</text>
+      <text class="s" x="794" y="805" text-anchor="middle">schrony, szpitale</text>
+      <rect class="bx" x="916" y="758" width="184" height="60" rx="10"/>
+      <text class="t" x="1008" y="784" text-anchor="middle">Historia czatów</text>
+      <text class="s" x="1008" y="805" text-anchor="middle">tylko w telefonie</text>
+    </svg>
+    </div>
+    <figcaption>Droga pytania: router sprawdza moduły po kolei (1 → 4) i odpowiada pierwszy pasujący. Moduły 1–3 działają bez AI. Moduł 4 szuka w poradnikach, a model pisze odpowiedź tylko z tego, co znalazł.</figcaption>
+    <div class="legend"><span><i class="k" style="border-color:var(--red)"></i>bezpieczeństwo i 112</span><span><i class="k" style="border-color:var(--teal)"></i>wyszukiwanie i AI</span><span><i class="k" style="border-color:var(--line)"></i>zwykły moduł</span></div>
+  </figure>
+</section>
+
+<section class="band">
+  <div class="notes">
+    <div>
+      <h2>Najpierw proste, potem AI</h2>
+      <p>„Ktoś nie oddycha” od razu otwiera kartę RKO, „gdzie jest schron” mapę, a „co spakować” listę. To gotowe odpowiedzi z wytycznych (karty czekają jeszcze na sprawdzenie przez ratownika), w ułamku sekundy. Model pisze tylko wtedy, gdy pytanie nie pasuje do żadnego z tych modułów.</p>
+    </div>
+    <div>
+      <h2>AI odpowiada z poradników</h2>
+      <p>Wyszukiwarka wybiera 3 fragmenty z oficjalnych poradników (RCB, PSP, ERC, Akademia Pożarnicza), szukając po słowach i po znaczeniu. Model pisze z nich krótką odpowiedź z odnośnikami. Zdanie spoza źródeł dostaje dopisek „bez źródła”.</p>
+    </div>
+    <div>
+      <h2>Bezpieczeństwo pilnuje kod, nie model</h2>
+      <p>Przy każdym zagrożeniu na górze jest przycisk 112. Przy kryzysie aplikacja podaje telefon zaufania 116 123. Gdy przy zagrożeniu nie ma karty ani źródła, aplikacja zamiast kroków AI pisze „zadzwoń pod 112”. Prośba o ujawnienie instrukcji jest blokowana.</p>
+    </div>
+  </div>
+</section>
+</body>
+</html>
