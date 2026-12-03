@@ -10,8 +10,9 @@ Kolejność proponowana 2026-11-30 (do decyzji właściciela): moduł odpowiedzi
 
 | Funkcja | Priorytet | Status |
 |---|---|---|
-| ★ [Moduł odpowiedzi o profil](modul-profilu.md) | brak osobnej pozycji (rozszerza Profil domu, P0 #8) | zbadane |
+| ★ [Moduł odpowiedzi o profil](modul-profilu.md) | brak osobnej pozycji (rozszerza Profil domu, P0 #8) | częściowo |
 | [Moduły terenowe](moduly-terenowe.md) | P2 | nie zaczęte |
+| [Narzędzia modelu (agent z narzędziami)](narzedzia-modelu.md) | brak w rankingu (technologia) | zbadane |
 | [Podgląd źródła: PDF z podświetleniem](podglad-pdf.md) | P1 (#15) | częściowo |
 | [Rozmowa głosowa](rozmowa-glosowa.md) | P2 (#24) | zbadane |
 

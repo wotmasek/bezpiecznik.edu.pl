@@ -1,7 +1,7 @@
 # Moduł odpowiedzi o profil
 
-**Priorytet:** brak osobnej pozycji (rozszerza Profil domu, P0 #8) · **Obszar:** Czat i AI · **Status:** zbadane · **Offline:** tak
-**Opis w specyfikacji:** [Profil domu](../02-funkcje/04-profil-i-plan/profil-domu.md), [moduły](../../docs/03-architecture/modules.md) · **Źródło pomysłu:** rozmowa z 2026-11-30, eval rozmów
+**Priorytet:** brak osobnej pozycji (rozszerza Profil domu, P0 #8) · **Obszar:** Czat i AI · **Status:** częściowo · **Offline:** tak
+**Opis w specyfikacji:** [Profil domu](../02-funkcje/04-profil-i-plan/profil-domu.md), [agent i moduły](../05-technologia/agent-i-moduly.md) · **Źródło pomysłu:** rozmowa z 2026-11-30, eval rozmów
 
 ## Po co
 
@@ -9,10 +9,12 @@ Pytania o własny dom („ile osób ze mną mieszka?”, „czy mam zwierzęta?�
 
 ## Stan dziś
 
-Sprawdzone 2026-11-30, gałąź `auto/next`:
+Sprawdzone 2026-12-03, gałąź `auto/m8`:
 
 - Profil trafia do promptu jako lista (`app/lib/czat/answer/answer_prompt.dart`, `app/lib/profil/profile_model.dart` `toPromptContext`).
-- Pytanie o profil idzie zwykłą ścieżką z wyszukiwaniem. Wyszukiwarka dokleja fragment poradnika, więc odpowiedź dostaje źródło i zbacza („Masz pieszego psa”, „Nie wiadomo, na którym piętrze… Profil wskazuje parter”).
+- **Zrobione:** czyste pytanie o profil (`isProfileQuestion` w `app/lib/czat/answer/conversation.dart`) pomija wyszukiwanie. Model odpowiada z samego profilu, a prompt każe wymienić fakty w drugiej osobie, bez `[n]`, i przyznać, czego w profilu nie ma.
+- Nie zrobione: osobny moduł w rejestrze, stała odpowiedź „Nie mam tego w profilu” z przyciskiem do profilu, pomiar pierwszego tokenu.
+- Przed zmianą (2026-11-30): wyszukiwarka doklejała fragment poradnika, więc odpowiedź dostawała źródło i zbaczała („Masz pieszego psa”, „Nie wiadomo, na którym piętrze… Profil wskazuje parter”).
 - Eval rozmów (`research/eval/hyb*.jsonl`): p02, p03, p04 odpadają w części przebiegów, głównie przez doklejone źródło.
 - Narzędzie modelu `get_profile` zmierzone na telefonie: 0/10 wywołań (`research/handoff-next/tools/results.md`). Model sam po profil nie sięgnie.
 

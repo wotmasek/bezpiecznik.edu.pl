@@ -1,7 +1,7 @@
 # Rozmowa głosowa
 
 **Priorytet:** P2 (#24) · **Obszar:** Czat i AI · **Status:** zbadane · **Offline:** tak
-**Opis w specyfikacji:** [odpowiedzi tylko ze źródeł](../02-funkcje/01-czat/odpowiedzi-tylko-ze-zrodel.md), [karty ratunkowe](../02-funkcje/02-pierwsza-pomoc/karty-ratunkowe.md) · **Źródło pomysłu:** ranking, zakres MVP (model wybrany 2026-11-21)
+**Opis w specyfikacji:** [odpowiedzi ze źródłami](../02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md), [karty ratunkowe](../02-funkcje/02-pierwsza-pomoc/karty-ratunkowe.md) · **Źródło pomysłu:** ranking, zakres MVP (model wybrany 2026-11-21)
 
 ## Po co
 
@@ -21,7 +21,7 @@ Sprawdzone 2026-11-30, gałąź auto/next.
 - Komenda „Bezpiecznik, pomocy”.
 - Rozpoznawanie mowy po polsku na telefonie, bez sieci.
 - Odpowiedzi czytane na głos.
-- Te same zasady co w czacie: [odpowiedzi tylko ze źródeł](../02-funkcje/01-czat/odpowiedzi-tylko-ze-zrodel.md) i natychmiastowe [karty ratunkowe](../02-funkcje/02-pierwsza-pomoc/karty-ratunkowe.md).
+- Te same zasady co w czacie: [odpowiedzi ze źródłami](../02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md) i natychmiastowe [karty ratunkowe](../02-funkcje/02-pierwsza-pomoc/karty-ratunkowe.md).
 - Uwaga: czytanie instrukcji na głos (synteza mowy) jest częścią P0 w instruktorze RKO i kartach ratunkowych. Do tej funkcji należy tylko rozpoznawanie mowy użytkownika, bo mocno obciąża telefon i baterię.
 
 ## Dane i zależności

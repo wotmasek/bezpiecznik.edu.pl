@@ -25,7 +25,7 @@ Gdy źródła nie zawierają odpowiedzi, Bezpiecznik mówi: „Nie wiem. Moje ź
 
 ## Czym Bezpiecznik nie jest
 
-Bezpiecznik nie zastępuje państwa ani jego narzędzi. Mapa PSP „Gdzie się ukryć” odpowiada na pytanie **gdzie**. Bezpiecznik odpowiada na pytanie **co mam teraz zrobić, w mojej sytuacji, z moją rodziną**, wyłącznie na podstawie oficjalnych źródeł.
+Bezpiecznik nie zastępuje państwa ani jego narzędzi. Mapa PSP „Gdzie się ukryć” odpowiada na pytanie **gdzie**. Bezpiecznik odpowiada na pytanie **co mam teraz zrobić, w mojej sytuacji, z moją rodziną**, a fakty i instrukcje bierze z oficjalnych źródeł, ze wskazaniem strony.
 
 ## Jedno zdanie
 

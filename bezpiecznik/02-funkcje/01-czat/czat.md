@@ -4,7 +4,7 @@
 
 ## Co robi
 
-Użytkownik opisuje sytuację własnymi słowami. Bezpiecznik odpowiada krótkimi krokami ułożonymi w [panele](panele.md), a przy każdym kroku podaje źródło i stronę. Odpowiedź uwzględnia [profil domu](../04-profil-i-plan/profil-domu.md) (kontekst dla AI), pozycję GPS, kierunek z kompasu i poziom baterii.
+Użytkownik opisuje sytuację własnymi słowami. Bezpiecznik odpowiada krótko, jak w rozmowie: kroki, lista albo kilka zdań, ułożone w [panele](panele.md). Fakty z poradników mają przypis `[n]` ze źródłem i stroną. Odpowiedź uwzględnia [profil domu](../04-profil-i-plan/profil-domu.md) i poprzednie wiadomości w tym czacie.
 
 ## Ekran startowy
 
@@ -15,23 +15,26 @@ Użytkownik opisuje sytuację własnymi słowami. Bezpiecznik odpowiada krótkim
 
 ## Przepływ odpowiedzi
 
-1. **Wykrycie zagrożenia życia.** Lista fraz z dopasowaniem przybliżonym (łapie literówki, np. „nie oddyhca”) od razu wstawia do czatu [kartę ratunkową](../02-pierwsza-pomoc/karty-ratunkowe.md) (z przyciskami 112). Model AI nie bierze w tym udziału.
-2. **Wyszukiwanie w bazie wiedzy.** MVP: pełnotekstowe (FTS5, bm25). Po MVP: dodatkowo wektorowe (hybrydowe). Wynik to kilka fragmentów, każdy z dokumentem i stroną.
-3. **Próg pewności.** Gdy żaden fragment nie pasuje wystarczająco, aplikacja odmawia jednym z dwóch tekstów: „brak w źródłach” („Nie wiem. Moje źródła tego nie opisują. Zapytaj lekarza, farmaceutę albo właściwą instytucję.”) albo „poza tematem” („Pomagam tylko w sytuacjach kryzysowych i bezpieczeństwie. Tego nie opisują moje źródła.”). Reguła wyboru: [odmowa](odpowiedzi-tylko-ze-zrodel.md#odmowa).
-4. **Odpowiedź modelu.** Lokalny model dostaje tylko znalezione fragmenty i kontekst użytkownika. Zwraca panele, a każdy krok wskazuje fragment, z którego pochodzi.
-5. **Sprawdzenie odpowiedzi.** Kroki bez pokrycia w źródle są usuwane. Szczegóły: [odpowiedzi tylko ze źródeł](odpowiedzi-tylko-ze-zrodel.md).
-6. **Wyświetlenie.** Panele z chipem źródła, np. „Poradnik bezpieczeństwa, s. 14”. Dotknięcie chipu otwiera podgląd PDF na tej stronie z podświetlonym fragmentem (szablon `quote`, patrz [szablony czatu](../../03-ekrany/szablony-czatu.md)).
+Szczegóły techniczne: [agent i moduły](../../05-technologia/agent-i-moduly.md).
+
+1. **Zagrożenie życia.** Lista fraz z dopasowaniem przybliżonym (łapie literówki, np. „nie oddyhca”) od razu wstawia do czatu [kartę ratunkową](../02-pierwsza-pomoc/karty-ratunkowe.md) z przyciskiem 112. Model AI nie bierze w tym udziału.
+2. **Mapa i plecak.** „Gdzie jest schron”, „najbliższy szpital”, „zaprowadź mnie do domu” → karta mapy ([mapa w czacie](../03-mapa/mapa.md#w-czacie)). „Co spakować do plecaka” → lista PSP do odhaczania ([plecak](../04-profil-i-plan/plecak-ewakuacyjny.md)). Bez modelu.
+3. **Wyszukiwanie** w bazie wiedzy: hybrydowe (słowa i wektory), przy każdym innym pytaniu. Nigdy nie zatrzymuje pytania.
+4. **Odpowiedź modelu.** Lokalny model dostaje do 3 fragmentów, profil i rozmowę. Zawsze odpowiada. Fakty z fragmentów oznacza `[n]`. Gdy fragmenty nie pasują, mówi, że poradniki tego nie opisują, i odpowiada ogólnie, bez liczb i dawek. Zasady: [odpowiedzi ze źródłami](odpowiedzi-ze-zrodlami.md).
+5. **Bezpieczeństwo.** Fraza ryzyka (pożar, gaz, wypadek…) przypina „Zadzwoń 112” od razu, zanim model skończy. Kryzys (myśli samobójcze, samookaleczenie, panika) dostaje troskę, 116 123 i 112. Ryzyko bez karty i bez źródła dostaje stały tekst z 112 zamiast kroków modelu.
+6. **Wyświetlenie.** Tekst modelu staje się szablonami: lista numerowana → kroki, punkty → lista, akapit → tekst. Przypisy prowadzą do listy „Źródła · n”, a wiersz listy otwiera podgląd PDF na tej stronie (szablon `quote`, [szablony czatu](../../03-ekrany/szablony-czatu.md)). Punkt bez źródła ma dopisek „bez źródła”, liczba spoza źródła „sprawdź w źródle”.
 
 ## Kontekst przekazywany asystentowi
 
 | Dane | Skąd | Do czego |
 |---|---|---|
-| Domownicy, leki, zwierzęta, mieszkanie | Profil domu | Dopasowanie kroków |
-| Pozycja | GPS | Najbliższe punkty, adres |
-| Kierunek | Kompas | „Idź na północny wschód” |
-| Bateria | System | Krótsze odpowiedzi i tryb bez AI przy niskim poziomie |
-| Pora dnia | System | Np. dostępność punktów całodobowych |
+| Forma zwracania się, domownicy, leki, zwierzęta, piętro, winda | Profil domu (`toPromptContext`), w prompcie systemowym | Dopasowanie odpowiedzi; odpowiedzi o własnym domu |
+| Poprzednie pytanie i odpowiedzi | Historia czatu (żywa rozmowa w silniku) | Dopytania („a ile wody?”) |
+| Fragmenty poradników | Wyszukiwanie | Fakty z przypisem `[n]` |
+| Pozycja, dom na mapie | GPS, profil | Tylko karta mapy (bez modelu) |
+
+Bateria nie trafia do modelu. Przy niskiej baterii aplikacja może przejść w tryb bez AI ([ustawienia](../../03-ekrany/ekran-3-ustawienia.md)).
 
 ## Tryb bez AI
 
-Gdy telefon jest za słaby, bateria niska albo model się nie załaduje, czat działa jako wyszukiwarka: pokazuje pasujące fragmenty źródeł i karty ratunkowe, bez generowania tekstu.
+Gdy model jest wyłączony, niepobrany albo nie odpowiada, czat działa jako wyszukiwarka: pokazuje do 3 pasujących fragmentów źródeł (`quote`), a bez fragmentów spokojną [odmowę](odpowiedzi-ze-zrodlami.md#odmowa). Karty ratunkowe, mapa, plecak i SOS działają bez zmian.

@@ -11,7 +11,7 @@ Oparzenie i wstrząs to zagrożenia, w których liczą się pierwsze minuty. Kar
 
 Sprawdzone 2026-11-30, gałąź auto/next.
 
-- Karty w `app/assets/cards/`: `rko.json`, `choking.json`, `bleeding.json`, `unconscious.json`, `aed.json`. Utrata przytomności i AED są więc gotowe.
+- Karty w `app/assets/cards/`: `rko.json`, `choking.json`, `bleeding.json`, `unconscious.json`, `aed.json`, `fire.json` (Pożar, od 2026-11-30). Utrata przytomności, AED i pożar są więc gotowe.
 - Brak kart oparzenia i wstrząsu: nie ma ich w `app/assets/cards/` ani w `app/assets/phrases/cards_index.json` (grep po „oparz” i „wstrz” bez trafień).
 - Wszystkie istniejące karty mają `verify: true`: teksty to parafrazy po polsku, nie podpisane przez ratownika (`app/assets/cards/README.md`).
 

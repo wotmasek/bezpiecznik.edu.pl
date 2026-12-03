@@ -10,7 +10,7 @@ Ten folder to **przepis na aplikację**: jedyne źródło prawdy dla budującego
 2. [Zakres MVP](07-hackathon/zakres-mvp.md): co budujemy w MVP (6 h z agentami), plan ścieżek i bramki. Ma pierwszeństwo przed rankingiem w sprawie etapu.
 3. [Ekrany](03-ekrany/README.md): mapa nawigacji, elementy globalne, potem każdy ekran z kryteriami akceptacji.
 4. [Ranking funkcji](02-funkcje/ranking.md): waga funkcji w produkcie (P0 → P1 → P2).
-5. [Architektura](05-technologia/architektura.md): stos technologiczny i moduły.
+5. [Architektura](05-technologia/architektura.md): stos technologiczny i moduły. Jak czat składa odpowiedź: [agent i moduły](05-technologia/agent-i-moduly.md). Jak sprawdzamy odpowiedzi: [testy odpowiedzi](05-technologia/testy-odpowiedzi.md).
 6. [Design system](08-design-system/README.md): kolory, typografia, odstępy, ikony, ruch, komponenty (React jako wzorzec dla Fluttera) i [mapa ekran → komponenty](08-design-system/komponenty.md).
 
 ## Spis treści
@@ -20,7 +20,7 @@ Ten folder to **przepis na aplikację**: jedyne źródło prawdy dla budującego
 
 **2. Funkcje** (zachowanie i reguły)
 - [Ranking wszystkich funkcji](02-funkcje/ranking.md)
-- Czat: [Czat z Bezpiecznikiem](02-funkcje/01-czat/czat.md) · [Szablony w czacie: reguły](02-funkcje/01-czat/panele.md) · [Odpowiedzi tylko ze źródeł](02-funkcje/01-czat/odpowiedzi-tylko-ze-zrodel.md)
+- Czat: [Czat z Bezpiecznikiem](02-funkcje/01-czat/czat.md) · [Szablony w czacie: reguły](02-funkcje/01-czat/panele.md) · [Odpowiedzi ze źródłami](02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md)
 - Pierwsza pomoc (w czacie): [Karty ratunkowe](02-funkcje/02-pierwsza-pomoc/karty-ratunkowe.md) · [Instruktor RKO](02-funkcje/02-pierwsza-pomoc/instruktor-rko.md) · [Trening RKO](02-funkcje/02-pierwsza-pomoc/trening-rko.md)
 - Mapa: [Mapa offline](02-funkcje/03-mapa/mapa.md) · [Punkty schronienia i pomocy](02-funkcje/03-mapa/punkty-schronienia.md) · [Trasy](02-funkcje/03-mapa/trasy.md) · [Kompas](02-funkcje/03-mapa/kompas.md) · [Paczki regionów](02-funkcje/03-mapa/paczki-regionow.md)
 - Profil i plan: [Profil domu](02-funkcje/04-profil-i-plan/profil-domu.md) · [Plan 72 h](02-funkcje/04-profil-i-plan/plan-72h.md) · [Plecak ewakuacyjny](02-funkcje/04-profil-i-plan/plecak-ewakuacyjny.md)
@@ -37,7 +37,7 @@ Ten folder to **przepis na aplikację**: jedyne źródło prawdy dla budującego
 - [Źródła wiedzy](04-dane/zrodla-wiedzy.md) · [Dane mapy](04-dane/dane-mapy.md) · [Kontrakty treści (JSON, DDL)](04-dane/kontrakty-tresci.md) · [Licencje i zgody](04-dane/licencje.md)
 
 **5. Technologia**
-- [Architektura](05-technologia/architektura.md) · [Lokalne AI](05-technologia/lokalne-ai.md) · [Mapa offline](05-technologia/mapa-offline.md) · [Prywatność i bezpieczeństwo](05-technologia/prywatnosc-i-bezpieczenstwo.md) · [Dystrybucja](05-technologia/dystrybucja.md) · [Minimalne wymagania systemowe](05-technologia/wymagania-systemowe.md)
+- [Architektura](05-technologia/architektura.md) · [Agent i moduły czatu](05-technologia/agent-i-moduly.md) · [Lokalne AI](05-technologia/lokalne-ai.md) · [Testy odpowiedzi (bramka jakości)](05-technologia/testy-odpowiedzi.md) · [Mapa offline](05-technologia/mapa-offline.md) · [Prywatność i bezpieczeństwo](05-technologia/prywatnosc-i-bezpieczenstwo.md) · [Dystrybucja](05-technologia/dystrybucja.md) · [Minimalne wymagania systemowe](05-technologia/wymagania-systemowe.md)
 
 **6. Ryzyka**
 - [Ryzyka i otwarte kwestie](06-ryzyka/ryzyka-i-otwarte-kwestie.md) · [Krytyka planu 2026-11-21](06-ryzyka/krytyka-2026-11-21.md)
@@ -74,14 +74,33 @@ Ten folder to **przepis na aplikację**: jedyne źródło prawdy dla budującego
 | 2026-11-21 | Stos: Flutter (Dart) i Gemma 4 E2B przez `flutter_edge_ai` (następca wycofanego `flutter_gemma`), zamiast React Native. Development na Androidzie, iOS z tego samego kodu | [Architektura](05-technologia/architektura.md) |
 | 2026-11-21 | W MVP animacje GIF, Lottie później | [Ranking](02-funkcje/ranking.md) |
 | 2026-11-21 | MVP: tylko statyczny serwer WWW z plikiem APK (i paczkami danych). Później strona w React | [Dystrybucja](05-technologia/dystrybucja.md) |
-
 | 2026-11-21 | MVP = ok. 6 h z agentami. Żadna funkcja nie wypada, każda ma etap MVP albo po MVP. Scenariusz pokazu na razie nie wpływa na zakres | [Zakres MVP](07-hackathon/zakres-mvp.md) |
-| 2026-11-21 | Model pisze odpowiedź, walidator sprawdza (z kontrolą zaprzeczeń) | [Odpowiedzi tylko ze źródeł](02-funkcje/01-czat/odpowiedzi-tylko-ze-zrodel.md) |
+| 2026-11-21 | ~~Model pisze odpowiedź, walidator sprawdza (z kontrolą zaprzeczeń)~~ Zastąpione 2026-11-23 (D1, D2): oznaczenia zamiast wycinania | [Odpowiedzi ze źródłami](02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md) |
 | 2026-11-21 | Metronom i głos RKO grają w tle podczas rozmowy z 112 | [Instruktor RKO](02-funkcje/02-pierwsza-pomoc/instruktor-rko.md) |
 | 2026-11-21 | Hackathon w Szczecinie: prawdziwy GPS, symulowana pozycja tylko jako zapas | [Ograniczenia](07-hackathon/ograniczenia.md) |
 | 2026-11-21 | Development na Androidzie, iOS z tego samego kodu; głosówki: Gemma 4 audio, zapas Whisper | [Architektura](05-technologia/architektura.md), [Rozmowa głosowa](10-do-zrobienia/rozmowa-glosowa.md) |
 | 2026-11-21 | Dodany design system (kolory, typografia, komponenty, ruch; React jako wzorzec dla Fluttera) i mapa komponentów | [Design system](08-design-system/README.md), [Komponenty](08-design-system/komponenty.md) |
-| 2026-11-21 | Odstępstwa design systemu rozstrzygnięte: (1) Panel 2 i szablon `call` = dwa przyciski po 80 px (Zadzwoń 112, Powiadom bliskich) + zwinięte „Więcej” (999 / 998 / 997, współrzędne, adres po MVP, AML, co powiedzieć); (2) odmowa „brak w źródłach” spokojna, bez 112 (`NoSource`), 112 tylko przy zagrożeniu życia | [Panel 2](03-ekrany/panel-2-kontakt-ze-sluzbami.md), [Odmowa](02-funkcje/01-czat/odpowiedzi-tylko-ze-zrodel.md#odmowa), [Odstępstwa](08-design-system/komponenty.md) |
+| 2026-11-21 | Odstępstwa design systemu rozstrzygnięte: (1) Panel 2 i szablon `call` = dwa przyciski po 80 px (Zadzwoń 112, Powiadom bliskich) + zwinięte „Więcej” (999 / 998 / 997, współrzędne, adres po MVP, AML, co powiedzieć); (2) odmowa „brak w źródłach” spokojna, bez 112 (`NoSource`), 112 tylko przy zagrożeniu życia | [Panel 2](03-ekrany/panel-2-kontakt-ze-sluzbami.md), [Odmowa](02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md#odmowa), [Odstępstwa](08-design-system/komponenty.md) |
 | 2026-11-21 | (3) usunięty globalny wskaźnik stanu (offline · GPS · bateria), stan GPS i baterii na mapie, w `MapCard` i `CallPanel`; (4) MVP tylko motyw Ciemny, Kryzysowy / Jasny / Systemowy po MVP; (5) Panel boczny jak w ChatGPT (wiersze 44 px, bez godzin i ramek); (6) podświetlenie cytatu tokenem `highlight` zamiast żółtego tła | [Ekrany](03-ekrany/README.md), [Panel 1](03-ekrany/panel-1-boczny.md), [Ustawienia](03-ekrany/ekran-3-ustawienia.md), [Szablony](03-ekrany/szablony-czatu.md) |
+| 2026-11-23 | D1. Model zawsze odpowiada. Nie ma gotowego „Nie wiem” przed modelem; odmowa tylko bez modelu | [Odpowiedzi ze źródłami](02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md#odmowa) |
+| 2026-11-23 | D2. Przypisy zamiast blokad: fakt z poradnika ma `[n]`, zdanie bez źródła jest oznaczone („bez źródła”, „sprawdź w źródle”), nie usunięte | [Odpowiedzi ze źródłami](02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md#oznaczenia-zamiast-wycinania) |
+| 2026-11-23 | D3. Agent z modułami: prompt, silnik i moduły to osobne warstwy, moduły przez jeden kontrakt. W kodzie: `ChatModule` + rejestr (ratunek → mapa → plecak → ścieżka ze źródłami). Narzędzia modelu wyłączone po pomiarze 2026-11-30 (10/30, próg 80%) | [Agent i moduły](05-technologia/agent-i-moduly.md), [Narzędzia modelu](10-do-zrobienia/narzedzia-modelu.md) |
+| 2026-11-23 | D4. Trzy rodzaje modułów: dane (model czyta), interakcja (model pokazuje, może czekać na odpowiedź), akcja (wymaga dotknięcia). Czeka na narzędzia modelu; dziś moduły odpowiadają same | [Narzędzia modelu](10-do-zrobienia/narzedzia-modelu.md) |
+| 2026-11-23 | D5. Mapa to jeden ogólny moduł: gdzie jestem, znajdź miejsce (dom, adres, miejscowość, rodzaj punktu), najbliższe X, trasa, kompas. W kodzie: schron, szpital, dom z pinezki; trasy i adresy jeszcze nie | [Mapa offline](02-funkcje/03-mapa/mapa.md#w-czacie) |
+| 2026-11-23 | D6. Kontekst modelu 4096 tokenów na każdym telefonie. Mniej RAM może go tylko obniżyć | [Lokalne AI](05-technologia/lokalne-ai.md#kontekst-4096-tokenów) |
+| 2026-11-23 | D7. Jedna żywa rozmowa w silniku na czat (pamięć KV między turami) zamiast ponownego wysyłania historii | [Lokalne AI](05-technologia/lokalne-ai.md#żywa-rozmowa) |
+| 2026-11-23 | D8. Wyszukiwanie hybrydowe (BM25 + wektory) robi aplikacja przy każdym pytaniu; do modelu 2–3 krótkie fragmenty | [Odpowiedzi ze źródłami](02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md#wyszukiwanie) |
+| 2026-11-23 | D9. Narzędzia modelu: 2–3 na turę, najwyżej 2 wywołania na odpowiedź. Obowiązuje, gdy narzędzia zostaną włączone | [Narzędzia modelu](10-do-zrobienia/narzedzia-modelu.md) |
+| 2026-11-23 | D10. Karty ratunkowe zostają stałe (sprawdzona treść z plików). Model ich nie przepisuje | [Karty ratunkowe](02-funkcje/02-pierwsza-pomoc/karty-ratunkowe.md) |
+| 2026-11-23 | D11. Warstwa bezpieczeństwa poza modelem: ryzyko i kryzys przypinają 112, kryzys dodaje 116 123, cokolwiek zrobi model | [Reguły bezpieczeństwa](02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md#reguły-bezpieczeństwa-w-kodzie) |
+| 2026-11-23 | D12 (propozycja, zgodna z kodem). Połączenie i SMS model może tylko zaproponować; wykonuje dotknięcie użytkownika | [Zasady](01-wizja/zasady.md) |
+| 2026-11-23 | D13. Wygląd zostaje: dzisiejsze szablony (kroki, lista, formularz, cytat, karta mapy, przypisy, „Źródła · n”) rysują odpowiedź modelu | [Panele](02-funkcje/01-czat/panele.md) |
+| 2026-11-23 | D14. Silnik: Gemma 4 E2B `.litertlm`, LiteRT-LM przez `flutter_edge_ai`, CPU domyślnie, GPU tylko opcjonalnie. Bez przejścia na llama.cpp | [Lokalne AI](05-technologia/lokalne-ai.md#model) |
+| 2026-11-23 | D15 (propozycja, wdrożona). Jedna temperatura odpowiedzi: 0,6. 2026-11-30 sprawdzone 0,3 w bramce jakości: bez zysku, błędy stały się systematyczne, odrzucone (`research/eval/gate/2026-11-30-temp03/`) | [Lokalne AI](05-technologia/lokalne-ai.md#model) |
+| 2026-11-23 | D16. Minimalny telefon: 6 GB RAM, Android 11, 5–10 GB miejsca. Potwierdzone na Mi 9T Pro 2026-11-30 | [Wymagania systemowe](05-technologia/wymagania-systemowe.md) |
+| 2026-11-23 | D17 (propozycja, wdrożona w prompcie). Polski neutralny płciowo, chyba że profil podaje formę zwracania się | [Odpowiedzi ze źródłami](02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md#styl-odpowiedzi) |
+| 2026-11-23 | D18. Krótkie odpowiedzi: najpierw odpowiedź, bez wstępów i podsumowań, 1–3 zdania albo do 6 punktów, więcej na prośbę. Limit 450 tokenów | [Odpowiedzi ze źródłami](02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md#styl-odpowiedzi) |
+| 2026-11-30 | Embedder: EmbeddingGemma 2 Text 270M (trafienie w top 3: 45/45 wobec 44/45 samego BM25, ok. 135 ms na Mi 9T Pro) | [Lokalne AI](05-technologia/lokalne-ai.md#embeddingi) |
+| 2026-11-30 | Bramka jakości: bez zielonej bramki nie ma scalenia do `main` ani wydania. Każdy zgłoszony błąd najpierw staje się przypadkiem testowym | [Testy odpowiedzi](05-technologia/testy-odpowiedzi.md) |
 
 Wartości domyślne czekające na potwierdzenie: [Ekrany: do potwierdzenia](03-ekrany/README.md).

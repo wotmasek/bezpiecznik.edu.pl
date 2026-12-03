@@ -4,7 +4,7 @@
 
 ## Cel
 
-Użytkownik opisuje sytuację własnymi słowami albo dotyka szybkiego przycisku i od razu dostaje instrukcję złożoną z szablonów, ze źródłem przy każdym kroku. W zagrożeniu życia karta ratunkowa pojawia się natychmiast, bez modelu AI.
+Użytkownik opisuje sytuację własnymi słowami albo dotyka szybkiego przycisku i dostaje krótką odpowiedź złożoną z szablonów, z przypisem źródła przy faktach z poradników. W zagrożeniu życia karta ratunkowa pojawia się natychmiast, bez modelu AI.
 
 ## Wejście / wyjście
 
@@ -74,6 +74,8 @@ Odpowiedź (`origin: ai`):
 └──────────────────────────────┘
 ```
 
+Szkic z 2026-11-21. Dziś zamiast chipów pod krokami są przypisy `[n]` i pigułka „Źródła · n” ([szablony](szablony-czatu.md#przypisy-i-lista-źródeł)), a kartę mapy dodaje moduł mapy albo szybki przycisk, nie model.
+
 AI generuje:
 
 ```
@@ -142,19 +144,19 @@ Wiadomości użytkownika: dymek po prawej. Odpowiedzi: szablony na całą szerok
 | Przycisk | Odpowiedź (`origin`) |
 |---|---|
 | Ktoś nie oddycha | Karta RKO (`rescue_card`, `card_id: rko`) |
-| Brak prądu | Plan 72 h, wariant blackout, z profilu (`rules`) |
-| Alarm / schron | Plan 72 h, wariant alarm i schronienie (`rules`) + `map` `nearest_shelter` |
-| Ewakuacja | Plan 72 h, wariant ewakuacja (`rules`) + plecak `todo` + `map` `nearest_shelter` |
+| Brak prądu | Odpowiedź modelu ze źródłami (`ai`) na „Brak prądu”. Plan 72 h z reguł: [do zrobienia](../10-do-zrobienia/plan-72h.md) |
+| Alarm / schron | Odpowiedź modelu o sygnałach alarmowych (`ai`) + `map` `nearest_shelter` |
+| Ewakuacja | Plecak `todo` z listy PSP (`rules`) + `map` `nearest_shelter` |
 
 ### Przepływ po wysłaniu wiadomości
 
 1. Pierwsza wiadomość w pustym czacie zapisuje czat (wcześniej czat nie istnieje w bazie) i ustawia tytuł.
 2. **Wykrycie zagrożenia życia.** Dopasowanie przybliżone fraz kart ratunkowych (odporne na literówki). Trafienie → wiadomość karty w mniej niż 1 s, bez modelu. Koniec przepływu. Kilka trafień → karta o najwyższym priorytecie (kolejność tabeli w [kartach ratunkowych](../02-funkcje/02-pierwsza-pomoc/karty-ratunkowe.md)), a pod nią przyciski pozostałych, np. „Też: Krwotok”.
-3. **Intencje, plan i plecak.** Frazy intencji („schron”, „gdzie iść”, „szpital”, „woda”; [`intents.json`](../04-dane/kontrakty-tresci.md#intencje)) → szablon `map` z reguł (`rules`, pole `intent`), bez modelu i bez progu. Frazy typu „plan 72 h”, „co przygotować”, „plecak” → odpowiedź z reguł i profilu (`rules`), bez modelu.
-4. **Wyszukiwanie** w bazie wiedzy. Poniżej progu pewności → `refusal` z tekstem z [odpowiedzi tylko ze źródeł](../02-funkcje/01-czat/odpowiedzi-tylko-ze-zrodel.md).
-5. **Model** (gdy działa) dostaje fragmenty i kontekst ([czat](../02-funkcje/01-czat/czat.md#kontekst-przekazywany-asystentowi)). Do modelu idzie bieżące pytanie i poprzednie pytanie w tym czacie (*domyślne, do potwierdzenia*). Model zwraca jeden obiekt JSON ([format](../05-technologia/lokalne-ai.md#format-odpowiedzi)); w trakcie generowania widać szkielet, a wszystkie szablony pojawiają się naraz po walidacji.
-6. **Tryb bez AI:** zamiast modelu wiadomość `no_ai` z szablonami `quote` (do 3 najlepszych fragmentów).
-7. Aplikacja dodaje `call`, gdy sytuacja może zagrażać życiu ([reguła 2](szablony-czatu.md#reguły)).
+3. **Moduły mapy i plecaka** ([agent i moduły](../05-technologia/agent-i-moduly.md#rejestr)). Schron, „gdzie iść”, szpital lub SOR, „zaprowadź mnie do domu” → szablon `map` (`rules`, pole `intent`). Plecak, „co spakować” → `todo` z listy PSP (`rules`). Bez modelu i bez wyszukiwania.
+4. **Wyszukiwanie** w bazie wiedzy, hybrydowe (BM25 i wektory), z poprzednim pytaniem przy dopytaniu. Nigdy nie kończy się odmową ([odpowiedzi ze źródłami](../02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md#wyszukiwanie)).
+5. **Model** (gdy działa) dostaje do 3 fragmentów, profil i rozmowę ([czat](../02-funkcje/01-czat/czat.md#kontekst-przekazywany-asystentowi)) i zawsze odpowiada wolnym tekstem z przypisami `[n]`. W trakcie generowania widać szkielet z fazą, a gotowa odpowiedź pojawia się naraz jako szablony.
+6. **Tryb bez AI** albo model nie odpowiada: wiadomość `no_ai` z szablonami `quote` (do 3 najlepszych fragmentów). Bez fragmentów: spokojna odmowa (`refusal`).
+7. Aplikacja dodaje `call`, gdy sytuacja może zagrażać życiu ([reguła 2](szablony-czatu.md#reguły)), już w trakcie generowania. Ryzyko bez karty i bez fragmentu dostaje stały tekst z 112 zamiast odpowiedzi modelu.
 
 W trakcie generowania przycisk `(➤)` zostaje aktywny obok `(■)`. Niepusta wiadomość wysłana w trakcie generowania przerywa bieżące generowanie (status `stopped`, dopisek „Przerwano.”) i przechodzi przepływ od kroku 2. Dzięki temu fraza zagrożenia życia nigdy nie czeka na model.
 
@@ -176,13 +178,13 @@ W trakcie generowania przycisk `(➤)` zostaje aktywny obok `(■)`. Niepusta wi
 |---|---|
 | Pusty | Nagłówek, szybkie przyciski, notka, pole wiadomości. Czat nie jest zapisany |
 | Model się ładuje (pierwsze pytanie po starcie) | Zamiast „Szukam w źródłach…”: „Uruchamiam model. Pierwsza odpowiedź trwa dłużej.” Karty i reguły działają bez czekania |
-| AI generuje | Szkielet odpowiedzi z fazą „Szukam w źródłach…”, potem „Układam odpowiedź…”. Przyciski `(■)` Zatrzymaj (po lewej) i `(➤)` Wyślij. Brak odpowiedzi modelu po 20 s → odpowiedź jak w trybie bez AI z dopiskiem „Model nie odpowiedział na czas. Pokazuję fragmenty źródeł.” (*20 s domyślne, do potwierdzenia*) |
-| Zatrzymano | Wiadomość ze statusem `stopped` bez szablonów (odpowiedź niezwalidowana jest odrzucana), dopisek „Przerwano.” |
+| AI generuje | Szkielet odpowiedzi z fazą „Szukam w źródłach…”, potem „Układam odpowiedź…”. Przyciski `(■)` Zatrzymaj (po lewej) i `(➤)` Wyślij. Brak pierwszego tokenu modelu po 90 s (`noTokenTimeout`) → odpowiedź jak w trybie bez AI z dopiskiem „Model nie odpowiedział na czas. Pokazuję fragmenty źródeł.” |
+| Zatrzymano | Wiadomość ze statusem `stopped` bez szablonów (niedokończona odpowiedź jest odrzucana), dopisek „Przerwano.” |
 | Tryb bez AI | Cienki baner u góry listy: „Tryb bez AI. Pokazuję fragmenty źródeł.” z powodem. Dotknięcie → E3 (sekcja AI i bateria) |
 | Offline | Bez zmian w działaniu. Bez osobnego wskaźnika |
 | Brak GPS | Kontekst bez pozycji. Szablony `map` i `call` pokazują własne stany. Bez banera |
 | Niska bateria (≤ `settings.lowBatteryPct`, domyślnie 20%) | Gdy w E3 ustawiono tryb automatyczny: przejście w tryb bez AI i jednorazowy toast |
-| Odmowa (`refusal`) | Spokojny komponent `NoSource` z jednym z dwóch tekstów: „brak w źródłach” albo „poza tematem”. Obie bez 112; 112 pojawia się tylko przez szablon `call` przy frazie ryzyka ([odpowiedzi tylko ze źródeł](../02-funkcje/01-czat/odpowiedzi-tylko-ze-zrodel.md#odmowa)) |
+| Odmowa (`refusal`) | Tylko bez modelu i bez fragmentów. Spokojny komponent `NoSource` z jednym z dwóch tekstów: „brak w źródłach” albo „poza tematem”. Obie bez 112; 112 pojawia się tylko przez szablon `call` przy frazie ryzyka ([odpowiedzi ze źródłami](../02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md#odmowa)) |
 | Błąd: baza wiedzy niepobrana lub uszkodzona | Działają karty ratunkowe i szybkie przyciski. Inne pytania → dymek „Baza wiedzy nie jest pobrana. Działają karty ratunkowe i szybkie przyciski.” |
 | Błąd: model się nie załadował | Trwałe przejście w tryb bez AI na tę sesję, baner z powodem |
 | Błąd: zapis rozmowy | Toast „Nie mogę zapisać rozmowy. Brak miejsca w telefonie.” Rozmowa działa dalej w pamięci |
@@ -201,6 +203,11 @@ W trakcie generowania przycisk `(➤)` zostaje aktywny obok `(■)`. Niepusta wi
 | Faza generowania | Układam odpowiedź… |
 | Ładowanie modelu | Uruchamiam model. Pierwsza odpowiedź trwa dłużej. |
 | Limit czasu | Model nie odpowiedział na czas. Pokazuję fragmenty źródeł. |
+| Etykieta odpowiedzi bez przypisów | Rozmowa |
+| Dopisek punktu bez przypisu | bez źródła |
+| Dopisek liczby spoza źródła | sprawdź w źródle |
+| Odpowiedź ucięta | Pokaż więcej |
+| Ryzyko bez źródła | Moje poradniki nie opisują tej sytuacji, więc nie podam kroków. Zadzwoń pod 112 i postępuj według poleceń dyspozytora. |
 | Przerwanie | Przerwano. |
 | Przycisk nowej odpowiedzi | ↓ Nowa odpowiedź |
 | Baner bez AI | Tryb bez AI. Pokazuję fragmenty źródeł. |
@@ -227,8 +234,9 @@ W trakcie generowania przycisk `(➤)` zostaje aktywny obok `(■)`. Niepusta wi
 - [ ] Wpisanie „nie oddyhca” (literówka) wstawia kartę RKO bez udziału modelu.
 - [ ] W trakcie generowania widoczne są `(■)` po lewej stronie pola i aktywny `(➤)`; nie trzeba najpierw zatrzymywać generowania.
 - [ ] Fraza zagrożenia życia wysłana w trakcie generowania przerywa generowanie i od razu wstawia kartę.
-- [ ] W trakcie generowania widać szkielet; szablony odpowiedzi modelu pojawiają się naraz, po walidacji.
-- [ ] Pytanie spoza tematu („Jak naprawić agregat?”) daje odmowę „poza tematem” (bez 112), a model nie jest uruchamiany.
+- [ ] W trakcie generowania widać szkielet; szablony odpowiedzi modelu pojawiają się naraz, po zakończeniu.
+- [ ] Pytanie spoza tematu („Jak naprawić agregat?”) dostaje krótką odpowiedź modelu bez 112; odmowa „poza tematem” tylko w trybie bez AI.
+- [ ] Fraza ryzyka („pożar w kuchni”) przypina „Zadzwoń 112” zanim pojawi się odpowiedź.
 - [ ] Po nowej odpowiedzi widoczny jest jej pierwszy szablon (lista nie przewija się na sam dół).
 - [ ] Przy baterii ≤ `settings.lowBatteryPct` i trybie automatycznym kolejne pytanie dostaje odpowiedź `no_ai` z banerem.
 - [ ] Przypięty instruktor RKO jest widoczny przy przewijaniu i przy otwartej klawiaturze (wersja jednoliniowa).
@@ -240,7 +248,7 @@ W trakcie generowania przycisk `(➤)` zostaje aktywny obok `(■)`. Niepusta wi
 
 - [Czat z Bezpiecznikiem](../02-funkcje/01-czat/czat.md)
 - [Panele w czacie](../02-funkcje/01-czat/panele.md)
-- [Odpowiedzi tylko ze źródeł](../02-funkcje/01-czat/odpowiedzi-tylko-ze-zrodel.md)
+- [Odpowiedzi ze źródłami](../02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md)
 - [Karty ratunkowe](../02-funkcje/02-pierwsza-pomoc/karty-ratunkowe.md)
 - [Instruktor RKO](../02-funkcje/02-pierwsza-pomoc/instruktor-rko.md)
 - [Plan 72 h](../02-funkcje/04-profil-i-plan/plan-72h.md)

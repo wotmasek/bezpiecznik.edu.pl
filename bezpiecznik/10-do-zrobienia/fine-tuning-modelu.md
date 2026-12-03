@@ -1,7 +1,7 @@
 # Fine-tuning modelu czatu
 
 **Priorytet:** brak w rankingu (technologia) · **Obszar:** Dane i technologia · **Status:** częściowo (zablokowane przez miejsce na dysku) · **Offline:** tak (model w telefonie)
-**Opis w specyfikacji:** [Lokalne AI](../05-technologia/lokalne-ai.md) · **Źródło pomysłu:** handoff `docs/10-next/next-steps.md` punkt 6, rozmowa z 2026-11-30
+**Opis w specyfikacji:** [Lokalne AI](../05-technologia/lokalne-ai.md) · **Źródło pomysłu:** handoff z 2026-11-24 (punkt 6), rozmowa z 2026-11-30
 
 ## Po co
 
@@ -21,13 +21,16 @@ Sprawdzone 2026-11-30:
 2. LoRA r8 na zestawie: styl odpowiedzi, cytowanie, „112” przy zagrożeniu, opcjonalnie wywołania narzędzi.
 3. Merge, eksport, eval rozmów ×3 i A/B na Mi 9T Pro.
 
+Styl, format przypisów i pisownia bez polskich znaków przechodzą do wag, więc prompt systemowy może spaść do ok. 100 tokenów, a pierwsza odpowiedź przyspieszyć. Fakty zostają w wyszukiwaniu: nie uczymy modelu treści poradników.
+
 Zalecane flagi eksportu: `--quantization_recipe=dynamic_wi8_emb4_afp32 --cache_length=4096 --prefill_lengths=128,1024 --externalize_embedder=True --bundle_litert_lm=True`.
 
 ## Dane i zależności
 
 - Ok. 30 GB wolnego miejsca na komputerze (dziś 24 GB).
 - GPU RTX 5080 16 GB na komputerze.
-- Zestaw treningowy do przygotowania. Nie może zawierać pytań z zestawów eval.
+- Zestaw treningowy do przygotowania (ok. 600 przykładów, krótki prompt, warianty bez polskich znaków). Nie może zawierać pytań z zestawów eval.
+- LoRA tylko przez scalenie z wagami: `flutter_edge_ai_litertlm` odrzuca `loraPath` dla plików `.litertlm` (`ffi_inference_model.dart`), więc adaptera nie da się dołożyć w aplikacji.
 
 ## Ryzyka i otwarte pytania
 
@@ -38,6 +41,6 @@ Zalecane flagi eksportu: `--quantization_recipe=dynamic_wi8_emb4_afp32 --cache_l
 
 ## Gotowe, gdy
 
-- Eval rozmów ×3 lepszy od bazy (41–45/49), m01, m06, m07 przechodzą, odmowy bez zmian.
+- Bramka jakości ([testy odpowiedzi](../05-technologia/testy-odpowiedzi.md)) zielona i nie gorsza od modelu bazowego z pełnym promptem; m01, m06, m07 przechodzą; bez regresji w kryzysie i przypisach.
 - Eval narzędzi (`app/integration_test/tool_eval_test.dart`) ≥ 80%, jeśli douczamy wywołania.
 - A/B na Mi 9T Pro: pierwszy token i dekodowanie w granicy 5%.

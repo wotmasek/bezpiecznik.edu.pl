@@ -21,10 +21,10 @@ Kryterium przydziału: MVP to najkrótsza droga do działającej pętli „pytan
 |---|---|---|
 | Czat (E1): pole, wysyłanie, dymki, szybkie przyciski pustego czatu | MVP | |
 | Lokalny model Gemma 4 E2B (`flutter_edge_ai`), odpowiedź z fragmentów | MVP | Model wgrany przez `adb push`. Pomiar w bramce h2 |
-| Wyszukiwanie FTS5 (bm25, bez polskich znaków, obcięte rdzenie), próg | MVP | |
-| Model pisze, walidator sprawdza (słowa, liczby, **zaprzeczenia**) | MVP | Decyzja z 2026-11-21. [Zasady walidatora](../02-funkcje/01-czat/odpowiedzi-tylko-ze-zrodel.md) |
+| Wyszukiwanie FTS5 (bm25, bez polskich znaków, obcięte rdzenie) | MVP | Od 2026-11-30 hybrydowe z wektorami; nigdy nie zatrzymuje pytania ([odpowiedzi ze źródłami](../02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md#wyszukiwanie)) |
+| Model pisze wolny tekst z przypisami `[n]`; zdanie bez źródła oznaczone, nie wycięte | MVP | Decyzja z 2026-11-23 (D1, D2), zastąpiła walidator z 2026-11-21. [Odpowiedzi ze źródłami](../02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md) |
 | Tryb bez AI (fragmenty źródeł jako `quote`) | MVP | Zapas, gdy model zawiedzie |
-| Dwie odmowy (spokojne, bez 112; komponent `NoSource`): „brak w źródłach” i „poza tematem” | MVP | [Odmowa](../02-funkcje/01-czat/odpowiedzi-tylko-ze-zrodel.md#odmowa) |
+| Dwie odmowy w trybie bez AI (spokojne, bez 112; komponent `NoSource`): „brak w źródłach” i „poza tematem” | MVP | [Odmowa](../02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md#odmowa) |
 | Szablony `steps`, `bullets`, `call`, `quote` (tekst, dokument, strona), `map`, `signal`, `cpr` | MVP | |
 | Intencja „schron / gdzie iść / szpital” → szablon `map` bez modelu i bez progu | MVP | Tanie przy gotowych punktach |
 | Wiele czatów: „Nowy czat”, lista w panelu bocznym, tytuł z pierwszej wiadomości | MVP | |
@@ -103,9 +103,11 @@ Kryterium przydziału: MVP to najkrótsza droga do działającej pętli „pytan
 | Serwer paczek, podpisany manifest | Po MVP | |
 | Build iOS (CI `--no-codesign`, potem TestFlight) | Po MVP | Zasady „iOS tani od dnia 1” obowiązują już w MVP: żadnych pluginów tylko na Androida |
 | Strona WWW w React | Po MVP | |
-| Zestaw testowy odpowiedzi | MVP (tyle pytań, ile powstanie, cel 50) | Uruchamiany w bramce h5 |
+| Zestaw testowy odpowiedzi | MVP (tyle pytań, ile powstanie, cel 50) | Od 2026-11-30 bramka jakości, 97 przypadków ([testy odpowiedzi](../05-technologia/testy-odpowiedzi.md)) |
 
 ## Plan 6 h (4 ścieżki agentów + człowiek)
+
+Plan z 2026-11-21, zostawiony jako historia budowy. Ścieżka A opisuje pierwszą wersję odpowiedzi (JSON szablonów, walidator, próg), zastąpioną 2026-11-23: [odpowiedzi ze źródłami](../02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md), [agent i moduły](../05-technologia/agent-i-moduly.md).
 
 | Godzina | A: AI i wiedza | B: Mapa | C: Szkielet i czat | D: Ratunek | Człowiek |
 |---|---|---|---|---|---|

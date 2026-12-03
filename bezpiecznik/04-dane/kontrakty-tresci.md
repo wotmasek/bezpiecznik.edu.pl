@@ -4,9 +4,9 @@ Formaty plików i baz, na których spotykają się ścieżki MVP ([zakres MVP](.
 
 | Kontrakt | Plik | Etap | Treść przygotowuje | Kod |
 |---|---|---|---|---|
-| [Karta ratunkowa](#karta-ratunkowa) | `assets/cards/{card_id}.json` | MVP: `rko`, `choking`, `bleeding`. Po MVP: `burn`, `unconscious`, `shock` | Człowiek, tor H w h0–2 (teksty dosłownie z wytycznych PRC/ERC 2025, słowa wariantów, frazy) | Ścieżka D: wczytanie, wykrywanie fraz i wariantu |
+| [Karta ratunkowa](#karta-ratunkowa) | `assets/cards/{card_id}.json` | Są: `rko`, `choking`, `bleeding`, `aed`, `unconscious`, `fire`. Do zrobienia: `burn`, `shock` | Człowiek, tor H w h0–2 (teksty dosłownie z wytycznych PRC/ERC 2025, słowa wariantów, frazy) | Ścieżka D: wczytanie, wykrywanie fraz i wariantu |
 | [Frazy ryzyka](#frazy-ryzyka) | `assets/phrases/risk.json` | MVP | Człowiek, tor H w h0–2 | Ścieżka D (reguła `call`) |
-| [Intencje](#intencje) | `assets/intents.json` | MVP | Człowiek, tor H w h0–2 | Ścieżka B (`map`) i C (przepływ czatu) |
+| [Intencje](#intencje) | `assets/intents.json` (dziś frazy w kodzie: `app/lib/czat/intent/`) | MVP | Człowiek, tor H w h0–2 | Ścieżka B (`map`) i C (przepływ czatu) |
 | [Reguły planu 72 h](#reguły-planu-72-h) | `assets/plan_rules.json` | Po MVP | Człowiek | Router planu (po MVP) |
 | [Baza wiedzy](#baza-wiedzy) | `kb.sqlite` | MVP; kolumna `rects` po MVP | PDF-y: człowiek, h0. Kontrola fragmentów i synonimy: człowiek, h1–2 | Ścieżka A: skrypt PDF → SQLite |
 | [Baza punktów](#baza-punktów) | `points.sqlite` | MVP: `shelter`, `hiding_place`, `emergency_shelter`. Po MVP: pozostałe rodzaje | 3 potwierdzone schrony w Szczecinie: człowiek, h0–2 | Ścieżka B: skrypt OSM → SQLite |
@@ -177,7 +177,7 @@ W MVP baza punktów ma tylko schrony, więc `hospital` i `water` pokazują stan 
 
 ## Reguły planu 72 h
 
-`assets/plan_rules.json`. **Po MVP** (w MVP pytania o plan idą zwykłą ścieżką AI ze źródeł). Zachowanie: [plan 72 h](../02-funkcje/04-profil-i-plan/plan-72h.md). Reguła łączy scenariusz i warunek na polach [profilu](../03-ekrany/ekran-4-profil.md) z fragmentem źródła. Tekst punktu jest dosłownym wyciągiem; uzasadnienie (`because`) dokleja aplikacja, więc walidator go nie sprawdza.
+`assets/plan_rules.json`. **Po MVP** (w MVP pytania o plan idą zwykłą ścieżką AI ze źródeł). Zachowanie: [plan 72 h](../02-funkcje/04-profil-i-plan/plan-72h.md). Reguła łączy scenariusz i warunek na polach [profilu](../03-ekrany/ekran-4-profil.md) z fragmentem źródła. Tekst punktu jest dosłownym wyciągiem; uzasadnienie (`because`) dokleja aplikacja.
 
 ```json
 {
@@ -283,9 +283,10 @@ CREATE TABLE meta (
 ```
 
 - **`ł` trzeba zamienić samemu:** `remove_diacritics 2` nie zamienia `ł` na `l` (sprawdzone na SQLite 3.46: „łódź” nie pasuje do `lodz`). Dlatego indeksujemy `text_norm` z tej samej funkcji normalizacji co frazy (małe litery, `ł → l`, bez polskich znaków), a zapytanie przechodzi przez nią przed FTS.
-- Zapytanie: słowa pytania po normalizacji, rozszerzone o `synonyms`, obcięte do rdzenia z `*` (prefiks), ranking `bm25(chunks_fts)`. Próg: [lokalne AI](../05-technologia/lokalne-ai.md#wyszukiwanie).
+- Zapytanie: słowa pytania po normalizacji, rozszerzone o `synonyms`, obcięte do rdzenia z `*` (prefiks), ranking `bm25(chunks_fts)`. Łączenie z wektorami i progi: [odpowiedzi ze źródłami](../02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md#wyszukiwanie).
+- Wektory: tabela `chunk_vectors (id TEXT PRIMARY KEY REFERENCES chunks(id), vec BLOB NOT NULL)`, float32 little-endian. Liczy je telefon embedderem aplikacji (`app/integration_test/kb_vectors_test.dart` → `content/vectors/chunks.json`), a `tools/build_knowledge.py` zapisuje wektor tylko wtedy, gdy tekst fragmentu się nie zmienił. Fragment bez aktualnego wektora jest szukany samym BM25.
 - `meta.test_result` wpisuje skrypt zestawu testowego; pokazuje go „O aplikacji”.
-- Słowa z dziedziny do wyboru odmowy ([odmowa](../02-funkcje/01-czat/odpowiedzi-tylko-ze-zrodel.md#odmowa)): `synonyms.term`, `synonyms.synonym` i frazy z plików wyżej.
+- Słowa z dziedziny (`synonyms.term`, `synonyms.synonym` i frazy z plików wyżej) oznaczają pytanie jako `offTopic` albo nie. Nigdy nie zatrzymują pytania przed modelem; wybierają tylko tekst [odmowy](../02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md#odmowa) w trybie bez AI.
 
 Przykład wiersza `chunks`:
 

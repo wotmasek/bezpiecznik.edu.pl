@@ -6,7 +6,7 @@ Funkcje uszeregowane od najważniejszej. Priorytety: **P0** rdzeń, **P1** ważn
 
 | # | Funkcja | Dlaczego tak wysoko | Opis |
 |---|---|---|---|
-| 1 | Odpowiedzi tylko ze źródeł | Bez tego AI jest niebezpieczne, a cała obietnica upada | [opis](01-czat/odpowiedzi-tylko-ze-zrodel.md) |
+| 1 | Odpowiedzi ze źródłami | Bez tego AI jest niebezpieczne, a cała obietnica upada | [opis](01-czat/odpowiedzi-ze-zrodlami.md) |
 | 2 | Czat z Bezpiecznikiem | Główny sposób pytania o sytuację | [opis](01-czat/czat.md) |
 | 3 | Karty ratunkowe | Zagrożenie życia wymaga odpowiedzi natychmiast, bez modelu | [opis](02-pierwsza-pomoc/karty-ratunkowe.md) |
 | 4 | Przycisk SOS | Z każdego ekranu jedno dotknięcie otwiera panel z 112 jako pierwszym przyciskiem | [opis](05-alarm/przycisk-sos.md) |

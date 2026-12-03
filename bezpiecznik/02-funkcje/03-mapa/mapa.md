@@ -27,3 +27,20 @@ Pokazuje mapę z ulicami, punktami schronienia i pomocy oraz trasę do celu, bez
 - Punkty potwierdzone i niepotwierdzone mają różne symbole.
 - Każdy punkt pokazuje źródło i datę.
 - W MVP mapa ma jeden styl ciemny. Przy niskiej baterii ma ograniczone odświeżanie. Styl jasny i ciemny tryb kryzysowy: po MVP.
+
+## W czacie
+
+Moduł mapy (`map`, [agent i moduły](../../05-technologia/agent-i-moduly.md#rejestr)) odpowiada bez modelu, w mniej niż sekundę, kartą `map` ([szablon](../../03-ekrany/szablony-czatu.md#map)). Rozpoznaje frazy w kodzie (`app/lib/czat/intent/shelter_intent.dart`):
+
+| Pytanie | Cel karty |
+|---|---|
+| „schron”, „najbliższy schron”, „gdzie iść”, „gdzie się ukryć” | `nearest_shelter` |
+| „gdzie jest szpital”, „najbliższy SOR” (sama wzmianka o szpitalu bez prośby o miejsce nie wystarcza) | `nearest_hospital` |
+| „zaprowadź mnie do domu”, „jak wrócić do domu” | `home` |
+
+- Pytanie informacyjne („co to jest schron?”, „jak zabezpieczyć dom?”) nie otwiera mapy: idzie do [odpowiedzi ze źródłami](../01-czat/odpowiedzi-ze-zrodlami.md).
+- Karta `home` („Droga do domu”) pokazuje odległość i „Prowadź do domu” (mapa z linią do domu i kompasem). Bez domu w profilu: „Nie znam Twojego domu.” i przycisk „Ustaw dom na mapie”.
+- Fraza ryzyka w tym samym pytaniu („pożar, gdzie uciekać”) dodaje `call` przed kartą.
+- Szybki przycisk „Alarm / schron” daje odpowiedź o sygnałach alarmowych z kartą najbliższego schronu, „Ewakuacja” listę do plecaka z kartą schronu.
+
+Trasa po drogach i wyszukiwanie adresów offline jeszcze nie działają: dziś prowadzenie jest w linii prostej z kompasem ([trasa piesza](../../10-do-zrobienia/trasy-piesze.md), [trasa samochodowa](../../10-do-zrobienia/trasa-samochodowa.md)).

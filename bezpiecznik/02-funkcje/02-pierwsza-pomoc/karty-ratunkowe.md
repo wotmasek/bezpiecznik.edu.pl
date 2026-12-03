@@ -4,18 +4,24 @@
 
 ## Co robi
 
-Daje natychmiastową instrukcję w zagrożeniu życia, jako wiadomość w czacie (nie osobny ekran). Karty są przygotowane zawczasu jako dosłowne wyciągi z oficjalnych źródeł, sprawdzone przez człowieka. Nie generuje ich model AI.
+Daje natychmiastową instrukcję w zagrożeniu życia, jako wiadomość w czacie (nie osobny ekran). Karty przygotowuje zawczasu człowiek z oficjalnych źródeł ([zasady treści](#zasady-treści)). Nie generuje ich model AI.
 
 ## Karty
 
-| Karta | Warianty | Źródło |
-|---|---|---|
-| Resuscytacja (RKO) | Dorosły, dziecko, niemowlę | Wytyczne PRC/ERC 2025 |
-| Zadławienie | Dorosły, dziecko, niemowlę; przytomny i nieprzytomny | Wytyczne PRC/ERC 2025 |
-| Krwotok i tamowanie | Ucisk, opatrunek uciskowy, opaska uciskowa | Wytyczne pierwszej pomocy ERC 2025 |
-| Oparzenie | Termiczne, chemiczne | Wytyczne pierwszej pomocy ERC 2025 |
-| Utrata przytomności | Najpierw sprawdzenie oddechu, potem pozycja bezpieczna | Wytyczne PRC/ERC 2025 |
-| Wstrząs | Rozpoznanie i postępowanie | Wytyczne pierwszej pomocy ERC 2025 |
+Kolejność wierszy to priorytet przy kilku trafieniach (`priority` w `cards_index.json`).
+
+| Karta | Plik | Warianty | Źródło | Stan |
+|---|---|---|---|---|
+| Resuscytacja (RKO) | `rko.json` | Dorosły, dziecko, niemowlę | Wytyczne PRC/ERC 2025 | Jest |
+| Zadławienie | `choking.json` | Dorosły, dziecko, niemowlę; przytomny i nieprzytomny | Wytyczne PRC/ERC 2025 | Jest |
+| Krwotok i tamowanie | `bleeding.json` | Ucisk, opatrunek uciskowy, opaska uciskowa | Wytyczne pierwszej pomocy ERC 2025 | Jest |
+| Jak użyć AED | `aed.json` | Dorosły, dziecko, niemowlę | Wytyczne PRC/ERC 2025 | Jest |
+| Utrata przytomności | `unconscious.json` | Najpierw sprawdzenie oddechu, potem pozycja bezpieczna | Wytyczne PRC/ERC 2025 | Jest |
+| Pożar | `fire.json` | Bez wariantów; dwie listy: „Pożar” i „Czym gasić” | Poradnik bezpieczeństwa RCB 2025, s. 30–31 | Jest (od 2026-11-30) |
+| Oparzenie | — | Termiczne, chemiczne | Wytyczne pierwszej pomocy ERC 2025 | [Do zrobienia](../../10-do-zrobienia/karty-oparzenie-wstrzas.md) |
+| Wstrząs | — | Rozpoznanie i postępowanie | Wytyczne pierwszej pomocy ERC 2025 | [Do zrobienia](../../10-do-zrobienia/karty-oparzenie-wstrzas.md) |
+
+Karta „Pożar”: wezwij straż (112), gaś tylko mały ogień, nie gaś wodą urządzeń elektrycznych ani oleju, zakręć gaz i wyłącz prąd, jeśli to bezpieczne, nie otwieraj okien ani drzwi, osłoń usta i nos, nie używaj windy, powiedz służbom, czy ktoś został w budynku. Otwiera się na „pożar”, „pali się”, „płonie”, „ogień”, „zapalił się”, „dym w mieszkaniu”.
 
 ## Jak się otwiera
 
@@ -48,6 +54,7 @@ Karta to jedna wiadomość złożona z szablonów czatu ([szablony czatu](../../
 
 ## Zasady treści
 
-- Tekst karty to wyciąg ze źródła, nie parafraza modelu.
-- Każdą kartę przed publikacją sprawdza ratownik medyczny lub instruktor PRC.
+- Tekst karty pisze człowiek: krótka polska parafraza obok dosłownego fragmentu źródła (`original`), wyciętego skryptem z właściwej strony PDF (`app/assets/cards/tools/build_cards.py`). Nigdy tekst modelu. Model nie zmienia kart i ich nie streszcza (D10).
+- Jeden krok to jedna czynność, do 120 znaków. Pilnuje tego test (`card_files_test.dart`).
+- Każdą kartę przed publikacją sprawdza ratownik medyczny lub instruktor PRC, a kartę „Pożar” strażak PSP. Do tego czasu karta ma `verify: true` i plakietkę „Do weryfikacji”. Dziś wszystkie karty są `verify: true`.
 - Komunikat na każdej karcie: „Ta instrukcja nie zastępuje połączenia z 112.”
