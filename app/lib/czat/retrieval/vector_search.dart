@@ -1,4 +1,4 @@
-/// Vector half of the hybrid search (docs/05-retrieval/hybrid-search.md):
+/// Vector half of the hybrid search (odpowiedzi-ze-zrodlami.md, Wyszukiwanie):
 /// chunk vectors ship in `kb.sqlite` (`chunk_vectors`, computed on a phone
 /// at build time), only the question is embedded on the device.
 ///

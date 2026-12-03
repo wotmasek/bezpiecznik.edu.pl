@@ -73,7 +73,7 @@ bool numberNotInSource(String text, KbChunk? c) {
   return RegExp(r'\d+(?:[.,]\d+)?').allMatches(t).any((m) => !src.contains(norm(m[0]!)));
 }
 
-/// The answer from the model's free markdown (citations.md): a numbered list
+/// The answer from the model's free markdown (odpowiedzi-ze-zrodlami.md): a numbered list
 /// is a `steps` panel, a `- ` list a `bullets` panel, a paragraph chat text;
 /// `[n]` becomes the source of snippet n. `call` goes first on [risk]; a
 /// [crisis] reply always carries the 116 123 / 112 line. Never a form/todo.
@@ -123,7 +123,7 @@ AssistantAnswer buildMarkdownAnswer(
   }
 
   final byId = {for (final c in chunks) c.id: c};
-  // Stretch of citations.md: a number not in the cited chunk is marked, not deleted.
+  // D2: a number not in the cited chunk is marked, not deleted.
   bool check(String t, String? id) => id != null && numberNotInSource(t, byId[id]);
 
   Map<String, Object?> item(String t) {
@@ -265,7 +265,7 @@ AssistantAnswer buildRefusal(NoSourceKind kind, {bool risk = false}) {
   });
 }
 
-/// Model text before parsing (docs/06-answers/style.md):
+/// Model text before parsing (odpowiedzi-ze-zrodlami.md):
 /// - placeholders and word "citations" the model invents ("[n]", "[Profil
 ///   domu]", "[Poradnik]") are removed; numeric [n] stay for the sources;
 /// - a garbled help line ("116 lub 123", "116-123") becomes "116 123";

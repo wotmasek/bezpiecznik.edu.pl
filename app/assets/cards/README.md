@@ -1,6 +1,6 @@
 # Rescue cards
 
-`rko.json`, `choking.json`, `bleeding.json`, `unconscious.json`, `aed.json` follow
+`rko.json`, `choking.json`, `bleeding.json`, `unconscious.json`, `aed.json`, `fire.json` follow
 `bezpiecznik/04-dane/kontrakty-tresci.md#karta-ratunkowa`. `sources.json` holds
 the source records the cards cite. Loader: `lib/ratunek/cards/rescue_card.dart`
 (`RescueCardRepository`). Add `- assets/cards/` to `pubspec.yaml` assets.
@@ -8,7 +8,8 @@ the source records the cards cite. Loader: `lib/ratunek/cards/rescue_card.dart`
 ## Status: every card is `verify: true`
 
 Step texts are Polish paraphrases of the ERC 2025 guidelines (Polish
-translation by PRC), each step tied to one source fragment. They were not
+translation by PRC; `fire.json`: RCB Poradnik bezpieczeństwa 2025, p. 30-31),
+each step tied to one source fragment. They were not
 signed off by a paramedic or PRC instructor. The UI shows the `VerifyBadge`
 ("Do weryfikacji", `lib/ratunek/cards/verify_badge.dart`) on every card with
 `verify: true`.

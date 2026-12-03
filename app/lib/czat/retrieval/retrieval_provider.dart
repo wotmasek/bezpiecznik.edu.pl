@@ -76,7 +76,7 @@ final queryEmbedderProvider = Provider<QueryEmbedder>((ref) {
   return e;
 });
 
-/// BM25 + vectors for one question (docs/05-retrieval/hybrid-search.md).
+/// BM25 + vectors for one question (odpowiedzi-ze-zrodlami.md, Wyszukiwanie).
 Future<RetrievalResult> knowledgeSearch(Ref ref, String query) async {
   final bm25 = await ref.read(retrieverProvider.future);
   final index = await ref.read(vectorIndexProvider.future);

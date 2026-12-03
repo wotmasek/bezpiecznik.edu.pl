@@ -14,7 +14,7 @@ String _sentences(int chars) {
 }
 
 void main() {
-  test('system prompt is compact (<= 600 estimated tokens: the budget-4096 allowance; tools are off), Polish markdown, no JSON', () {
+  test('system prompt is compact (<= 600 estimated tokens: the lokalne-ai.md allowance; tools are off), Polish markdown, no JSON', () {
     final tokens = estimateTokens(answerSystemPrompt());
     expect(tokens, inInclusiveRange(200, 600));
     expect(kSystemPrompt, isNot(contains('JSON')));

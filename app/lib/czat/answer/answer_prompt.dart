@@ -1,5 +1,5 @@
-/// Prompt layer of the single answer pass (docs/06-answers/style.md,
-/// docs/04-context/budget-4096.md): one Polish system prompt, the snippet
+/// Prompt layer of the single answer pass (odpowiedzi-ze-zrodlami.md, Styl
+/// odpowiedzi; lokalne-ai.md, Kontekst 4096 tokenów): one Polish system prompt, the snippet
 /// block of a turn and the live-conversation transcript budget.
 library;
 
@@ -13,12 +13,12 @@ import '../retrieval/retriever.dart';
 const int kMaxPromptChunks = 3;
 
 /// Context size the on-device model is loaded with: prompt + answer must fit
-/// in it. 4096 decided (docs/04-context/budget-4096.md): measured 2.9 GB and
+/// in it. 4096 decided (D6, lokalne-ai.md): measured 2.9 GB and
 /// ~7.7 s TTFT on a Pixel 9. The GPU float16 2k limit (LiteRT-LM #4001) does
 /// not apply to the CPU backend we run.
 const int kModelContextTokens = 4096;
 
-/// Answer limit (style.md). One value for every turn: the engine reuses a
+/// Answer limit (D18, odpowiedzi-ze-zrodlami.md). One value for every turn: the engine reuses a
 /// live conversation only when system prompt, temperature and maxTokens stay
 /// the same, so short answers come from the prompt, not from this cap.
 const int kAnswerMaxTokens = 450;
@@ -26,7 +26,7 @@ const int kAnswerMaxTokens = 450;
 /// Sampling temperature of the single answer pass (D15).
 const double kAnswerTemperature = 0.6;
 
-/// Per-chunk cap in the prompt, cut at a sentence end. budget-4096.md allows
+/// Per-chunk cap in the prompt, cut at a sentence end. lokalne-ai.md allows
 /// snippets of up to 250 tokens each; 800 characters are ~246 tokens. At 600
 /// the blackout page (s33) lost its water line and everything after it.
 const int kMaxChunkChars = 800;
@@ -34,7 +34,7 @@ const int kMaxChunkChars = 800;
 /// System prompt + transcript budget, in estimated tokens.
 const int kTranscriptBudgetTokens = 2600;
 
-/// Rough token estimate of Polish text (budget-4096.md).
+/// Rough token estimate of Polish text (lokalne-ai.md: ~0.31 tokens per char).
 int estimateTokens(String text) => (text.length * 0.31).ceil();
 
 const String kSystemPrompt = '''

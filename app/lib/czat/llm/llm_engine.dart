@@ -24,7 +24,7 @@ class LlmRequest {
     this.conversationId,
   });
 
-  /// Live conversation key (docs/03-architecture, D7). When set, an engine
+  /// Live conversation key (D7, lokalne-ai.md). When set, an engine
   /// that can keep a conversation open (edge) reuses it: if [messages] start
   /// with exactly the messages it already read in this conversation (same
   /// system prompt and temperature), it reads only the new ones. Anything

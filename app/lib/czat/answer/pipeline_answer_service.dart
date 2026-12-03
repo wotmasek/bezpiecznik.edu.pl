@@ -1,4 +1,4 @@
-/// The answer pipeline, one pass (docs/03-architecture/overview.md):
+/// The answer pipeline, one pass (bezpiecznik/05-technologia/agent-i-moduly.md):
 /// safety -> retrieval (never a gate) -> one Polish prompt on the live
 /// conversation of the chat -> free markdown -> panels. The model always
 /// answers; source quotes only when it is off, failing or timing out.
