@@ -47,6 +47,11 @@ DOCS = {
         short='ERC 2025, Resuscytacja dla każdego',
         title='Resuscytacja dla każdego (broszura ERC 2025, wersja polska)',
         file='erc-2025-broszura-resuscytacja-dla-kazdego/broszura-resuscytacja-dla-kazdego.pdf', issued='2026-04'),
+    'rcb-poradnik-2025': dict(
+        short='RCB, Poradnik bezpieczeństwa',
+        title='Poradnik bezpieczeństwa',
+        file='rcb-poradnik-2025/poradnik-bezpieczenstwa-pl.pdf', issued='2025-08',
+        publisher='Rządowe Centrum Bezpieczeństwa; MON; MSWiA'),
 }
 
 _pages = {}
@@ -93,7 +98,7 @@ def frag(fid, doc, page, start, end):
     # algorithm posters carry none, so pdf_page is used.
     SOURCES[sid] = {
         'source_id': sid, 'doc_id': doc, 'doc_title': d['title'],
-        'doc_short': d['short'], 'publisher': PUBLISHER, 'issued': d['issued'],
+        'doc_short': d['short'], 'publisher': d.get('publisher', PUBLISHER), 'issued': d['issued'],
         'page_label': str(page), 'pdf_page': page,
         'pdf_file': d['file'], 'original': ex, 'rects': [],
     }
@@ -107,6 +112,7 @@ FAA = 'erc-2025-pierwsza-pomoc-algorytmy'
 BLS = 'erc-2025-bls'
 KBLS = 'erc-2025-kluczowe-bls'
 BRO = 'erc-2025-broszura-resuscytacja-dla-kazdego'
+RCB = 'rcb-poradnik-2025'
 
 # ---------------------------------------------------------------- adult BLS
 a = {}
@@ -197,6 +203,20 @@ u['r5'] = frag(4, FA, 19, 'Nogę leżącą na górze ułóż tak', 'zgięte pod 
 u['r6'] = frag(5, FA, 19, 'Ostrożnie odchyl głowę poszkodowanego do tyłu', 'z jamy ustnej.')
 u['r7'] = frag(6, FA, 19, 'Regularnie sprawdzaj, czy poszkodowany prawidłowo oddycha.', 'bez nadzoru.')
 u['worse'] = frag(2, FA, 18, 'Osoba ułożona w pozycji bezpiecznej powinna być stale', 'rozpocząć u niego RKO.')
+
+# -------------------------------------------------------------------- fire
+f = {}
+f['call'] = frag(1, RCB, 31, 'Gdy zauważysz pożar lub dym,', 'pod numer alarmowy 112.')
+f['small'] = frag(2, RCB, 31, 'Próbuj ugasić ogień,', 'jeśli jest nieduży.')
+f['gas'] = frag(3, RCB, 31, 'O ile to bezpieczne, zakręć', 'główne wyłączniki prądu.')
+f['windows'] = frag(4, RCB, 31, 'Nie otwieraj okien ani drzwi.', 'rozprzestrzenianie się ognia.')
+f['breath'] = frag(5, RCB, 31, 'Chroń drogi oddechowe.', 'mokrym materiałem.')
+f['lift'] = frag(6, RCB, 31, 'W czasie pożaru nie używaj windy!', 'Korzystaj ze schodów.')
+f['inform'] = frag(7, RCB, 31, 'Poinformuj służby ratownicze,', 'podaj dokładną lokalizację.')
+f['water'] = frag(8, RCB, 31, 'Pamiętaj: nie gaś wodą urządzeń', 'się olejów ani tłuszczu.')
+f['solid'] = frag(1, RCB, 30, 'materiały stałe np. drewno', 'Przykryj kocem gaśniczym lub polej wodą')
+f['liquid'] = frag(2, RCB, 30, 'ciecze i materiały topiące się np. nafta', 'NIE stosuj koca ani wody')
+f['fat'] = frag(3, RCB, 30, 'tłuszcze i oleje np. olej na patelni', 'pokrywką, kocem lub mokrą ścierką')
 
 # --------------------------------------------------------------------- AED
 e = {}
@@ -618,7 +638,30 @@ aed = {
     ],
 }
 
-CARDS = [rko, choking, bleeding, unconscious, aed]
+# -------------------------------------------------------------------- fire
+fire = {
+    'version': 1, 'id': 'fire', 'name': 'Pożar', 'priority': 6, 'verify': True,
+    'verify_note': 'Parafraza Poradnika bezpieczeństwa RCB 2025 (s. 30–31) do sprawdzenia przez strażaka PSP przed publikacją.',
+    'panels': [
+        {'type': 'steps', 'title': 'Pożar', 'read_aloud': True, 'items': cat(
+            I(f['call'], 'Wezwij straż pożarną: zadzwoń pod 112.'),
+            I(f['small'], 'Próbuj ugasić ogień tylko, jeśli jest nieduży.'),
+            I(f['water'], 'Nie gaś wodą urządzeń elektrycznych, palącego się oleju ani tłuszczu.'),
+            I(f['gas'], 'O ile to bezpieczne, zakręć główny zawór gazu i wyłącz główne wyłączniki prądu.'),
+            I(f['windows'], 'Nie otwieraj okien ani drzwi: mniej powietrza spowalnia ogień.'),
+            I(f['breath'], 'Osłaniaj usta i nos, najlepiej mokrym materiałem.'),
+            I(f['lift'], 'Nie używaj windy, schodź schodami.'),
+            I(f['inform'], 'Powiedz służbom, czy ktoś został w budynku, i podaj dokładne miejsce.'),
+        )},
+        {'type': 'steps', 'title': 'Czym gasić', 'read_aloud': False, 'items': cat(
+            I(f['solid'], 'Drewno, papier, tkanina: przykryj kocem gaśniczym albo polej wodą.'),
+            I(f['liquid'], 'Benzyna, alkohol, farba, rozpuszczalnik: nie używaj koca ani wody.'),
+            I(f['fat'], 'Olej na patelni: nie lej wody, przykryj szczelnie pokrywką, kocem lub mokrą ścierką.'),
+        )},
+    ],
+}
+
+CARDS = [rko, choking, bleeding, unconscious, aed, fire]
 IDX = json.load(open(ROOT / 'app/assets/phrases/cards_index.json', encoding='utf-8'))
 idx_by_id = {x['id']: x for x in IDX['cards']}
 

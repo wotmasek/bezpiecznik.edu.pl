@@ -84,7 +84,7 @@ void main() {
     expect(a.sources.keys.toSet(), {'c1', 'c2'});
   });
 
-  test('only 3 chunks go to the model, each cut to <= 600 characters', () async {
+  test('only 3 chunks go to the model, each cut to <= kMaxChunkChars characters', () async {
     final long = 'To jest zdanie o bezpieczeństwie. ' * 40;
     final many = [for (var i = 0; i < 5; i++) chunk('k$i', long)];
     final e = FakeEngine([['Ok [1].']]);
@@ -93,7 +93,7 @@ void main() {
     expect(m, contains('[3]'));
     expect(m, isNot(contains('[4]')));
     for (final line in m.split('\n').where((l) => l.startsWith('['))) {
-      expect(line.length, lessThan(600 + 20));
+      expect(line.length, lessThan(kMaxChunkChars + 20));
     }
   });
 
@@ -220,14 +220,15 @@ void main() {
       expect(types(a), ['call', 'quote', 'quote']);
     });
 
-    test('risk with no source and the model down: noSource + call', () async {
+    test('risk with no source: 112 and a fixed line, the model is not asked (gate m07, t05)', () async {
+      final engine = FakeEngine([const LlmUnavailable('x')]);
       final a = ready(await run(
-        svc(FakeEngine([const LlmUnavailable('x')]),
-            risk: true, result: const RetrievalResult(decision: RetrievalDecision.offTopic, chunks: [])),
+        svc(engine, risk: true, result: const RetrievalResult(decision: RetrievalDecision.offTopic, chunks: [])),
         'pazar',
       ));
-      expect(types(a), ['call', 'no_source']);
-      expect((a.panels.last as NoSourcePanel).kind, NoSourceKind.noSource);
+      expect(types(a), ['call', 'chat_text']);
+      expect((a.panels.last as ChatTextPanel).text, kRiskNoSourceText);
+      expect(engine.requests, isEmpty);
     });
 
     test('pipeline error on a risk phrase still shows the call panel', () async {
@@ -380,5 +381,18 @@ void main() {
         expect(types(ready(await s.answer('pożar', ctx).toList())), ['steps']);
       }
     });
+  });
+
+  test('a personal conversation going on with nothing found gets the talk note (gate f03)', () async {
+    final e = FakeEngine([['Napisz do niego pierwszy.']]);
+    const talk = ChatContext(chatId: 't', history: [
+      (user: true, text: 'Pokłóciłem się z kolegą', chat: false),
+      (user: false, text: 'O co poszło?', chat: true),
+    ]);
+    await svc(e, result: const RetrievalResult(decision: RetrievalDecision.noSource, chunks: [])).answer('Co mam zrobić?', talk).toList();
+    expect(e.requests.single.messages.last.content, contains(kTalkPromptNote));
+    final e2 = FakeEngine([['Poradniki tego nie opisują.']]);
+    await svc(e2, result: const RetrievalResult(decision: RetrievalDecision.noSource, chunks: [])).answer('Co mam zrobić?', ctx).toList();
+    expect(e2.requests.single.messages.last.content, isNot(contains(kTalkPromptNote)));
   });
 }

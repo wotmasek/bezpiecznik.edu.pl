@@ -60,3 +60,27 @@ skażenie	zagrożenie chemiczne
 promieniowanie	zagrożenie radiacyjne
 atomowy	nuklearny
 toaleta	higiena w kryzysie
+# Terms match exact tokens, so inflected forms are listed one by one (psa, psem, psy).
+ile wody	litry wody
+pali się	pożar
+płonie	pożar
+psa	pies
+psa	zwierzęta
+psem	pies
+psem	zwierzęta
+psy	pies
+psy	zwierzęta
+kota	kot
+kota	zwierzęta
+kotem	kot
+kotem	zwierzęta
+zdezynfekować wodę	uzdatnianie wody
+dezynfekcja wody	uzdatnianie wody
+oczyścić wodę	uzdatnianie wody
+uzdatnić wodę	uzdatnianie wody
+wodę do picia	uzdatnianie wody
+pić wodę	uzdatnianie wody
+jod	skażenie promieniotwórcze
+jodu	skażenie promieniotwórcze
+jodek	skażenie promieniotwórcze
+jodku	skażenie promieniotwórcze

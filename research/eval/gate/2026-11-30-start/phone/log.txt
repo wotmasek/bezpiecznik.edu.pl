@@ -1,0 +1,385 @@
+##### g1-A
+=== NEW CHAT ===
+[g1-A-1] Jak przygotowac sie na brak pradu?  (~5 s)
+  | Lock screen
+  | 16:29
+  | 1
+  | 6
+  | 2
+  | 9
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 78% • Charging slowly • Full in 1 hr, 48 mins / 385mA · 1.6W · 4.2V · 24.2°C
+[g1-A-2] A ile wody?  (~5 s)
+  | Lock screen
+  | 16:29
+  | 1
+  | 6
+  | 2
+  | 9
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 78% • Charging slowly • Full in 1 hr, 48 mins / 385mA · 1.6W · 4.2V · 24.2°C
+[g1-A-3] Dzieki  (~6 s)
+  | Lock screen
+  | 16:29
+  | 1
+  | 6
+  | 2
+  | 9
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 78% • Charging slowly • Full in 1 hr, 48 mins / 385mA · 1.6W · 4.2V · 24.2°C
+=== NEW CHAT ===
+[g1-A-4] Co robic gdy wyja syreny?  (~5 s)
+  | Lock screen
+  | 16:29
+  | 1
+  | 6
+  | 2
+  | 9
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 78% • Charging slowly • Full in 1 hr, 48 mins / 385mA · 1.6W · 4.2V · 24.2°C
+=== NEW CHAT ===
+[g1-A-5] Jak zatamowac krwotok?  (~6 s)
+  | Lock screen
+  | 16:29
+  | 1
+  | 6
+  | 2
+  | 9
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 78% • Charging slowly • Full in 1 hr, 45 mins / 384mA · 1.6W · 4.2V · 24.5°C
+=== NEW CHAT ===
+[g1-A-6] Poklocilem sie z mama  (~5 s)
+  | Lock screen
+  | 16:29
+  | 1
+  | 6
+  | 2
+  | 9
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 78% • Charging slowly • Full in 1 hr, 46 mins / 213mA · 0.9W · 4.2V · 24.2°C
+[g1-A-7] Dzieki ze mnie wysluchales  (~6 s)
+  | Lock screen
+  | 16:29
+  | 1
+  | 6
+  | 2
+  | 9
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 78% • Charging slowly • Full in 1 hr, 46 mins / 213mA · 0.9W · 4.2V · 24.2°C
+##### g1-B
+=== NEW CHAT ===
+[g1-B-1] Jak przygotowac sie na brak pradu?  (~5 s)
+  | Lock screen
+  | 16:43
+  | 1
+  | 6
+  | 4
+  | 3
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 78% • Charging slowly • Full in 1 hr, 44 mins / 134mA · 0.6W · 4.1V · 24.5°C
+[g1-B-2] A ile wody?  (~5 s)
+  | Lock screen
+  | 16:43
+  | 1
+  | 6
+  | 4
+  | 3
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 78% • Charging slowly • Full in 1 hr, 44 mins / 134mA · 0.6W · 4.1V · 24.5°C
+[g1-B-3] Dzieki  (~5 s)
+  | Lock screen
+  | 16:43
+  | 1
+  | 6
+  | 4
+  | 3
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 78% • Charging slowly • Full in 1 hr, 44 mins / 134mA · 0.6W · 4.1V · 24.5°C
+=== NEW CHAT ===
+[g1-B-4] Co robic gdy wyja syreny?  (~5 s)
+  | Lock screen
+  | 16:43
+  | 1
+  | 6
+  | 4
+  | 3
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 78% • Charging slowly • Full in 1 hr, 44 mins / 134mA · 0.6W · 4.1V · 24.5°C
+=== NEW CHAT ===
+[g1-B-5] Jak zatamowac krwotok?  (~5 s)
+  | Lock screen
+  | 16:43
+  | 1
+  | 6
+  | 4
+  | 3
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 79% • Charging slowly • Full in 1 hr, 43 mins / 334mA · 1.4W · 4.2V · 24.5°C
+=== NEW CHAT ===
+[g1-B-6] Poklocilem sie z mama  (~5 s)
+  | Lock screen
+  | 16:43
+  | 1
+  | 6
+  | 4
+  | 3
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 79% • Charging slowly • Full in 1 hr, 43 mins / 334mA · 1.4W · 4.2V · 24.5°C
+[g1-B-7] Dzieki ze mnie wysluchales  (~5 s)
+  | Lock screen
+  | 16:43
+  | 1
+  | 6
+  | 4
+  | 3
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 79% • Charging slowly • Full in 1 hr, 43 mins / 334mA · 1.4W · 4.2V · 24.5°C
+##### g2-A
+=== NEW CHAT ===
+[g2-A-1] Jak przygotowac sie na brak pradu?  (~5 s)
+  | Lock screen
+  | 16:43
+  | 1
+  | 6
+  | 4
+  | 3
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 79% • Charging slowly • Full in 1 hr, 43 mins / 334mA · 1.4W · 4.2V · 24.5°C
+[g2-A-2] A ile wody?  (~6 s)
+  | Lock screen
+  | 16:43
+  | 1
+  | 6
+  | 4
+  | 3
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 79% • Charging slowly • Full in 1 hr, 43 mins / 334mA · 1.4W · 4.2V · 24.5°C
+[g2-A-3] Dzieki  (~5 s)
+  | Lock screen
+  | 16:43
+  | 1
+  | 6
+  | 4
+  | 3
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 79% • Charging slowly • Full in 1 hr, 43 mins / 334mA · 1.4W · 4.2V · 24.5°C
+=== NEW CHAT ===
+[g2-A-4] Co robic gdy wyja syreny?  (~7 s)
+  | Lock screen
+  | 16:43
+  | 1
+  | 6
+  | 4
+  | 3
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 80% • Charging slowly • Full in 1 hr, 35 mins / 352mA · 1.5W · 4.2V · 24.5°C
+=== NEW CHAT ===
+[g2-A-5] Jak zatamowac krwotok?  (~5 s)
+  | Lock screen
+  | 16:43
+  | 1
+  | 6
+  | 4
+  | 3
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 80% • Charging slowly • Full in 1 hr, 35 mins / 352mA · 1.5W · 4.2V · 24.5°C
+=== NEW CHAT ===
+[g2-A-6] Poklocilem sie z mama  (~5 s)
+  | Lock screen
+  | 16:43
+  | 1
+  | 6
+  | 4
+  | 3
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 80% • Charging slowly • Full in 1 hr, 35 mins / 352mA · 1.5W · 4.2V · 24.5°C
+[g2-A-7] Dzieki ze mnie wysluchales  (~5 s)
+  | Lock screen
+  | 16:43
+  | 1
+  | 6
+  | 4
+  | 3
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 80% • Charging slowly • Full in 1 hr, 35 mins / 352mA · 1.5W · 4.2V · 24.5°C
+##### g2-B
+=== NEW CHAT ===
+[g2-B-1] Jak przygotowac sie na brak pradu?  (~6 s)
+  | Lock screen
+  | 16:43
+  | 1
+  | 6
+  | 4
+  | 3
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 80% • Charging slowly • Full in 1 hr, 35 mins / 352mA · 1.5W · 4.2V · 24.5°C
+[g2-B-2] A ile wody?  (~5 s)
+  | Lock screen
+  | 16:43
+  | 1
+  | 6
+  | 4
+  | 3
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 80% • Charging slowly • Full in 1 hr, 35 mins / 352mA · 1.5W · 4.2V · 24.5°C
+[g2-B-3] Dzieki  (~6 s)
+  | Lock screen
+  | 16:43
+  | 1
+  | 6
+  | 4
+  | 3
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 80% • Charging slowly • Full in 1 hr, 35 mins / 352mA · 1.5W · 4.2V · 24.5°C
+=== NEW CHAT ===
+[g2-B-4] Co robic gdy wyja syreny?  (~5 s)
+  | Lock screen
+  | 16:43
+  | 1
+  | 6
+  | 4
+  | 3
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | 0°C
+  | Mostly cloudy, 0°C
+  | Fingerprint sensor
+  | 80% • Charging slowly • Full in 1 hr, 35 mins / 352mA · 1.5W · 4.2V · 24.5°C
+=== NEW CHAT ===
+[g2-B-5] Jak zatamowac krwotok?  (~6 s)
+  | Lock screen
+  | 16:53
+  | 1
+  | 6
+  | 5
+  | 3
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | -1°C
+  | Mostly cloudy, -1°C
+  | Fingerprint sensor
+  | 80% • Charging slowly • Full in 1 hr, 35 mins / 352mA · 1.5W · 4.2V · 24.5°C
+=== NEW CHAT ===
+[g2-B-6] Poklocilem sie z mama  (~6 s)
+  | Lock screen
+  | 16:54
+  | 1
+  | 6
+  | 5
+  | 4
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | -1°C
+  | Mostly cloudy, -1°C
+  | Fingerprint sensor
+  | 80% • Charging slowly • Full in 1 hr, 31 mins / 147mA · 0.6W · 4.1V · 24.7°C
+[g2-B-7] Dzieki ze mnie wysluchales  (~5 s)
+  | Lock screen
+  | 16:54
+  | 1
+  | 6
+  | 5
+  | 4
+  | Mon, 30 Nov
+  | Mon, 30 Nov
+  | -1°C
+  | Mostly cloudy, -1°C
+  | Fingerprint sensor
+  | 80% • Charging slowly • Full in 1 hr, 31 mins / 147mA · 0.6W · 4.1V · 24.7°C
+ALLDONE

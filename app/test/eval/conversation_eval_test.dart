@@ -7,6 +7,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:bezpiecznik/czat/answer/diacritics.dart';
 import 'package:bezpiecznik/czat/answer/pipeline_answer_service.dart';
 import 'package:bezpiecznik/czat/llm/llm_engine_host.dart';
 import 'package:bezpiecznik/czat/llm/llm_provider.dart';
@@ -14,6 +15,7 @@ import 'package:bezpiecznik/czat/retrieval/kb_database.dart';
 import 'package:bezpiecznik/czat/retrieval/query_builder.dart';
 import 'package:bezpiecznik/czat/retrieval/retrieval_provider.dart';
 import 'package:bezpiecznik/czat/retrieval/retriever.dart';
+import 'package:bezpiecznik/czat/retrieval/vector_search.dart';
 import 'package:bezpiecznik/czat/templates/panel_model.dart';
 import 'package:bezpiecznik/czat/ui/answer_service.dart';
 import 'package:bezpiecznik/profil/profile_model.dart';
@@ -25,6 +27,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 final bool _on = Platform.environment['BZ_CONV_EVAL'] == '1';
+
+// BZ_CONV_VECTORS=dir with queries.tsv + emb_queries.json: turn text
+// (Polish letters restored, as the pipeline searches it) -> phone vector.
+final Map<String, List<double>> _phoneVectors = () {
+  final dir = Platform.environment['BZ_CONV_VECTORS'];
+  if (dir == null) return <String, List<double>>{};
+  final v = jsonDecode(File('$dir/emb_queries.json').readAsStringSync()) as Map<String, dynamic>;
+  return {
+    for (final l in File('$dir/queries.tsv').readAsLinesSync())
+      if (l.contains('\t') && v[l.split('\t')[0]] != null)
+        restoreDiacritics(l.split('\t')[1].trim()): [for (final x in v[l.split('\t')[0]] as List) (x as num).toDouble()],
+  };
+}();
 
 const _testProfile = HouseholdProfile(
   members: [Member(ageGroup: AgeGroup.adult), Member(ageGroup: AgeGroup.child)],
@@ -183,6 +198,9 @@ void main() {
       }),
       retrieverProvider.overrideWith((ref) async => retriever),
       answerRiskDetectorProvider.overrideWith((ref) async => risk),
+      // Hybrid search: question vectors computed on the phone
+      // (integration_test/emb_queries_test.dart); without them BM25 alone.
+      queryEmbedderProvider.overrideWithValue(QueryEmbedder((t) async => _phoneVectors[t] ?? const [0.0])),
       profileProvider.overrideWith(_FixedProfile.new),
       settingsProvider.overrideWith(_FixedSettings.new),
     ]);

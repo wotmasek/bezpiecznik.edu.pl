@@ -72,7 +72,7 @@ Wszystkie wartości zapisane lokalnie pod kluczem `settings.*`, działają od ra
 | Prywatność | Usuń profil | Przycisk destrukcyjny + okno potwierdzenia | — | Usuwa profil i kontakty ICE. Czaty i paczki zostają. |
 | Prywatność | Usuń wszystkie dane | Przycisk destrukcyjny + okno potwierdzenia z drugim przyciskiem „Usuń wszystko” | — | Usuwa profil, wszystkie czaty, ustawienia i ostatnią znaną pozycję. **Paczki zostają** (bez sieci nie da się ich odzyskać). Aplikacja przechodzi do [Ekranu 0](ekran-0-pierwsze-uruchomienie.md); kroki pobierania pokazują paczki jako już pobrane. |
 | O aplikacji | Źródła | Wiersz → lista | — | Każde źródło wiedzy i danych mapy: tytuł, wydawca, data wydania, licencja ([źródła wiedzy](../04-dane/zrodla-wiedzy.md), [dane mapy](../04-dane/dane-mapy.md), [licencje](../04-dane/licencje.md)). Tylko odczyt, bez otwierania PDF. Zawiera „© OpenStreetMap contributors”. |
-| O aplikacji | Wynik zestawu testowego | Tekst | — | „Zestaw testowy: {zaliczone} z {wszystkie} pytań, {data}”, z metadanych paczki bazy wiedzy ([odpowiedzi tylko ze źródeł](../02-funkcje/01-czat/odpowiedzi-tylko-ze-zrodel.md)). |
+| O aplikacji | Wynik zestawu testowego | Tekst | — | „Zestaw testowy: {zaliczone} z {wszystkie} pytań, {data}”, z metadanych paczki bazy wiedzy ([odpowiedzi ze źródłami](../02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md)). |
 | O aplikacji | Wersja | Tekst | — | Wersja aplikacji i data bazy wiedzy. |
 | O aplikacji | Komunikat | Tekst wyróżniony | — | „Bezpiecznik nie zastępuje 112 ani służb.” |
 

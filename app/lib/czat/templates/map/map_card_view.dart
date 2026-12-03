@@ -15,6 +15,7 @@ import '../../../wspolne/theme/bz_theme.dart';
 import '../panel_card.dart';
 import '../panel_model.dart';
 import '../template_registry.dart';
+import 'home_card.dart';
 
 // Spec: szablony-czatu.md, `map` (states table).
 const mapCardTitle = 'Najbliższy schron'; // diagram title
@@ -47,6 +48,9 @@ class MapCardView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final bz = context.bz;
     final Widget body;
+    if (target == 'home') {
+      return const PanelCard(key: ValueKey('map-card-home'), title: homeCardTitle, child: HomeCardBody());
+    }
     if (target != 'nearest_shelter') {
       body = Text(mapNoPointsText, style: bz.chat);
     } else {

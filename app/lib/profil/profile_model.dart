@@ -100,19 +100,33 @@ class Medication {
 }
 
 class Home {
-  const Home({this.floor, this.elevator});
+  const Home({this.floor, this.elevator, this.lat, this.lon});
   final int? floor;
   final bool? elevator;
 
-  bool get isEmpty => floor == null && elevator == null;
+  /// Pin set on the map ("Ustaw tutaj dom"); both null when not set. Never
+  /// goes into the model's prompt.
+  final double? lat;
+  final double? lon;
+
+  bool get hasLocation => lat != null && lon != null;
+
+  bool get isEmpty => floor == null && elevator == null && !hasLocation;
+
+  Home withLocation(double? lat, double? lon) => Home(floor: floor, elevator: elevator, lat: lat, lon: lon);
 
   Map<String, dynamic> toJson() => {
     if (floor != null) 'floor': floor,
     if (elevator != null) 'elevator': elevator,
+    if (lat != null && lon != null) ...{'lat': lat, 'lon': lon},
   };
 
-  factory Home.fromJson(Map<String, dynamic> j) =>
-      Home(floor: j['floor'] as int?, elevator: j['elevator'] as bool?);
+  factory Home.fromJson(Map<String, dynamic> j) => Home(
+    floor: j['floor'] as int?,
+    elevator: j['elevator'] as bool?,
+    lat: (j['lat'] as num?)?.toDouble(),
+    lon: (j['lon'] as num?)?.toDouble(),
+  );
 }
 
 class IceContact {
@@ -270,7 +284,7 @@ class HouseholdProfile {
     }
     final h = <String>[
       if (home.floor != null)
-        home.floor == 0 ? 'parter' : '${home.floor}. piętro',
+        home.floor == 0 ? 'parter (piętro 0)' : '${home.floor}. piętro',
       if (home.elevator != null) home.elevator! ? 'winda jest' : 'brak windy',
     ];
     if (h.isNotEmpty) parts.add('Mieszkanie: ${h.join(', ')}.');
@@ -278,12 +292,12 @@ class HouseholdProfile {
     if (n.isNotEmpty) parts.add('Dodatkowo: $n');
     var out = '';
     for (final p in parts) {
-      final next = out.isEmpty ? p : '$out $p';
+      final next = out.isEmpty ? p : '$out\n$p';
       if (next.length > maxPromptContext) {
         // Notes are free text: keep what fits rather than drop them whole.
         final room = maxPromptContext - out.length - 1;
         if (p.startsWith('Dodatkowo: ') && room > 15) {
-          out = '$out ${p.substring(0, room - 1)}…';
+          out = '$out\n${p.substring(0, room - 1)}…';
         }
         break;
       }

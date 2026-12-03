@@ -143,6 +143,9 @@ class _ProfileFormState extends State<ProfileForm> {
             ? int.tryParse(_floor.text.trim())
             : widget.initial.home.floor,
         elevator: _elevator,
+        // The pin is set on the map, not in this form: keep it.
+        lat: widget.initial.home.lat,
+        lon: widget.initial.home.lon,
       ),
       iceContacts: contacts,
       pets: _pets,

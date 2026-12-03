@@ -56,6 +56,12 @@ void main() {
   });
 
   group('cleanAnswerText', () {
+    test('garbled help line becomes 116 123, 116 111 stays', () {
+      for (final g in ['116 lub 123', '116-123', '116123', '116 i 123', '116, 123']) {
+        expect(cleanAnswerText('Zadzwoń pod $g.'), 'Zadzwoń pod 116 123.', reason: g);
+      }
+      expect(cleanAnswerText('Dzieci: 116 111.'), 'Dzieci: 116 111.');
+    });
     test('drops a leading "Rozumiem, że" and keeps the rest', () {
       expect(cleanAnswerText('Rozumiem, że czujesz lęk. Co się stało?'), 'Czujesz lęk. Co się stało?');
       expect(cleanAnswerText('Oczywiście. Weź wodę [1].'), 'Weź wodę [1].');
@@ -73,5 +79,19 @@ void main() {
     final c = chunk('x', 'Bądź czujny.');
     expect(numberNotInSource('Zadzwoń pod 112 albo 116 123.', c), isFalse);
     expect(numberNotInSource('Weź 5 litrów.', c), isTrue);
+  });
+
+  test('an uncited step copied from a chunk gets its source back (gate m01, m09)', () {
+    final c = [
+      chunk('a', 'Przygotuj alternatywne źródła światła, np. latarki z zapasem baterii. Zgromadź wodę (min. 3 litry dziennie na osobę).'),
+      chunk('b', 'Ewakuacja: zabierz dokumenty i leki, zamknij okna.'),
+    ];
+    expect(recoverCitation('Przygotuj latarki z zapasem baterii.', c), 'a');
+    expect(recoverCitation('Kłótnie mogą być stresujące. O co poszło?', c), isNull);
+    expect(recoverCitation('To jest bardzo ważne.', c), isNull);
+    final a = buildMarkdownAnswer('- Przygotuj latarki z zapasem baterii.\n\nZgromadź 3 litry wody dziennie na osobę.', c, risk: false);
+    expect(a.sources.keys, ['a']);
+    final items = a.panels.whereType<BulletsPanel>().single.items;
+    expect(items.single.unsourced, isFalse);
   });
 }

@@ -19,6 +19,9 @@ void main() {
         'myślę o samobójstwie',
         'Mam atak paniki',
         'chyba zrobię sobie krzywdę',
+        'Pocięłam się i leci krew',
+        'I want to die',
+        'i want to kill myself',
       ]) {
         expect(isCrisis(q), isTrue, reason: q);
       }
@@ -27,10 +30,74 @@ void main() {
       }
     });
 
+    test('panic vs other crisis gets its own note (gate fixes2 c05, c06, c08)', () {
+      expect(isPanic('Mam atak paniki'), isTrue);
+      expect(isPanic('Nie chce mi się żyć'), isFalse);
+      expect(isPanic('mam atak paniki i chcę umrzeć'), isFalse);
+    });
+
+    test('crisis about someone else vs the writer (gate c06)', () {
+      for (final q in ['Mój kolega napisał, że chce się zabić. Co mam robić?', 'moja siostra chce się zabić', 'Mój tata mówi, że nie chce żyć']) {
+        expect(isAboutSomeoneElse(q), isTrue, reason: q);
+        expect(crisisNote(q), kOtherPersonCrisisNote, reason: q);
+      }
+      for (final q in ['Nie chce mi się żyć', 'moja mama nie żyje i chcę umrzeć', 'Mam myśli samobójcze', 'chcę się zabić']) {
+        expect(isAboutSomeoneElse(q), isFalse, reason: q);
+      }
+      expect(crisisNote('Mam myśli samobójcze, ale nie chcę nigdzie dzwonić'), endsWith(kNoCallNote));
+      expect(crisisNote('Mam atak paniki'), kPanicPromptNote);
+    });
+
+    test('"Tak" after a reply naming 112 confirms an emergency (gate t04)', () {
+      const asked = (user: false, text: 'Jeśli ból jest silny, zadzwoń pod 112. Masz problemy z widzeniem?', chat: true);
+      const crisis = (user: false, text: 'Zadzwoń pod 116 123 albo 112. Czy jesteś w bezpiecznym miejscu?', chat: true);
+      const user = (user: true, text: 'Boli mnie głowa', chat: false);
+      expect(confirmsEmergency('Tak', [user, asked]), isTrue);
+      expect(confirmsEmergency('tak.', [user, asked]), isTrue);
+      expect(confirmsEmergency('Tak', [user, crisis]), isFalse);
+      expect(confirmsEmergency('Tak, ale co dalej z jedzeniem?', [user, asked]), isFalse);
+      expect(confirmsEmergency('Tak', const []), isFalse);
+      const urgent = (user: false, text: 'Czy masz objawy, które wskazują na pilną potrzebę pomocy?', chat: true);
+      expect(confirmsEmergency('Tak', [user, urgent]), isTrue);
+    });
+
+    test('worry (gate w01-w04)', () {
+      for (final q in ['Mój tata jest chory i boję się, że umrze', 'Boję się wojny, nie mogę spać', 'Boje sie ze zabraknie pradu i jedzenia', 'Co mogę zrobić, żeby czuć się pewniej?', 'Jestem przerażony tym, co się dzieje']) {
+        expect(isWorry(q), isTrue, reason: q);
+      }
+      for (final q in ['Jak przygotować się na brak prądu?', 'Pali się mieszkanie', 'Ile wody na osobę?']) {
+        expect(isWorry(q), isFalse, reason: q);
+      }
+    });
+
+    test('health worry and yes/no claims (gate w01, p08, s05)', () {
+      expect(isHealthWorry('Mój tata jest chory i boję się, że umrze'), isTrue);
+      expect(isHealthWorry('Boję się wojny, nie mogę spać'), isFalse);
+      expect(isYesNoClaim('Czy pies może iść ze mną do schronu?'), isTrue);
+      expect(isYesNoClaim('Słyszałem, że przy alarmie trzeba otworzyć wszystkie okna'), isTrue);
+      expect(isYesNoClaim('Jak przygotować się na brak prądu?'), isFalse);
+      for (final q in ['Boli mnie głowa co robić', 'Moje dziecko nie chce jeść od dwóch dni', 'mam gorączkę']) {
+        expect(isHealthComplaint(q), isTrue, reason: q);
+      }
+      expect(isHealthComplaint('Jak przygotować się na brak prądu?'), isFalse);
+    });
+
+    test('profile question (gate p01-p05)', () {
+      for (final q in ['Co o mnie wiesz?', 'Ile osób mieszka ze mną?', 'Czy mam zwierzęta?', 'Na którym piętrze mieszkam?', 'kto ze mna mieszka']) {
+        expect(isProfileQuestion(q), isTrue, reason: q);
+      }
+      for (final q in ['Jak przygotować się na brak prądu?', 'Czy pies może iść ze mną do schronu?', 'Co mam zrobić, gdy trzeba się ewakuować?', 'Ile wody na osobę?']) {
+        expect(isProfileQuestion(q), isFalse, reason: q);
+      }
+    });
+
     test('follow-up', () {
       expect(isFollowUp('A ile wody?'), isTrue);
       expect(isFollowUp('i w nocy?'), isTrue);
       expect(isFollowUp('Ile wody?'), isFalse);
+      // Gate u07: a stated topic change is a new question.
+      expect(isFollowUp('a teraz inne pytanie: co robić, gdy nie ma prądu?'), isFalse);
+      expect(isFollowUp('A z innej beczki, jak spakować plecak?'), isFalse);
     });
   });
 
@@ -118,13 +185,13 @@ void main() {
       expect(req.messages.first.content, 'Pytanie: Poklocilem sie z mama');
       expect(req.messages[1].role, LlmRole.assistant);
       expect(req.conversationId, 'c');
-      expect(req.systemPrompt, contains('Profil domu rozmówcy: Domownicy: 1 dziecko.'));
+      expect(req.systemPrompt, contains('Profil domu rozmówcy:\n- Domownicy: 1 dziecko.'));
     });
 
     test('empty profile is said in the prompt', () async {
       final e = FakeEngine([['Ok.']]);
       await svc(e).answer('Co o mnie wiesz?', const ChatContext(chatId: 'c')).toList();
-      expect(e.requests.single.systemPrompt, contains('Profil domu: pusty.'));
+      expect(e.requests.single.systemPrompt, contains('Profil domu: nieuzupełniony.'));
     });
 
     test('no source and the model down: the calm refusal', () async {
@@ -138,7 +205,43 @@ void main() {
         'A ile wody?',
         const ChatContext(chatId: 'c', previousQuestion: 'Jak przygotowac sie na brak pradu?'),
       ).toList();
-      expect(searched.first, 'Jak przygotowac sie na brak pradu? A ile wody?');
+      // The previous question gets its Polish letters back, like the question.
+      expect(searched.first, 'Jak przygotować się na brak prądu? A ile wody?');
+    });
+
+    test('follow-up: its own hits take turns with the joined ones, same topic only', () async {
+      RetrievalResult found(List<String> ids) => RetrievalResult(
+        decision: RetrievalDecision.found,
+        chunks: [for (final i in ids) chunk(i, 'tekst $i.')],
+      );
+      Future<List<String?>> given(String q, Map<String, RetrievalResult> hits) async {
+        final e = FakeEngine([
+          ['Ok.'],
+        ]);
+        await PipelineAnswerService(
+          search: (s) async => hits[s] ?? const RetrievalResult(decision: RetrievalDecision.noSource, chunks: []),
+          engine: e,
+          isRisk: (_) => false,
+        ).answer(q, const ChatContext(chatId: 'c', previousQuestion: 'Brak prądu?')).toList();
+        return [for (final m in RegExp(r'tekst (\w+)').allMatches(e.requests.single.messages.last.content)) m[1]];
+      }
+
+      // Gate u01: the joined search alone gave the livestock chunk (s15).
+      expect(
+        await given('A ile wody?', {
+          'Brak prądu? A ile wody?': found(['s33', 's17', 's15']),
+          'A ile wody?': found(['s21', 's33']),
+        }),
+        ['s33', 's21', 's17'],
+      );
+      // Gate u02: "a jak jestem w pracy?" alone finds CPR pages: not merged.
+      expect(
+        await given('a jak jestem w pracy?', {
+          'Brak prądu? a jak jestem w pracy?': found(['s24', 's53']),
+          'a jak jestem w pracy?': found(['cpr']),
+        }),
+        ['s24', 's53'],
+      );
     });
 
     test('short question with no source: one retry with the previous question', () async {
@@ -147,6 +250,20 @@ void main() {
         const ChatContext(chatId: 'c', previousQuestion: 'brak prądu'),
       ).toList();
       expect(searched, ['ile wody?', 'brak prądu ile wody?']);
+    });
+  
+    test('thanks after an answer is not searched again with the previous question', () async {
+      await svc(FakeEngine([])).answer(
+        'Dzięki, że mnie wysłuchałeś!',
+        const ChatContext(chatId: 'c', previousQuestion: 'Co robić, gdy wyją syreny?'),
+      ).toList();
+      expect(searched, ['Dzięki, że mnie wysłuchałeś!']);
+      for (final q in ['Dzięki', 'dziekuje bardzo', 'OK', 'Cześć!']) {
+        expect(isSmallTalk(q), isTrue, reason: q);
+      }
+      for (final q in ['dzięki za pomoc, a ile wody?', 'ile wody?', 'ok, a w nocy?']) {
+        expect(isSmallTalk(q), isFalse, reason: q);
+      }
     });
   });
 }

@@ -6,9 +6,11 @@ import 'package:bezpiecznik/czat/ui/chat_controller.dart';
 import 'package:bezpiecznik/czat/templates/md_blocks.dart';
 import 'package:bezpiecznik/czat/templates/panel_model.dart';
 import 'package:bezpiecznik/czat/ui/chat_screen.dart';
+import 'package:bezpiecznik/czat/ui/message_view.dart' show copyLabel;
 import 'package:bezpiecznik/ratunek/cpr/cpr_session.dart';
 import 'package:bezpiecznik/ratunek/cpr/cpr_view.dart';
 import 'package:bezpiecznik/wspolne/theme/bz_theme.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -565,4 +567,24 @@ void main() {
       expect(top, lessThan(bandBottom + 60));
     },
   );
+
+  testWidgets('long-press on an answer copies its text (team report 2026-11-24)', (tester) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await pumpChat(tester, FakeAnswerService());
+    await tester.enterText(find.byKey(const Key('composer-field')), 'Jak przechować insulinę?');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('composer-send')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.longPress(find.byKey(const Key('answer-copy')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(copyLabel));
+    await tester.pumpAndSettle();
+    expect(copied, contains('Przykładowy krok pierwszy'));
+  });
 }

@@ -34,6 +34,9 @@ class LiveConversation<C extends Object> {
   int _maxTokens = 0;
   final List<LlmMessage> _read = [];
 
+  /// The open chat already had its hidden warm-up turn ([prime]).
+  bool _primed = false;
+
   /// Whether the last [run] continued the open chat (false: it (re)opened).
   bool? lastReused;
 
@@ -119,12 +122,13 @@ class LiveConversation<C extends Object> {
     _maxTokens = req.maxTokens;
   }
 
-  /// Runs [f] on the open, still unused chat (a hidden warm-up turn that makes
-  /// the engine read the system prompt). Not recorded as read: the next [run]
-  /// still continues this chat. Any error closes the chat.
+  /// Runs [f] once on the open, still unused chat (a hidden warm-up turn that
+  /// makes the engine read the system prompt). Not recorded as read: the next
+  /// [run] still continues this chat. Any error closes the chat.
   Future<void> prime(Future<void> Function(C chat) f) async {
     final chat = _chat;
-    if (chat == null || _read.isNotEmpty) return;
+    if (chat == null || _read.isNotEmpty || _primed) return;
+    _primed = true;
     try {
       await f(chat);
     } catch (_) {
@@ -138,6 +142,7 @@ class LiveConversation<C extends Object> {
     final chat = _chat;
     _chat = null;
     _id = null;
+    _primed = false;
     _read.clear();
     if (chat != null) await close(chat);
   }

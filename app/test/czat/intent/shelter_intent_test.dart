@@ -34,6 +34,10 @@ void main() {
     'gdzie mam się schować': ShelterIntent.whereToGo,
     'gdzie schować': ShelterIntent.whereToGo,
     'gdzie znajdę szpital w pobliżu': ShelterIntent.hospital,
+    'Zaprowadź mnie do domu': ShelterIntent.home,
+    'jak wrócić do domu?': ShelterIntent.home,
+    'droga do domu': ShelterIntent.home,
+    'prowadz do domu': ShelterIntent.home,
   };
 
   for (final e in positives.entries) {
@@ -67,6 +71,8 @@ void main() {
     'gdzie położyć ręce przy RKO',
     'gdzie uciskać ranę',
     'gdzie jest rana przy krwawieniu',
+    'jak zabezpieczyć dom przed powodzią',
+    'co zrobić po powrocie do domu po powodzi',
   ];
   for (final q in negatives) {
     test('ignores "$q"', () => expect(detectShelterIntent(q), isNull));

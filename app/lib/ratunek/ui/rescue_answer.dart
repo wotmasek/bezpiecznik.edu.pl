@@ -1,6 +1,9 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../czat/answer/conversation.dart' show isCrisis, kCrisisHelpLine;
+import '../../czat/chat_module.dart';
 import '../../czat/templates/panel_model.dart' as chat;
 import '../../czat/ui/answer_service.dart';
 import '../cards/rescue_card.dart' as card;
@@ -36,7 +39,17 @@ class RescueAnswerService {
     if (hit == null) return null;
     final c = cards.card(hit.cardId);
     if (c == null) return null;
-    final answer = buildAnswer(c, requestedVariant: hit.variant);
+    var answer = buildAnswer(c, requestedVariant: hit.variant);
+    // Self-harm with bleeding (c07): the card, plus the support line.
+    if (isCrisis(question)) {
+      answer = answer.copyWith(
+        panels: [
+          answer.panels.first,
+          const chat.ChatTextPanel(kCrisisHelpLine, {'type': 'chat_text', 'text': kCrisisHelpLine}),
+          ...answer.panels.skip(1),
+        ],
+      );
+    }
     // A card without variants (unconscious) still carries the age from the
     // text, so its links (-> RKO) open the right variant (BG102).
     if (answer.selectedVariant != null || hit.variant != null) return answer;
@@ -176,6 +189,33 @@ Map<String, Object?> _sourceJson(card.SourceRecord s) => {
 };
 
 /// Loads the detector and cards once (assets are bundled).
+/// The rescue-card [ChatModule]: loads the cards on first use. A broken card
+/// bundle passes (null), so the chat still answers through the pipeline,
+/// which pins `call` for risk phrases on its own.
+class RescueModule implements ChatModule {
+  RescueModule(this._load);
+
+  final Future<RescueAnswerService> Function() _load;
+
+  @override
+  String get id => 'rescue';
+
+  Future<RescueAnswerService?> _service() async {
+    try {
+      return await _load();
+    } on Object catch (e) {
+      debugPrint('Rescue cards unavailable: $e');
+      return null;
+    }
+  }
+
+  @override
+  Future<chat.AssistantAnswer?> tryAnswer(String question) async => (await _service())?.tryAnswer(question);
+
+  /// Whether [question] is a risk phrase (false when the cards failed to load).
+  Future<bool> isRisk(String question) async => (await _service())?.isRisk(question) ?? false;
+}
+
 final rescueAnswerServiceProvider = FutureProvider<RescueAnswerService>(
   (ref) => RescueAnswerService.load(rootBundle),
 );

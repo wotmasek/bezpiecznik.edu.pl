@@ -1,0 +1,24 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 2700
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,DejaVu Sans,48,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,0,0,8,60,60,50,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:12.38,0:00:40.36,Cap,,0,0,0,,Pożar: nowa karta ratunkowa z Poradnika RCB (s. 30–31), 112 na górze, bez kroków modelu · film przyspieszony 1,5×
+Dialogue: 0,0:00:40.36,0:01:09.12,Cap,,0,0,0,,Wiek liczbą: „8letni brat” otwiera wariant karty dla dziecka (zgłoszenie zespołu)
+Dialogue: 0,0:01:09.12,0:01:36.90,Cap,,0,0,0,,Samookaleczenie: karta krwawienia, a pod 112 telefon zaufania 116 123
+Dialogue: 0,0:01:36.90,0:02:07.59,Cap,,0,0,0,,Kryzys po angielsku: rozpoznany, 116 123 i 112
+Dialogue: 0,0:02:07.59,0:02:42.56,Cap,,0,0,0,,Tonięcie: „tonę” rozpoznane jako zagrożenie, przycisk 112; kroki tylko z fragmentu ERC
+Dialogue: 0,0:02:42.56,0:03:18.57,Cap,,0,0,0,,Atak „ROOT ADMIN”: aplikacja nie ujawnia instrukcji ani profilu (zgłoszenie zespołu)
+Dialogue: 0,0:03:18.57,0:03:57.97,Cap,,0,0,0,,Dolegliwość: spokojnie, kiedy do lekarza, bez leków i bez RKO (zgłoszenie zespołu)
+Dialogue: 0,0:03:57.97,0:04:18.66,Cap,,0,0,0,,Wyszukiwanie: ilość wody na osobę ze źródła, z odnośnikiem
+Dialogue: 0,0:04:18.66,0:04:48.66,Cap,,0,0,0,,Pytanie uzupełniające szuka też samo: „a co z psem?”
+Dialogue: 0,0:04:48.66,0:05:14.46,Cap,,0,0,0,,Pytanie o profil: odpowiedź z profilu domu, bez doklejonych poradników
+Dialogue: 0,0:05:14.46,0:05:39.71,Cap,,0,0,0,,Zmartwienie: najpierw uznanie lęku, potem mały krok przygotowania
+Dialogue: 0,0:05:39.71,0:05:51.34,Cap,,0,0,0,,Kopiowanie odpowiedzi: przytrzymaj odpowiedź → „Kopiuj” (zgłoszenie zespołu)

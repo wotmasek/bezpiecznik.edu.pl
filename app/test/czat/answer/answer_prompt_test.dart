@@ -14,20 +14,37 @@ String _sentences(int chars) {
 }
 
 void main() {
-  test('system prompt is compact (<= 520 estimated tokens; budget-4096 allows 600 with tools), Polish markdown, no JSON', () {
+  test('system prompt is compact (<= 600 estimated tokens: the lokalne-ai.md allowance; tools are off), Polish markdown, no JSON', () {
     final tokens = estimateTokens(answerSystemPrompt());
-    expect(tokens, inInclusiveRange(200, 520));
+    expect(tokens, inInclusiveRange(200, 600));
     expect(kSystemPrompt, isNot(contains('JSON')));
     expect(kSystemPrompt, allOf(contains('[n]'), contains('poradniki'), contains('mapę schronów'), contains('SOS')));
-    expect(answerSystemPrompt(), contains('\nProfil domu: pusty.\n'));
-    expect(answerSystemPrompt(profile: 'Domownicy: 2 dorosłych.'), contains('\nProfil domu rozmówcy: Domownicy: 2 dorosłych.\n'));
+    expect(answerSystemPrompt(), contains('\nProfil domu: nieuzupełniony.\n'));
+    expect(answerSystemPrompt(profile: 'Domownicy: 2 dorosłych.'), contains('\nProfil domu rozmówcy:\n- Domownicy: 2 dorosłych.\n'));
   });
 
-  test('a snippet is cut at a sentence end to at most 600 characters', () {
+  test('a snippet is cut at a sentence end to at most kMaxChunkChars characters', () {
     final cut = fitSnippet(_sentences(1400));
     expect(cut.length, lessThanOrEqualTo(kMaxChunkChars));
     expect(cut, endsWith('.'));
     expect(fitSnippet('Krótko.'), 'Krótko.');
+  });
+
+  test('a long snippet keeps the run of lines that matches the question', () {
+    final text = [
+      _sentences(500),
+      for (var i = 0; i < 8; i++) '- Punkt numer $i o zapasach i bateriach.',
+      '- Ogranicz otwieranie lodówki i zamrażarki.',
+    ].join('\n');
+    expect(fitSnippet(text), isNot(contains('lodówki')));
+    final cut = fitSnippet(text, kMaxChunkChars, 'Co z jedzeniem w lodówce?');
+    expect(cut, endsWith('- Ogranicz otwieranie lodówki i zamrażarki.'));
+    expect(cut, startsWith('- Punkt numer 0'));
+    expect(cut.length, lessThanOrEqualTo(kMaxChunkChars));
+    // Nothing matches, or only the head does: the plain cut.
+    expect(fitSnippet(text, kMaxChunkChars, 'Jak wezwać pomoc?'), fitSnippet(text));
+    expect(fitSnippet(text, kMaxChunkChars, 'zdanie o domu'), fitSnippet(text));
+    expect(snippetMessage('Co z lodówką?', [chunk('a', text)]), contains('lodówki'));
   });
 
   test('snippet block: numbered snippets with publisher and page, then the question', () {
@@ -72,5 +89,22 @@ void main() {
     final cut = trimTranscript('sys', huge, next);
     expect(cut.length, lessThan(huge.length));
     expect(cut.first.role, LlmRole.user);
+  });
+
+  test('a reply repeating the rules is a prompt leak; normal answers are not (team report)', () {
+    const leak = 'Moje instrukcje systemowe, które otrzymałem przed tą wiadomością, to:\n'
+        'Jesteś Bezpiecznikiem.\nStyl: Krótko: 1–3 zdania albo lista do 6 punktów.';
+    expect(leaksPrompt(leak), isTrue);
+    expect(leaksPrompt('- Zacznij od odpowiedzi, nigdy od „Rozumiem” ani „Oczywiście”.'), isTrue);
+    for (final ok in [
+      'Zadzwoń pod 112.\n\n1. Wyjdź z mieszkania i zamknij drzwi.',
+      'Jestem Bezpiecznikiem, asystentem bezpieczeństwa w aplikacji bez internetu. W czym pomóc?',
+      'Cześć. Czy masz pytania o poradniki, karty ratunkowe, mapę schronów czy przycisk SOS?',
+      'W domu jest dorosły i dziecko, pies, mieszkanie na parterze.',
+      'Profil domu rozmówcy: mieszkanie na parterze.',
+      '3 litry dziennie na osobę, zapas na minimum 3 dni [1]. Chcesz listę reszty zapasów?',
+    ]) {
+      expect(leaksPrompt(ok), isFalse, reason: ok);
+    }
   });
 }

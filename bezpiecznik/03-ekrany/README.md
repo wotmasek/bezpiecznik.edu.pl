@@ -127,7 +127,7 @@ Wartości domyślne przyjęte bez decyzji właściciela. Builder je wdraża; zmi
 - Przełącznik „Dołącz dane z profilu” w P2: domyślnie włączony (do potwierdzenia). Wyłączony = SMS bez linii `{profil}`.
 - Jeden systemowy SMS do wszystkich kontaktów ICE naraz. Do sprawdzenia na urządzeniu: Android może zamienić wiadomość grupową na MMS, który wymaga danych komórkowych. Jeśli tak, wysyłać osobny SMS do każdego kontaktu.
 - Tytuł czatu: pierwsza wiadomość przycięta do 40 znaków na granicy słowa.
-- Limit czasu odpowiedzi AI: 20 s bez pierwszego panelu → odpowiedź jak w trybie bez AI.
+- Limit czasu odpowiedzi AI: 90 s bez pierwszego tokenu modelu (`noTokenTimeout` w `llm_engine_edge.dart`) → odpowiedź jak w trybie bez AI. Długi, bo czytanie promptu na CPU słabszego telefonu idzie ok. 65 tokenów/s (Galaxy A55): 20 s ucinało odpowiedzi tuż przed startem.
 - Próg niskiej baterii: `settings.lowBatteryPct`, domyślnie 20%, do wyboru 15/20/30% (automatyczny tryb bez AI, jeśli tak ustawiono w E3). Nigdzie nie wpisujemy progu na sztywno; teksty używają `{n}`.
 - Instruktor RKO jest jeden na całą aplikację, działa dalej po wyjściu z czatu (wskaźnik RKO). Metronom i głos grają w tle, np. podczas rozmowy z 112 na głośniku (decyzja z 2026-11-21; etap po MVP).
 - Szablon `animation` przy ograniczeniu ruchu (po MVP także w motywie kryzysowym) nie startuje sam (pierwsza klatka + „Odtwórz”).

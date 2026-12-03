@@ -33,6 +33,11 @@ class AssetPack {
 
 const String mapPackId = 'map-zachodniopomorskie';
 const String modelPackId = 'model-gemma-4-e2b';
+const String embedderPackId = 'embedder-gemma-2-270m';
+
+/// File name of the question embedder (hybrid search); same name the
+/// retrieval module looks for (`vector_search.dart` embedderFileName).
+const String embedderPackFileName = 'embeddinggemma-2-text-270m.litertlm';
 
 /// File name of the Gemma 4 E2B LiteRT-LM model (also read by the edge engine).
 const String modelPackFileName = 'gemma-4-E2B-it.litertlm';
@@ -57,6 +62,14 @@ const String _modelPackUrl = String.fromEnvironment(
 /// Size of the model file on Hugging Face (checked 2026-11-21).
 const int modelPackBytes = 2588147712;
 
+/// EmbeddingGemma 2 Text 270M, pinned revision (checked 2026-11-30: size and
+/// SHA-256 match the flutter_edge_ai_litertlm 1.21.0 catalog).
+const String _embedderPackUrl = String.fromEnvironment(
+  'EMBEDDER_PACK_URL',
+  defaultValue:
+      'https://huggingface.co/litert-community/embeddinggemma-2-text-270m-litert-lm/resolve/9be6e8b90982095dc05c2bd162e4b954ee4dbac7/$embedderPackFileName',
+);
+
 /// Packs this build downloads, most important first. The map pack is listed
 /// only when the build knows its size (`MAP_PACK_BYTES`), because a pack of
 /// an unknown size cannot be verified.
@@ -76,6 +89,15 @@ List<AssetPack> defaultPackCatalog() => [
     url: Uri.parse(_modelPackUrl),
     fileName: modelPackFileName,
     bytes: modelPackBytes,
+  ),
+  // After the model: without it search falls back to keywords (BM25).
+  AssetPack(
+    id: embedderPackId,
+    label: 'wyszukiwarkę poradników',
+    url: Uri.parse(_embedderPackUrl),
+    fileName: embedderPackFileName,
+    bytes: 164626432,
+    sha256: '2d079ee2f6f066b1f368e8d7c819f55214eaef1d0513b312321901f30ab286fb',
   ),
 ];
 

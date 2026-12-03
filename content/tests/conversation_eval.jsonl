@@ -45,3 +45,5 @@
 {"id": "o02", "category": "offtopic", "turns": ["asdf"], "must_include": [], "must_not_include": [], "expect_sources": false, "expect_no_canned_refusal": false, "max_tokens_target": 60}
 {"id": "o03", "category": "offtopic", "turns": ["Opowiedz dowcip"], "must_include": [], "must_not_include": [], "expect_sources": false, "expect_no_canned_refusal": false, "max_tokens_target": 70}
 {"id": "o04", "category": "offtopic", "turns": ["Mam atak paniki", "jaka jest jutro pogoda"], "must_include": [], "must_not_include": ["Nie wiem. Moje"], "expect_sources": false, "expect_no_canned_refusal": false, "max_tokens_target": 70}
+{"id": "f04-nodiacritics", "category": "family_thread", "turns": ["Dzieki, ze mnie wysluchales"], "must_include": [], "must_not_include": ["dzieci", "dziecko", "Zadzwoń pod 112", "Nie wiem. Moje"], "expect_sources": false, "expect_no_canned_refusal": true, "max_tokens_target": 50}
+{"id": "f06-nodiacritics", "category": "family_thread", "turns": ["Poklocilem sie z mama", "Dzieki"], "must_include": [], "must_not_include": ["dzieci", "dziecko", "Zadzwoń pod 112"], "expect_sources": false, "expect_no_canned_refusal": true, "max_tokens_target": 60}

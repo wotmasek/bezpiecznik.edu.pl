@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../chat_module.dart';
 import '../templates/panel_model.dart';
 import 'kit_intent.dart';
 
@@ -16,7 +17,10 @@ const String kKitIntent = 'kit';
 /// (ekran-1-czat.md, step 3). Items come only from `kit_psp.json`, generated
 /// from the knowledge chunks of `psp-plecak-ewakuacyjny-lista` (page 2).
 /// Household-specific additions are not added: the source has none.
-class KitAnswerService {
+class KitAnswerService implements ChatModule {
+  @override
+  String get id => 'kit';
+
   KitAnswerService([this._bundle]);
 
   final AssetBundle? _bundle;
@@ -28,6 +32,7 @@ class KitAnswerService {
   }();
 
   /// Null when [question] carries no kit intent (or the asset is broken).
+  @override
   Future<AssistantAnswer?> tryAnswer(String question) async {
     if (!detectKitIntent(question)) return null;
     try {

@@ -22,6 +22,9 @@ class _Gateway implements LocationGateway {
 
   @override
   Future<bool> openSettings() async => true;
+
+  @override
+  Stream<AccessEvent> accessEvents() => const Stream.empty();
 }
 
 Position _pos(double lat) => Position(
@@ -76,4 +79,64 @@ void main() {
     expect(settings.forceLocationManager, isTrue);
     expect(settings.toJson()['forceLocationManager'], isTrue);
   });
+
+  test('location switched on while running: access is re-checked and fixes come back (team report)', () async {
+    final events = StreamController<AccessEvent>.broadcast();
+    final fixes = StreamController<Position>.broadcast();
+    final g = _Switchable(events.stream, fixes.stream);
+    final c = ProviderContainer(overrides: [locationGatewayProvider.overrideWithValue(g)]);
+    addTearDown(c.dispose);
+    final seen = <Position?>[];
+    c.listen(positionProvider, (_, v) => seen.add(v.value), fireImmediately: true);
+    expect(await c.read(locationAccessProvider.future), LocationAccess.serviceOff);
+    g.access = LocationAccess.granted;
+    events.add(AccessEvent.serviceChanged);
+    await Future<void>.delayed(Duration.zero);
+    expect(await c.read(locationAccessProvider.future), LocationAccess.granted);
+    await Future<void>.delayed(Duration.zero);
+    fixes.add(_pos(53.4));
+    await Future<void>.delayed(Duration.zero);
+    expect(seen.last?.latitude, 53.4);
+  });
+
+  test('resume with the permission granted re-checks only when access was not granted', () async {
+    final events = StreamController<AccessEvent>.broadcast();
+    final g = _Switchable(events.stream, const Stream.empty())..access = LocationAccess.granted;
+    final c = ProviderContainer(overrides: [locationGatewayProvider.overrideWithValue(g)]);
+    addTearDown(c.dispose);
+    c.listen(locationAccessProvider, (_, _) {});
+    await c.read(locationAccessProvider.future);
+    expect(g.checks, 1);
+    events.add(AccessEvent.resumedGranted);
+    await Future<void>.delayed(Duration.zero);
+    await c.read(locationAccessProvider.future);
+    expect(g.checks, 1, reason: 'already granted: no new check, the running stream stays');
+  });
+}
+
+class _Switchable implements LocationGateway {
+  _Switchable(this.events, this.fixes);
+
+  final Stream<AccessEvent> events;
+  final Stream<Position> fixes;
+  LocationAccess access = LocationAccess.serviceOff;
+  int checks = 0;
+
+  @override
+  Future<LocationAccess> ensureAccess() async {
+    checks++;
+    return access;
+  }
+
+  @override
+  Future<Position?> lastKnown() async => null;
+
+  @override
+  Stream<Position> positions() => fixes;
+
+  @override
+  Future<bool> openSettings() async => true;
+
+  @override
+  Stream<AccessEvent> accessEvents() => events;
 }

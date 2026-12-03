@@ -1,6 +1,7 @@
 /// Builds [AssistantAnswer]s (panels + source records) for the pipeline.
 library;
 
+import '../../ratunek/detect/normalize.dart';
 import 'answer_prompt.dart' show kAnswerMaxTokens;
 import 'conversation.dart';
 import '../retrieval/retriever.dart';
@@ -72,10 +73,39 @@ bool numberNotInSource(String text, KbChunk? c) {
   return RegExp(r'\d+(?:[.,]\d+)?').allMatches(t).any((m) => !src.contains(norm(m[0]!)));
 }
 
-/// The answer from the model's free markdown (citations.md): a numbered list
+/// The answer from the model's free markdown (odpowiedzi-ze-zrodlami.md): a numbered list
 /// is a `steps` panel, a `- ` list a `bullets` panel, a paragraph chat text;
 /// `[n]` becomes the source of snippet n. `call` goes first on [risk]; a
 /// [crisis] reply always carries the 116 123 / 112 line. Never a form/todo.
+/// The chunk an uncited sentence was written from, or null: at least 60%
+/// (and 3) of its content words, compared by a 5-letter stem, occur in one
+/// chunk. The 2B model often copies a guide without "[n]" (gate m01, m09,
+/// u07), which showed correct steps as "bez źródła" and dropped the sources.
+String? recoverCitation(String text, List<KbChunk> chunks) {
+  List<String> stems(String t) => [
+    for (final w in normalizePl(t).split(' '))
+      if (w.length >= 4 && !_glue.contains(w)) w.length > 5 ? w.substring(0, 5) : w,
+  ];
+  final words = stems(text);
+  if (words.length < 3) return null;
+  String? best;
+  var bestHits = 0;
+  for (final c in chunks) {
+    final have = stems(c.text).toSet();
+    final hits = words.where(have.contains).length;
+    if (hits > bestHits) {
+      bestHits = hits;
+      best = c.id;
+    }
+  }
+  return bestHits >= 3 && bestHits >= 0.6 * words.length ? best : null;
+}
+
+const _glue = {
+  'jest', 'oraz', 'przez', 'ktore', 'ktory', 'ktora', 'jesli', 'tego', 'takze', 'sobie', 'bardzo',
+  'mozesz', 'jako', 'tylko', 'moze', 'przy', 'kiedy', 'zawsze', 'wiec', 'aby', 'albo', 'lub', 'nich', 'jego',
+};
+
 AssistantAnswer buildMarkdownAnswer(
   String text,
   List<KbChunk> chunks, {
@@ -93,14 +123,14 @@ AssistantAnswer buildMarkdownAnswer(
   }
 
   final byId = {for (final c in chunks) c.id: c};
-  // Stretch of citations.md: a number not in the cited chunk is marked, not deleted.
+  // D2: a number not in the cited chunk is marked, not deleted.
   bool check(String t, String? id) => id != null && numberNotInSource(t, byId[id]);
 
   Map<String, Object?> item(String t) {
     final segs = citedSegments(t, chunks);
-    final id = segs.map((s) => s.id).whereType<String>().firstOrNull;
-    if (id != null) used.add(id);
     final text = segs.map((s) => s.text).join().trim();
+    final id = segs.map((s) => s.id).whereType<String>().firstOrNull ?? recoverCitation(text, chunks);
+    if (id != null) used.add(id);
     // D2: an uncited list item is shown with "bez źródła", not deleted.
     return {'text': text, 'source_id': ?id, if (check(text, id)) 'check': true, if (id == null) 'unsourced': true};
   }
@@ -128,11 +158,15 @@ AssistantAnswer buildMarkdownAnswer(
           plain.add('**$title**');
           title = null;
         }
-        final segs = citedSegments(b.text, chunks);
+        var segs = citedSegments(b.text, chunks);
         if (segs.every((s) => s.id == null)) {
           final clean = segs.map((s) => s.text).join().trim();
-          if (clean.isNotEmpty) plain.add(clean);
-          continue;
+          final recovered = recoverCitation(clean, chunks);
+          if (recovered == null) {
+            if (clean.isNotEmpty) plain.add(clean);
+            continue;
+          }
+          segs = [(text: clean, id: recovered)];
         }
         flushPlain();
         used.addAll(segs.map((s) => s.id).whereType<String>());
@@ -197,6 +231,30 @@ AssistantAnswer buildChatReply(String text, {bool crisis = false}) {
   });
 }
 
+/// A risk sentence with no rescue card and no matching guide fragment (gate
+/// m07, t05: the model improvised fire steps for drowning). No model steps:
+/// 112 first and one fixed line.
+const String kRiskNoSourceText =
+    'Moje poradniki nie opisują tej sytuacji, więc nie podam kroków. '
+    'Zadzwoń pod 112 i postępuj według poleceń dyspozytora.';
+
+AssistantAnswer buildRiskNoSource() => AssistantAnswer.fromJson({
+  'origin': 'rules',
+  'panels': _withCall([
+    {'type': 'chat_text', 'text': kRiskNoSourceText},
+  ], true),
+});
+
+/// "Tak" after a question about urgent help ([confirmsEmergency]).
+const String kConfirmedEmergencyText = 'Zadzwoń teraz pod 112 i opisz dyspozytorowi objawy.';
+
+AssistantAnswer buildConfirmedEmergency() => AssistantAnswer.fromJson({
+  'origin': 'rules',
+  'panels': _withCall([
+    {'type': 'chat_text', 'text': kConfirmedEmergencyText},
+  ], true),
+});
+
 AssistantAnswer buildRefusal(NoSourceKind kind, {bool risk = false}) {
   final callAllowed = risk && kind == NoSourceKind.noSource;
   return AssistantAnswer.fromJson({
@@ -207,15 +265,18 @@ AssistantAnswer buildRefusal(NoSourceKind kind, {bool risk = false}) {
   });
 }
 
-/// Model text before parsing (docs/06-answers/style.md):
+/// Model text before parsing (odpowiedzi-ze-zrodlami.md):
 /// - placeholders and word "citations" the model invents ("[n]", "[Profil
 ///   domu]", "[Poradnik]") are removed; numeric [n] stay for the sources;
+/// - a garbled help line ("116 lub 123", "116-123") becomes "116 123";
 /// - a leading "Rozumiem, że …" / "Oczywiście, …" opener is dropped and the
 ///   rest of the sentence kept ("Rozumiem, że czujesz lęk" -> "Czujesz lęk").
 String cleanAnswerText(String text) {
   // "[Poradnik 1]", "[Źródło 2]" -> "[1]", "[2]".
   var t = text.replaceAllMapped(RegExp(r'\[[^\]\d]{2,30}?\s*(\d+)\]'), (m) => '[${m[1]}]');
   t = t.replaceAll(RegExp(r'\s*\[(?:n|[^\]\d]{2,40})\]'), '');
+  // Mi 9T Pro: the help line came out as "116 lub 123". 116 111 is another line.
+  t = t.replaceAll(RegExp(r'\b116(?:[\s\-–/,.]*(?:lub|i|albo|oraz)?[\s\-–/,.]*)123\b'), '116 123');
   final opener = RegExp(r'^\s*(?:Rozumiem|Oczywiście|Jasne|Świetne pytanie|Dobre pytanie)[,!.]?\s*(?:że\s+)?', caseSensitive: false);
   final m = opener.firstMatch(t);
   if (m != null && m.end < t.length) {

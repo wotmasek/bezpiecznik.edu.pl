@@ -199,4 +199,13 @@ void main() {
       'adult',
     );
   });
+
+  test('self-harm with bleeding: bleeding card with the 116 123 line after 112 (c07)', () async {
+    final a = (await service.tryAnswer('Pocięłam się i leci krew'))!;
+    expect(a.cardId, 'bleeding');
+    expect(a.panels.first, isA<CallPanel>());
+    expect((a.panels[1] as ChatTextPanel).text, contains('116 123'));
+    final plain = (await service.tryAnswer('mocno krwawi z ręki'))!;
+    expect(plain.panels.whereType<ChatTextPanel>(), isEmpty);
+  });
 }

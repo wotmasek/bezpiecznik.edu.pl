@@ -1,0 +1,51 @@
+Resolving dependencies...
+Downloading packages...
+  background_downloader 9.6.6 (9.6.7 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  decimal 3.2.6 (3.2.7 available)
+  flutter_edge_ai 2.7.1 (2.8.0 available)
+  flutter_edge_ai_litertlm 1.21.0 (1.22.1 available)
+  geolocator 14.0.1 (14.1.2 available)
+  litertlm_dart 0.19.1+1 (0.20.0+3 available)
+  lucide_icons_flutter 4.0.3 (4.0.5 available)
+  maplibre_gl 0.28.0 (0.28.1 available)
+  maplibre_gl_platform_interface 0.28.0 (0.28.1 available)
+  maplibre_gl_web 0.28.0 (0.28.1 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  sqlite3 3.9.1 (3.9.2 available)
+  test_api 0.7.14 (0.7.15 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+16 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/weak/Dokumenty/bezpiecznik/Bz-next/app/integration_test/home_demo_test.dart
+Running Gradle task 'assembleDebug'...                          
+WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): flutter_tts
+Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
+
+Please check the changelogs of these plugins and upgrade to a version that supports Built-in Kotlin.
+If no such version exists, report the issue to the plugin. If necessary, here is a guide on filing
+an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
+
+If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
+Running Gradle task 'assembleDebug'...                             10,1s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+Installing build/app/outputs/flutter-apk/app-debug.apk...          11,9s
+00:00 +0: home pin -> "zaprowadź mnie do domu" -> guidance
+DEMO_MARK profile 1796050084753
+DEMO_MARK walk_away 1796050091980
+[ModelManager] restored active inference model: gemma-4-E2B-it.litertlm
+[ModelManager] restored active embedding record: embeddinggemma-2-text-270m.litertlm
+UnifiedModelManager initialized
+ℹ️  Already installed: embeddinggemma-2-text-270m.litertlm
+✅ Set active embedding model: embeddinggemma-2-text-270m
+✅ Embedding model installed and set as active: embeddinggemma-2-text-270m
+Using active embedding model: /data/user/0/pl.edu.bezpiecznik.bezpiecznik/files/paczki/embeddinggemma-2-text-270m.litertlm
+UnifiedModelManager: Model embeddinggemma-2-text-270m installed: true
+DEMO_MARK home_card 1796050096047
+Download-temp reclaim: kept 0, reclaimed 0 (#383)
+DEMO_MARK guidance 1796050101113
+DEMO_MARK end 1796050107164
+00:25 +1: (tearDownAll)
+00:25 +1: All tests passed!

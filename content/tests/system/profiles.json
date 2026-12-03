@@ -1,0 +1,18 @@
+{
+  "default": {
+    "members": [{"ageGroup": "adult"}, {"ageGroup": "child"}],
+    "pets": ["dog"],
+    "home": {"floor": 0, "elevator": false}
+  },
+  "empty": {},
+  "family_meds": {
+    "members": [{"ageGroup": "adult"}, {"ageGroup": "senior", "limitedMobility": true}, {"ageGroup": "infant"}],
+    "medications": [{"name": "insulina", "needsFridge": true}],
+    "home": {"floor": 4, "elevator": true},
+    "address": "female"
+  },
+  "home_set": {
+    "members": [{"ageGroup": "adult"}],
+    "home": {"floor": 2, "elevator": false, "lat": 53.4285, "lon": 14.5528}
+  }
+}

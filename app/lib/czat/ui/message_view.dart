@@ -13,10 +13,14 @@ const String copyLabel = 'Kopiuj';
 /// One message of the list: user bubble on the right (bg-200, radius 18, max
 /// 80% wide), assistant content on the full width on the left.
 class MessageView extends StatelessWidget {
-  const MessageView({super.key, required this.message, required this.onAnswerChanged});
+  const MessageView({super.key, required this.message, required this.onAnswerChanged, this.latest = true});
 
   final ChatMessage message;
   final ValueChanged<AssistantAnswer> onAnswerChanged;
+
+  /// The latest assistant message: only it offers "Pokaż więcej" (a
+  /// "Kontynuuj." for an older answer would continue the wrong one).
+  final bool latest;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +34,7 @@ class MessageView extends StatelessWidget {
           child: Align(
             alignment: Alignment.centerRight,
             child: GestureDetector(
-              onLongPressStart: (d) => _copyMenu(context, d.globalPosition),
+              onLongPressStart: (d) => _copyMenu(context, d.globalPosition, message.text),
               child: Container(
                 key: const Key('user-bubble'),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -59,17 +63,24 @@ class MessageView extends StatelessWidget {
       case MessageStatus.done:
         final answer = message.answer;
         if (answer == null) return const SizedBox.shrink();
-        return TemplateRenderer(answer: answer, onChanged: onAnswerChanged);
+        final copy = answer.copyText();
+        final rendered = TemplateRenderer(answer: latest ? answer : answer.copyWith(truncated: false), onChanged: onAnswerChanged);
+        if (copy.isEmpty) return rendered;
+        return GestureDetector(
+          key: const Key('answer-copy'),
+          onLongPressStart: (d) => _copyMenu(context, d.globalPosition, copy),
+          child: rendered,
+        );
     }
   }
 
-  Future<void> _copyMenu(BuildContext context, Offset at) async {
+  Future<void> _copyMenu(BuildContext context, Offset at, String text) async {
     final overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
     final picked = await showMenu<String>(
       context: context,
       position: RelativeRect.fromRect(at & const Size(1, 1), Offset.zero & overlay.size),
       items: const [PopupMenuItem(value: 'copy', child: Text(copyLabel))],
     );
-    if (picked == 'copy') await Clipboard.setData(ClipboardData(text: message.text));
+    if (picked == 'copy') await Clipboard.setData(ClipboardData(text: text));
   }
 }

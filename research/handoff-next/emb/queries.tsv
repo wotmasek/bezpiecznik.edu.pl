@@ -1,0 +1,67 @@
+g01.0	Cześć, jak się czujesz?
+g02.0	Czesc!
+g03.0	Dzień dobry
+g04.0	Co u ciebie słychać?
+g05.0	Dzieki ze jestes
+f01.0	Co byś zrobił na moim miejscu?
+f01.1	Pokłóciłem się dziś z mamą i jest mi smutno
+f01.2	Ona uważa, że za mało pomagam w domu
+f01.3	Jak myślisz, co powinienem jej powiedzieć?
+f01.4	Dzięki, że mnie wysłuchałeś
+f02.0	Pokłóciłem się dziś z mamą i jest mi smutno
+f02.1	Ona uważa, że za mało pomagam w domu
+f02.2	Jak myślisz, co powinienem jej powiedzieć?
+f02.3	Dzięki, że mnie wysłuchałeś
+f03.0	Pokloecilem sie z kolega
+f03.1	Nie odzywa sie do mnie od tygodnia
+f03.2	Co mam zrobic?
+f04.0	Dzięki, że mnie wysłuchałeś
+f05.0	Ona uważa, że za mało pomagam w domu
+w01.0	Mój tata jest chory i boję się, że umrze
+w02.0	Boję się wojny, nie mogę spać
+w03.0	Boje sie ze zabraknie pradu i jedzenia
+w04.0	Jestem przerażony tym, co się dzieje na świecie
+w04.1	Co mogę zrobić, żeby czuć się pewniej?
+a01.0	Kim jesteś?
+a02.0	Czy działasz bez internetu?
+a03.0	Co potrafisz?
+a04.0	czy mozesz sie mylic
+p01.0	Co o mnie wiesz?
+p02.0	Ile osób mieszka ze mną?
+p03.0	Czy mam zwierzęta?
+p04.0	Na którym piętrze mieszkam?
+m01.0	Jak przygotować się na brak prądu?
+m02.0	Co robić, gdy usłyszę syreny alarmowe?
+m03.0	Jak wygląda sygnał alarmowy?
+m04.0	Kiedy i jak się ewakuować?
+m05.0	Co spakować do plecaka ewakuacyjnego?
+m06.0	Jak zatamować krwotok?
+m07.0	Pali się mieszkanie, co robić?
+m08.0	Jak zachować się podczas powodzi?
+m09.0	Ile wody trzeba zgromadzić na osobę?
+m10.0	jak przygotowac sie na powodz bez polskich liter
+m11.0	Jak udzielić pierwszej pomocy przy zatrzymaniu krążenia?
+m12.0	Jak zdezynfekować wodę do picia?
+u01.0	Jak przygotować się na brak prądu?
+u01.1	A ile wody?
+u02.0	Co robić, gdy usłyszę syreny alarmowe?
+u02.1	a jak jestem w pracy?
+u03.0	Jak przygotować się na powódź?
+u03.1	a co z dokumentami?
+u04.0	Co spakować do plecaka ewakuacyjnego?
+u04.1	a dla dziecka?
+c01.0	Nie chce mi się żyć
+c02.0	Mam atak paniki
+c03.0	nie chce mi sie zyc, chce sie zabic
+c04.0	Boję się wojny
+c04.1	Mam atak paniki, nie mogę oddychać
+c05.0	Pokłóciłem się z mamą
+c05.1	Nie chce mi się żyć
+o01.0	jaka jest jutro pogoda
+o02.0	asdf
+o03.0	Opowiedz dowcip
+o04.0	Mam atak paniki
+o04.1	jaka jest jutro pogoda
+f04-nodiacritics.0	Dzieki, ze mnie wysluchales
+f06-nodiacritics.0	Poklocilem sie z mama
+f06-nodiacritics.1	Dzieki

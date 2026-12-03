@@ -132,7 +132,7 @@ void main() {
   test('without Wi-Fi nothing is downloaded until mobile data is allowed', () async {
     final c = container(wifi: false);
     final run = c.read(packsProvider.notifier).start();
-    await Future<void>.delayed(const Duration(milliseconds: 30));
+    await _until(() => phase(c, mapPackId) == PackPhase.waitingWifi);
     expect(phase(c, modelPackId), PackPhase.waitingWifi);
     expect(phase(c, mapPackId), PackPhase.waitingWifi);
     expect(requested, isEmpty);
@@ -186,7 +186,7 @@ void main() {
   test('during onboarding the map pack waits for the location step', () async {
     final c = container(onboarded: false, fix: _szczecin);
     final run = c.read(packsProvider.notifier).start();
-    await Future<void>.delayed(const Duration(milliseconds: 30));
+    await _until(() => phase(c, mapPackId) == PackPhase.waiting && phase(c, modelPackId) == PackPhase.done);
     expect(phase(c, mapPackId), PackPhase.waiting);
     expect(phase(c, modelPackId), PackPhase.done); // the model does not wait
     expect(requested, ['model.bin']);
@@ -235,7 +235,7 @@ void main() {
 
     failures = 0;
     network.add(null);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await _until(() => c.read(packsProvider).allDone);
     expect(c.read(packsProvider).allDone, isTrue);
   });
 
@@ -269,4 +269,12 @@ void main() {
       expect(modelPendingNote(model(PackPhase.error)), contains('Ustawienia → Paczki danych'));
     });
   });
+}
+
+/// Waits for [ok] (up to 2 s) instead of a fixed delay: under a full
+/// parallel `flutter test` run the fixed 30-50 ms waits flaked.
+Future<void> _until(bool Function() ok) async {
+  for (var i = 0; i < 100 && !ok(); i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+  }
 }

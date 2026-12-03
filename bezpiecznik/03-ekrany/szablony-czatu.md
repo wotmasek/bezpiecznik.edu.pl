@@ -1,12 +1,12 @@
 # Szablony w czacie
 
-Odpowiedź asystenta w [czacie](ekran-1-czat.md) to lista szablonów (`panels[]`), a nie wolny tekst. W JSON szablon to element `panels[]`, a jego rodzaj to `panels[].type`. Ten plik jest kontraktem danych i wyglądu dla renderera `TemplateRenderer`.
+Odpowiedź asystenta w [czacie](ekran-1-czat.md) to lista szablonów (`panels[]`). W JSON szablon to element `panels[]`, a jego rodzaj to `panels[].type`. Ten plik jest kontraktem danych i wyglądu dla renderera `TemplateRenderer`.
 
 ## Zasady wspólne
 
 ### Wiadomość asystenta
 
-Model zwraca tylko `{ "panels": [...] }` (format z [lokalne-ai.md](../05-technologia/lokalne-ai.md#format-odpowiedzi)) jako jeden obiekt, bez wywoływania narzędzi. Renderer nie pokazuje szablonów w kawałkach: w trakcie generowania (`status: generating`) jest szkielet, a po walidacji całego obiektu wszystkie szablony pojawiają się naraz. Aplikacja opakowuje to w wiadomość:
+Model pisze wolny tekst (markdown) z przypisami `[n]`, bez JSON i bez narzędzi. Aplikacja zamienia go na szablony (`buildMarkdownAnswer`, [odpowiedzi ze źródłami](../02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md#odpowiedź)): lista numerowana → `steps`, punkty → `bullets`, akapit → `chat_text`. Karty ratunkowe i moduły (mapa, plecak) podają szablony od razu. Renderer nie pokazuje szablonów w kawałkach: w trakcie generowania (`status: generating`) jest szkielet, a po zakończeniu wszystkie szablony pojawiają się naraz. Aplikacja opakowuje to w wiadomość:
 
 | Pole | Typ | Opis |
 |---|---|---|
@@ -28,32 +28,33 @@ Model zwraca tylko `{ "panels": [...] }` (format z [lokalne-ai.md](../05-technol
 3. Wiersz akcji: „Czytaj na głos” (pierwszy `steps` z `read_aloud`) i pigułka „Źródła · n” ([przypisy](#przypisy-i-lista-źródeł)).
 4. Rozwinięta lista źródeł (po dotknięciu pigułki albo przypisu), notka, stopka karty ratunkowej.
 
-Etykieta nad wiadomością według `origin`: `rescue_card` → „Karta ratunkowa”, `rules` → „Z twojego profilu” (brak etykiety, gdy wiadomość ma pole `intent`, [intencje](../04-dane/kontrakty-tresci.md#intencje)), `ai` → brak, `no_ai` → „Tryb bez AI: fragmenty źródeł”, `refusal` → brak (odmowa to spokojny komponent `NoSource`, bez 112; [odmowa](../02-funkcje/01-czat/odpowiedzi-tylko-ze-zrodel.md#odmowa)).
+Etykieta nad wiadomością według `origin`: `rescue_card` → „Karta ratunkowa”, `rules` → „Z twojego profilu” (brak etykiety, gdy wiadomość ma pole `intent`, [intencje](../04-dane/kontrakty-tresci.md#intencje)), `ai` → brak (nad akapitem `chat_text` odpowiedzi bez żadnego przypisu: „Rozmowa”), `no_ai` → „Tryb bez AI: fragmenty źródeł”, `refusal` → brak (odmowa to spokojny komponent `NoSource`, bez 112; [odmowa](../02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md#odmowa)).
 
 ### Kto może użyć którego szablonu
 
 | Szablon | Rodzaj | Model AI (`ai`) | Karta ratunkowa, reguły (`rescue_card`, `rules`) | Tryb bez AI (`no_ai`) |
 |---|---|---|---|---|
-| `steps` | treść | tak | tak | nie |
-| `bullets` | treść | tak | tak | nie |
-| `todo` | treść | tak (nie przy frazie ryzyka) | tak | nie |
-| `form` | pytania | tak (nie przy frazie ryzyka) | nie | nie |
-| `quote` | treść | tak | tak | tak (jedyny szablon treści) |
+| `steps` | treść | tak (lista numerowana) | tak | nie |
+| `bullets` | treść | tak (punkty) | tak | nie |
+| `chat_text` | treść | tak (akapit) | tak (linia 116 123 przy kryzysie, stałe teksty) | nie |
+| `todo` | treść | nie | tak (nie przy frazie ryzyka) | nie |
+| `form` | pytania | nie (renderer gotowy, dziś nieużywany) | nie | nie |
+| `quote` | treść | nie | tak | tak (jedyny szablon treści) |
 | `animation` | treść | **nie** | tak | nie |
 | `cpr` | treść | **nie** | tak | nie |
-| `map` | narzędzie | tak | tak | tak |
-| `call` | narzędzie | tak | tak | tak |
-| `signal` | narzędzie | tak | tak | tak |
+| `map` | narzędzie | nie (dodaje aplikacja) | tak | tak |
+| `call` | narzędzie | nie (dodaje aplikacja) | tak | tak |
+| `signal` | narzędzie | nie | tak | tak |
 
-`animation` i `cpr` występują tylko w kartach sprawdzonych przez człowieka, bo model nie uczestniczy w ścieżce zagrożenia życia ([odpowiedzi tylko ze źródeł](../02-funkcje/01-czat/odpowiedzi-tylko-ze-zrodel.md)).
+`animation` i `cpr` występują tylko w kartach sprawdzonych przez człowieka, bo model nie pisze kroków ratunkowych ([odpowiedzi ze źródłami](../02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md)).
 
 ### Reguły
 
-1. Każdy szablon treści ma co najmniej jedno źródło (`source_id`). Każdy element `steps` i `bullets` ma własne `source_id`.
+1. Element `steps` i `bullets` ma własne `source_id`. W kartach i modułach zawsze. W odpowiedzi modelu element bez przypisu zostaje z `"unsourced": true` (dopisek „bez źródła”), a element z liczbą spoza cytowanego fragmentu dostaje `"check": true` (dopisek „sprawdź w źródle”).
 2. Szablon `call` pojawia się zawsze, gdy sytuacja może zagrażać życiu. Pilnuje tego aplikacja, nie model: dodaje `call` na początku wiadomości (ekran czatu przypina wtedy „Zadzwoń 112” nad polem wpisywania), gdy `origin = rescue_card` albo gdy wiadomość użytkownika (nie znalezione fragmenty) trafia na listę fraz ryzyka (np. pożar, gaz, wypadek, powódź, krwawi, nieprzytomny; plik [`assets/phrases/risk.json`](../04-dane/kontrakty-tresci.md#frazy-ryzyka)).
 3. Najwyżej jeden `call` i jeden `cpr` w wiadomości. `call` zawsze jako pierwszy szablon.
 4. `todo` i `form` nigdy przy frazie ryzyka: aplikacja zamienia `todo` na `bullets` i usuwa `form`. `form` zostaje tylko wtedy, gdy jest jedynym szablonem odpowiedzi.
-5. Walidacja odpowiedzi modelu: nieznany `type` → szablon usunięty. Element bez istniejącego `source_id` albo bez pokrycia w fragmencie → element usunięty. Szablon treści bez elementów → usunięty. Brak szablonów treści po walidacji → wiadomość w trybie bez AI (`no_ai`, szablony `quote` z najlepszymi fragmentami).
+5. Odpowiedź modelu: przypis `[n]` spoza listy fragmentów jest pomijany, element zostaje. Błąd modelu, brak pierwszego tokenu albo pusta odpowiedź → do 3 fragmentów jako `quote` (`no_ai`, gdy modelu nie ma), a bez fragmentów spokojna odmowa.
 6. Krótko: jeden element `steps` to jeden czasownik i jedna czynność, do 120 znaków.
 7. Karty ratunkowe (`assets/cards/{card_id}.json`, [kontrakt](../04-dane/kontrakty-tresci.md)), reguły planu 72 h i plecaka, ich rekordy źródeł (bez plików PDF) i animacje są dołączone do aplikacji, a nie do pobieranych paczek. Działają zaraz po instalacji.
 
@@ -181,6 +182,27 @@ Czego nie robić
 
 Starsza forma `"checkable": true` jest czytana jako [`todo`](#todo).
 
+## `chat_text`
+
+**Cel:** zwykły tekst rozmowy: akapity odpowiedzi modelu, linia telefonu zaufania przy kryzysie, stałe teksty reguł (np. ryzyko bez źródła).
+
+```json
+{
+  "type": "chat_text",
+  "text": "3 litry dziennie na osobę, zapas na minimum 3 dni.",
+  "items": [
+    { "text": "3 litry dziennie na osobę, zapas na minimum 3 dni.", "source_id": "rcb-poradnik-2025-s21-f1" }
+  ]
+}
+```
+
+| Pole | Wymagane | Opis |
+|---|---|---|
+| `text` | tak | Tekst z lekkim markdownem (pogrubienie) |
+| `items` | nie | Zdania z przypisem: `{ text, source_id, check? }[]`. Brak `items`: tekst bez przypisów |
+
+Bez ramki i tła. Po ciągu zdań z tej samej strony stoi przypis `[n]`. Nad pierwszym `chat_text` odpowiedzi, która nic nie cytuje, mała etykieta „Rozmowa”.
+
 ## `todo`
 
 **Cel:** lista do odhaczenia, **tylko do przygotowań** (plecak, zapasy, przygotowanie domu). Nigdy w sytuacji zagrożenia: przy frazie ryzyka aplikacja pokazuje te same elementy jako `bullets`.
@@ -216,7 +238,7 @@ Do plecaka                         2 z 46
 
 ## `form`
 
-**Cel:** zanim odpowie, asystent dopytuje 1–3 krótkimi pytaniami wyboru, gdy pytanie jest zbyt ogólne, by odpowiedzieć ze źródeł. Nigdy przy frazie ryzyka.
+**Cel:** zanim odpowie, asystent dopytuje 1–3 krótkimi pytaniami wyboru, gdy pytanie jest zbyt ogólne, by odpowiedzieć ze źródeł. Nigdy przy frazie ryzyka. Renderer jest gotowy, ale dziś żadna ścieżka nie tworzy `form`: model pisze tekst, a narzędzia modelu są wyłączone ([narzędzia modelu](../10-do-zrobienia/narzedzia-modelu.md)).
 
 ```json
 {
@@ -253,7 +275,7 @@ Do plecaka                         2 z 46
 
 **Cel:** najbliższy punkt z odległością i czasem, wejście do prowadzenia na mapie.
 
-Model podaje tylko cel:
+Cel ustawia moduł mapy (`shelter_intent.dart`) albo szybki przycisk, nie model:
 
 ```json
 { "type": "map", "target": "nearest_shelter" }
@@ -266,6 +288,9 @@ Model podaje tylko cel:
 | `nearest_fire_station` | Jednostka PSP lub OSP |
 | `nearest_water` | Punkt poboru wody |
 | `nearest_pharmacy` | Apteka |
+| `home` | Dom z profilu (pinezka na mapie). Bez ustawionego domu: „Ustaw dom na mapie” ([profil domu](../02-funkcje/04-profil-i-plan/profil-domu.md)) |
+
+Dziś moduł mapy ustawia `nearest_shelter`, `nearest_hospital` i `home`. Baza punktów w MVP ma tylko schrony.
 
 Aplikacja wylicza przy każdym wyświetleniu (nie zapisuje w wiadomości): `point { id, kind, name, address, lat, lon, confirmed, source, verified_at }` ([schemat punktów](../04-dane/kontrakty-tresci.md#baza-punktów)), `distance_m`, `duration_min`, `bearing_deg`, `straight_line` (bool), `from { lat, lon, at, last_known }`. Przelicza ponownie, gdy pozycja zmieni się o ponad 50 m.
 
@@ -343,7 +368,7 @@ Format: GIF. Później Lottie: to samo pole, renderer wybiera po rozszerzeniu pl
 { "type": "call" }
 ```
 
-Brak pól od modelu. Aplikacja nie rysuje `call` w treści wiadomości: gdy ostatnia tura rozmowy (ostatnie pytanie i odpowiedzi na nie) ma frazę ryzyka (wiadomość z `risk` albo odpowiedź z `call`), ekran czatu przypina nad polem wpisywania jeden przycisk **Zadzwoń 112** (`sos`, 56 dp, pełna szerokość, ikona telefonu i napis wyśrodkowane). Przycisk jest widoczny już w trakcie generowania odpowiedzi. Po kolejnym pytaniu zostaje, dopóki trwa odpowiedź; jeśli nowa odpowiedź nie zaleca 112, znika 4 s po jej pojawieniu się (zwinięcie `durationBase`), a odpowiedź z ryzykiem przypina go od razu z powrotem. Po otwarciu rozmowy z historii stan wynika od razu z ostatniej tury.
+Brak pól. Wstawia go aplikacja, nigdy model. Aplikacja nie rysuje `call` w treści wiadomości: gdy ostatnia tura rozmowy (ostatnie pytanie i odpowiedzi na nie) ma frazę ryzyka (wiadomość z `risk` albo odpowiedź z `call`), ekran czatu przypina nad polem wpisywania jeden przycisk **Zadzwoń 112** (`sos`, 56 dp, pełna szerokość, ikona telefonu i napis wyśrodkowane). Przycisk jest widoczny już w trakcie generowania odpowiedzi. Po kolejnym pytaniu zostaje, dopóki trwa odpowiedź; jeśli nowa odpowiedź nie zaleca 112, znika 4 s po jej pojawieniu się (zwinięcie `durationBase`), a odpowiedź z ryzykiem przypina go od razu z powrotem. Po otwarciu rozmowy z historii stan wynika od razu z ostatniej tury.
 
 ```
 ( 📞  Zadzwoń 112 )
@@ -558,9 +583,9 @@ Wstawiana bez modelu po frazie „nie oddycha” albo po szybkim przycisku „Kt
 
 ## Kryteria akceptacji
 
-- [ ] Odpowiedź modelu z nieznanym `type`, z `animation` albo z `cpr` jest odrzucana na etapie walidacji.
-- [ ] Element `steps` z nieistniejącym `source_id` nie jest wyświetlany.
-- [ ] Gdy po walidacji nie zostaje żaden szablon treści, wiadomość pokazuje szablony `quote` z etykietą „Tryb bez AI: fragmenty źródeł”.
+- [ ] Lista numerowana modelu wyświetla się jako `steps`, punkty jako `bullets`, akapit jako `chat_text`.
+- [ ] Punkt modelu bez `[n]` jest widoczny z dopiskiem „bez źródła”; przypis do nieistniejącego fragmentu nie tworzy źródła.
+- [ ] Gdy model nie działa, wiadomość pokazuje szablony `quote` z etykietą „Tryb bez AI: fragmenty źródeł”.
 - [ ] Każda wiadomość `rescue_card` zaczyna się od `call` (przypięte „Zadzwoń 112” nad polem wpisywania) i kończy tekstem „Ta instrukcja nie zastępuje połączenia z 112.”
 - [ ] Pytanie zawierające „pożar” dostaje `call`, nawet gdy model go nie zwrócił.
 - [ ] Rozmowa bez frazy ryzyka nie pokazuje przycisku „Zadzwoń 112”.
@@ -587,7 +612,7 @@ Wstawiana bez modelu po frazie „nie oddycha” albo po szybkim przycisku „Kt
 
 - [Panele w czacie](../02-funkcje/01-czat/panele.md)
 - [Czat z Bezpiecznikiem](../02-funkcje/01-czat/czat.md)
-- [Odpowiedzi tylko ze źródeł](../02-funkcje/01-czat/odpowiedzi-tylko-ze-zrodel.md)
+- [Odpowiedzi ze źródłami](../02-funkcje/01-czat/odpowiedzi-ze-zrodlami.md)
 - [Karty ratunkowe](../02-funkcje/02-pierwsza-pomoc/karty-ratunkowe.md)
 - [Instruktor RKO](../02-funkcje/02-pierwsza-pomoc/instruktor-rko.md)
 - [Punkty schronienia i pomocy](../02-funkcje/03-mapa/punkty-schronienia.md)

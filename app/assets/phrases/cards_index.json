@@ -73,7 +73,14 @@
         "zakrwawiony",
         "broczy krwia",
         "uciskac rane",
-        "tamowanie krwotoku"
+        "tamowanie krwotoku",
+        "=leci krew",
+        "=leci mi krew",
+        "=leje sie krew",
+        "pocielam sie",
+        "pocialem sie",
+        "pocial sie",
+        "pociela sie"
       ]
     },
     {
@@ -119,6 +126,26 @@
         "jak obslugiwac defibrylator",
         "uzyc aed",
         "uzyc defibrylatora"
+      ]
+    },
+    {
+      "id": "fire",
+      "priority": 6,
+      "variants": [],
+      "phrases": [
+        "=pozar",
+        "=pozaru",
+        "pozar w",
+        "pali sie",
+        "plonie",
+        "plona",
+        "=ogien",
+        "zapalil sie",
+        "zapalila sie",
+        "zapalilo sie",
+        "dym w mieszkaniu",
+        "dym na klatce",
+        "gesty dym"
       ]
     }
   ],

@@ -120,6 +120,12 @@ class ProfileNotifier extends AsyncNotifier<HouseholdProfile> {
     state = AsyncData(profile);
   }
 
+  /// Sets the home pin (map long-press), or removes it with nulls.
+  Future<void> setHome(double? lat, double? lon) async {
+    final p = state.value ?? await future;
+    await save(p.copyWith(home: p.home.withLocation(lat, lon)));
+  }
+
   Future<void> clear() async {
     await ref.read(profileStoreProvider).clearProfile();
     state = const AsyncData(HouseholdProfile.empty);

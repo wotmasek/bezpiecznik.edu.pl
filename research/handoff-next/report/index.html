@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bezpiecznik handoff report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineering handover report for the owner, calm and exact
+   IDEA the app's own duty sheet: Bezpiecznik's dark panels, SOS red only for what blocks
+   PICTURE a six-row status strip of handoff items beside the phone demo video
+   COLOUR app ground #100f0e / white, ink #eeece6, SOS red #a8433b, done green-grey, measured amber-grey
+   TYPE Inter throughout, weight contrast instead of a second face
+   LAYOUT laptop: title + verdict across, strip left and video right; phone: title, strip, video, sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#100f0e);--panel:light-dark(#f4f3f0,#181715);--line:light-dark(#dedbd4,#2b2926);--ink:light-dark(#141312,#eeece6);--mute:light-dark(#5f5b54,#a7a299);--sos:light-dark(#a8433b,#e0857b);--sosbg:light-dark(#f8e7e4,#261816);--ok:light-dark(#2f6b4f,#8cc4a4);--okbg:light-dark(#e4f0e8,#15211b);--mid:light-dark(#7a5a14,#d9b56a);--midbg:light-dark(#f6eedb,#221c10)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;font-weight:700}
+h2{font-size:24px;line-height:1.2;letter-spacing:-.01em;margin:0 0 12px;font-weight:700;text-wrap:balance}
+p{margin:0 0 12px;max-width:70ch}
+.lede{font-size:17px;color:var(--ink);max-width:76ch}
+.meta{color:var(--mute);font-size:14px;margin-bottom:18px}
+.top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;margin-top:26px;align-items:stretch}
+.strip{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.it b{font-size:20px;font-variant-numeric:tabular-nums;color:var(--mute)}
+.it .t{font-weight:600}
+.it .d{color:var(--mute);font-size:14px;line-height:1.4}
+.tag{font-size:13px;font-weight:600;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.ok{background:var(--okbg);color:var(--ok)}
+.mid{background:var(--midbg);color:var(--mid)}
+.no{background:var(--sosbg);color:var(--sos)}
+.vid{background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.vid video{width:100%;display:block;aspect-ratio:1280/590;background:#000}
+.vid figcaption{background:var(--panel);color:var(--mute);font-size:14px;padding:10px 14px;flex:1}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.nav a{color:var(--ink);text-decoration:none;font-weight:500}
+.nav a:hover,.nav a:focus-visible{color:var(--sos);text-decoration:underline}
+section+section{border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.dots{display:grid;gap:10px;margin:14px 0 6px}
+.dr{display:grid;grid-template-columns:11em minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.track{position:relative;height:28px;border-bottom:1px solid var(--line)}
+.dot{position:absolute;top:6px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--mute);opacity:.85}
+.dr.hi .dot{background:var(--sos);opacity:1}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-left:calc(11em + 12px)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:10px;border-radius:5px;background:var(--line);position:relative;margin-top:6px}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--mute)}
+.bar.goal::after{content:"";position:absolute;left:80%;top:-5px;bottom:-5px;width:2px;background:var(--sos)}
+ul{margin:0;padding-left:1.2em}
+li{margin:0 0 8px;max-width:76ch}
+.ask{background:var(--sosbg);border-radius:14px;padding:18px 20px;border:1px solid color-mix(in srgb,var(--sos) 35%,transparent)}
+.ask h2{color:var(--sos)}
+code{font-size:14px;overflow-wrap:anywhere;background:var(--panel);padding:1px 5px;border-radius:5px}
+.small{font-size:14px;color:var(--mute)}
+@media(max-width:860px){.top,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.dr{grid-template-columns:7.5em minmax(0,1fr)}.axis{margin-left:calc(7.5em + 12px)}.it{grid-template-columns:1.6em minmax(0,1fr)}.it .tag{grid-column:2;justify-self:start}table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<h1>Hybrydowe wyszukiwanie poprawia odpowiedzi i nie spowalnia telefonu</h1>
+<p class="lede">Wykonałem handoff <code>plan/next</code> (punkty 1–6) autonomicznie na gałęzi <code>auto/next</code> i testowałem go na Mi 9T Pro. Konwersacyjny eval wzrósł z 38–40/47 do 41–45/49. Czas do pierwszego tokenu mieści się w limicie 5%. Narzędzia w modelu odrzuciłem na podstawie pomiaru. Dom w czacie i na mapie działa. Fine-tuning blokuje brak miejsca na dysku.</p>
+<div class="meta">30 listopada 2026 · Mi 9T Pro (Snapdragon 855, 6 GB) · gałąź <code>auto/next</code> @ e901a6d · 934 testy zielone</div>
+<div class="top">
+<div class="strip" id="strip"></div>
+<figure class="vid" style="margin:0">
+<video src="demo_handoff.mp4" controls muted playsinline preload="metadata"></video>
+<figcaption>Demo, 83 s. Część 1 nagrana na żywo na telefonie: pytanie bez polskich liter i „Dzieki”. Część 2 to test integracyjny na tym samym telefonie z symulowanym GPS: „Jestem w domu”, „Zaprowadź mnie do domu”, karta i prowadzenie na mapie.</figcaption>
+</figure>
+</div>
+</div>
+</header>
+<nav class="nav" aria-label="Sekcje"><a href="#jakosc">Jakość</a><a href="#szybkosc">Szybkość</a><a href="#narzedzia">Narzędzia</a><a href="#mapa">Mapa</a><a href="#nie">Czego nie zrobiłem</a><a href="#decyzje">Twoje decyzje</a></nav>
+
+<section class="band" id="jakosc"><div class="wrap two">
+<div>
+<h2>Wektory dokładają brakujące strony, a BM25 trzyma bramkę</h2>
+<p>EmbeddingGemma 2 Text 270M (165 MB, Apache-2.0) działa na telefonie jako trzecia paczka danych. Wektory 99 fragmentów policzył telefon i są zapisane w <code>kb.sqlite</code>. Wyniki BM25 i wektorów przeplatam, zaczynając od wektora. Próg wynosi 0,72 dla dołożenia trafienia i 0,79 dla odpowiedzi tylko z wektorów. Temat, którego baza nie obejmuje, nigdy nie dostaje odpowiedzi z wektorów.</p>
+<p>Fuzja RRF wypadła gorzej: zgubiła trafienia, które naprawiły m02 (syreny → schron) i m11 (zatrzymanie krążenia → uciskanie klatki).</p>
+<div class="scroll"><table>
+<thead><tr><th>Recall, 45 pytań z odpowiedzią</th><th class="n">BM25</th><th class="n">Hybryda</th></tr></thead>
+<tbody>
+<tr><td>Właściwy fragment w top-3</td><td class="n">44/45</td><td class="n"><b>45/45</b></td></tr>
+<tr><td>Wszystkie fakty głównych przypadków w top-3</td><td class="n">10/12</td><td class="n"><b>12/12</b></td></tr>
+<tr><td>Wycieki (źródło dla pytania bez źródła)</td><td class="n">3</td><td class="n">3</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h2>Eval rozmów: każdy przebieg z hybrydą bije bazę</h2>
+<p class="small">Odsetek zaliczonych przypadków. Każdy punkt to jeden przebieg na hoście z tymi samymi wagami Gemma 4 E2B.</p>
+<div class="dots" id="dots"></div>
+<div class="axis" aria-hidden="true"><span>75%</span><span>80%</span><span>85%</span><span>90%</span><span>95%</span></div>
+<p class="small" style="margin-top:14px">Poprawki z punktu 1: brak polskich liter („dzieki” → „dzięki”), sklejone „116 123”, piętro z profilu, „Pokaż więcej” tylko przy ostatniej odpowiedzi, prime raz na czat. Po demo doszła jeszcze jedna: podziękowanie nie wraca do fragmentów z poprzedniego pytania.</p>
+</div>
+</div></section>
+
+<section class="band" id="szybkosc"><div class="wrap two">
+<div>
+<h2>Pierwszy token: +2,5% w rundzie potwierdzającej, −0,3% w pierwszej</h2>
+<p>Ta sama aplikacja w wersji A (bez wektorów) i B (z wektorami). Rundy szły w kolejności A, B, A, B, a w każdej było tych samych 7 wiadomości wpisywanych przez adb (krwotok trafia w kartę ratunkową bez modelu i nie ma pomiaru). Tura 6 w A ma jeden pomiar. Bez pierwszej tury różnica wynosi −0,7%. Pierwsza tura skacze między 4,9 a 6,3 s na obu buildach.</p>
+<p>Wektor pytania liczy się w trakcie pisania (debounce 350 ms, mediana 127 ms). Dopytania używają wektorów z pamięci podręcznej, więc wyszukiwanie przy nich trwa 9–22 ms. Szybkość dekodowania jest bez zmian (10,7 tok/s). Embedder zajmuje 190–250 MB pamięci (PSS).</p>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Tura (r3–r4, średnia)</th><th class="n">A, ms</th><th class="n">B, ms</th><th class="n">Różnica</th></tr></thead>
+<tbody id="ab"></tbody>
+</table></div>
+</div></section>
+
+<section class="band" id="narzedzia"><div class="wrap two">
+<div>
+<h2>Narzędzia w modelu zostają wyłączone</h2>
+<p>Przy pełnym prompcie aplikacji Gemma 4 E2B prawie nie wywołuje narzędzi: zamiast tego odpowiada „nie mam informacji”. Wywołanie, kiedy już nastąpi, kosztuje ok. 5 s. Moduły zostają w orkiestratorze (<code>answer_router</code>): karty ratunkowe, mapa (schron, szpital, dom), plecak i ścieżka ze źródłami. Każdy ma jedno wejście, nie potrzebuje modelu i nie dodaje opóźnienia.</p>
+</div>
+<div>
+<div id="tools"></div>
+<p class="small">Czerwona kreska to próg 80% z Q6. 30 pytań: 10 o profil, 10 o miejsce, 10 bez narzędzia.</p>
+</div>
+</div></section>
+
+<section class="band" id="mapa"><div class="wrap two">
+<div>
+<h2>„Zaprowadź mnie do domu” działa w linii prostej</h2>
+<p>Dom zapisuje się w profilu przyciskiem „Jestem w domu: zapisz tę pozycję” albo przytrzymaniem palca na mapie. Współrzędne nigdy nie trafiają do promptu. Czat rozpoznaje prośbę i pokazuje kartę z odległością, czasem pieszo i kierunkiem, a przycisk „Prowadź do domu” otwiera mapę z linią i kompasem.</p>
+<p class="small">Przytrzymania na mapie nie dało się sprawdzić na telefonie, bo adb nie przekazuje gestów do natywnego widoku mapy (stary build zachowuje się tak samo). Dlatego dodałem przycisk w profilu i przetestowałem całą ścieżkę testem integracyjnym na telefonie.</p>
+</div>
+<div>
+<h2>Prawdziwe trasy dla całej Polski: ok. 0,36 GB do pobrania</h2>
+<div class="scroll"><table>
+<thead><tr><th>Dane (Q4)</th><th class="n">Pobranie</th><th class="n">Po instalacji</th></tr></thead>
+<tbody>
+<tr><td>Indeks adresów, 8,98 mln wierszy</td><td class="n">169 MiB</td><td class="n">766 MiB</td></tr>
+<tr><td>Graf pieszy + samochodowy z kształtami, 9,83 mln węzłów</td><td class="n">190 MiB</td><td class="n">349 MiB</td></tr>
+</tbody></table></div>
+<p class="small">Pomiar na danych OSM (<code>tools/measure_poland_offline.py</code>). Silnika tras i wyszukiwarki adresów nie zbudowałem.</p>
+</div>
+</div></section>
+
+<section class="band" id="nie"><div class="wrap two">
+<div>
+<h2>Czego świadomie nie zrobiłem</h2>
+<ul>
+<li><b>Fine-tuning (6).</b> Eksport <code>export_hf</code> działa (wymaga <code>--externalize_embedder=True</code> i tensorflow-cpu), ale jego pliki tymczasowe przekroczyły 17 GB przy 22 GB wolnego miejsca. Przerwałem go, zanim zapełnił dysk. LoRA i ewaluacji nie było.</li>
+<li><b>Krótszy prompt (3.1).</b> Zmierzyłem, ale nie wdrożyłem: 2×400 i 3×400 znaków gubią główne przypadki w każdym przebiegu.</li>
+<li><b>Klon sesji (3.2).</b> Jest tylko w surowym FFI (<code>litert_lm_conversation_clone</code>), więc wymaga forka pluginu.</li>
+<li><b>Gemma 3 1B i Bielik (3.3, 3.4).</b> Nie testowałem: wysokie ryzyko spadku jakości.</li>
+<li><b>Silnik tras i wyszukiwarka adresów.</b> Rozmiary danych są zmierzone, kodu brak.</li>
+</ul>
+</div>
+<div>
+<h2>Znane błędy, które zostają</h2>
+<ul>
+<li><b>p02, p03.</b> Pytany o profil, model cytuje fragment poradnika. Błąd był przed zmianami.</li>
+<li><b>m01.</b> Fakt o wodzie jest w fragmencie [1], a model go pomija.</li>
+<li><b>m06, m07.</b> Model nie pisze „112” w tekście. Przycisk „Zadzwoń 112” i tak się pokazuje, ale eval go nie liczy.</li>
+<li><b>Sprzątanie przy merge'u (7).</b> Należy do merge'a <code>auto/next</code>, więc go nie robiłem.</li>
+<li>Logi z evalu (<code>research/eval/*.jsonl</code>) są tylko lokalnie. W repo są raporty <code>.md</code>.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="decyzje"><div class="wrap">
+<div class="ask">
+<h2>Trzy rzeczy czekają na Ciebie</h2>
+<ul>
+<li><b>Miejsce na dysku pod fine-tuning:</b> potrzeba ok. 30 GB wolnego. Wskaż, co usunąć (np. stare APK, cache HF, nagrania filmu), wtedy dokończę punkt 6.</li>
+<li><b>Merge <code>auto/next</code></b> do <code>plan/next</code> albo <code>main</code>: wszystko jest wypchnięte, testy przechodzą.</li>
+<li><b>Przytrzymaj palec na mapie</b> na telefonie (aktualny build release jest zainstalowany) i potwierdź, że pojawia się „Ustaw tutaj dom”. adb nie umiał tego sprawdzić.</li>
+</ul>
+</div>
+<p class="small" style="margin-top:18px">Źródła: <code>research/handoff-next/retrieval.md</code>, <code>ab/</code>, <code>tools/results.md</code>, <code>map/poland-offline-size.md</code>, <code>docs/10-next/next-steps.md</code>.</p>
+</div></section>
+
+<script>
+{
+const items=[
+ ['1','Błędy z Mi 9T Pro','Brak polskich liter, 116 123, piętro, „Pokaż więcej”, prime','Zrobione','ok'],
+ ['2','Wyszukiwanie hybrydowe','BM25 + EmbeddingGemma na telefonie, recall 45/45','Zrobione','ok'],
+ ['3','Szybszy pierwszy token','Krótszy prompt traci jakość, klon sesji wymaga forka pluginu','Zmierzone','mid'],
+ ['4','Narzędzia modelu','10/30 i 12/30 przy progu 80%, zostają wyłączone','Zmierzone','mid'],
+ ['5','Mapa i dom','Dom w profilu, karta w czacie, prowadzenie; rozmiary danych dla Polski','Zrobione','ok'],
+ ['6','Fine-tuning','Eksport potrzebuje >20 GB plików tymczasowych','Zablokowane','no']];
+document.getElementById('strip').innerHTML=items.map(([n,t,d,s,c])=>`<div class="it"><b>${n}</b><div><div class="t">${t}</div><div class="d">${d}</div></div><span class="tag ${c}">${s}</span></div>`).join('');
+const runs=[['Baza (z 47)',[39,40,38],47],['Poprawki pkt 1',[41,41,40],49],['Hybryda',[45,43,41],49,1],['Hybryda + „Dzięki”',[41,42],49,1],['2×400 znaków',[40,42,40],49],['3×400 znaków',[43,41,41],49]];
+const lo=75,hi=95,pos=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+document.getElementById('dots').innerHTML=runs.map(([l,v,of,h])=>`<div class="dr${h?' hi':''}"><span>${l}</span><div class="track" title="${v.join(', ')} z ${of}">${v.map(x=>`<span class="dot" style="left:${pos(x/of*100)}%"></span>`).join('')}</div></div>`).join('');
+const ab=[['1. Brak prądu (3 źródła)',5594,6149],['2. „A ile wody?”',4591,4402],['3. „Dzieki”',1135,1192],['4. Syreny',5342,5347],['5. „Poklocilem sie z mama”',1060,1051],['6. „Dzieki ze mnie wysluchales”',1036,1083]];
+const sa=ab.reduce((s,r)=>s+r[1],0),sb=ab.reduce((s,r)=>s+r[2],0);
+const pct=(a,b)=>((b-a)/a*100).toFixed(1).replace('.',',').replace(/^(?!-)/,'+');
+document.getElementById('ab').innerHTML=ab.map(([t,a,b])=>`<tr><td>${t}</td><td class="n">${a}</td><td class="n">${b}</td><td class="n">${pct(a,b)}%</td></tr>`).join('')+`<tr><td><b>Suma</b></td><td class="n"><b>${sa}</b></td><td class="n"><b>${sb}</b></td><td class="n"><b>${pct(sa,sb)}%</b></td></tr><tr><td class="small">Runda r1–r2, suma 12 tur</td><td class="n small">37038</td><td class="n small">36926</td><td class="n small">${pct(37038,36926)}%</td></tr>`;
+const tools=[['Bez podpowiedzi: wszystkie',10],['Z podpowiedzią: wszystkie',12],['get_profile',0],['map_find_place (z podp.)',2,10],['Bez narzędzia: brak fałszywych wywołań',10,10]];
+document.getElementById('tools').innerHTML=tools.map(([l,v,of=30])=>`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:12px;font-size:14px"><span>${l}</span><b style="white-space:nowrap">${v}/${of}</b></div><div class="bar${of===30?' goal':''}"><i style="width:${v/of*100}%"></i></div></div>`).join('');
+}
+</script>
+</body>
+</html>

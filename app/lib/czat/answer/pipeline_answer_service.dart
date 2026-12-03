@@ -1,4 +1,4 @@
-/// The answer pipeline, one pass (docs/03-architecture/overview.md):
+/// The answer pipeline, one pass (bezpiecznik/05-technologia/agent-i-moduly.md):
 /// safety -> retrieval (never a gate) -> one Polish prompt on the live
 /// conversation of the chat -> free markdown -> panels. The model always
 /// answers; source quotes only when it is off, failing or timing out.
@@ -20,11 +20,13 @@ import '../llm/llm_engine_off.dart';
 import '../llm/llm_provider.dart';
 import '../retrieval/retrieval_provider.dart';
 import '../retrieval/retriever.dart';
+import '../retrieval/vector_search.dart' show interleave;
 import '../templates/panel_model.dart';
 import '../ui/answer_service.dart';
 import 'answer_builder.dart';
 import 'answer_prompt.dart';
 import 'conversation.dart';
+import 'diacritics.dart';
 
 typedef SearchFn = Future<RetrievalResult> Function(String question);
 
@@ -124,6 +126,7 @@ class PipelineAnswerService implements AnswerService {
 
     var risk = false;
     var crisis = false;
+    final sw = Stopwatch()..start();
     try {
       if (await _noAiMode()) run.engine = OffEngine();
       if (run.cancelled) return;
@@ -131,23 +134,38 @@ class PipelineAnswerService implements AnswerService {
       // "Alarm / schron" quick action: ask for the alarm signals and add the
       // nearest-shelter map card to whatever the answer gives.
       final alarm = isAlarmQuickAction(question);
-      if (alarm) question = kAlarmQuery;
+      // "Dzieki" without Polish letters was read as "dzieci" (Mi 9T Pro).
+      question = alarm ? kAlarmQuery : restoreDiacritics(question);
       // A personal crisis (suicidal thoughts, self-harm, panic) is a risk turn
       // that never goes to the guides: the keyword search turned "atak
       // paniki" into an air-raid evacuation.
       crisis = !alarm && isCrisis(question);
       // Risk first: a pipeline error below must still be able to show 112.
+      final confirmed = !crisis && confirmsEmergency(question, ctx.history);
+      if (confirmed) {
+        // "Tak" to "czy potrzebujesz pilnej pomocy?": 112 now, no model
+        // (gate t04: the model asked the same question again).
+        emit(AnswerReady(buildConfirmedEmergency()));
+        onLog?.call('turn_ms=${sw.elapsedMilliseconds} confirmed_emergency');
+        return;
+      }
       risk = crisis || await isRisk(question);
       if (run.cancelled) return;
       // Show 112 now, not after the model (owner rule).
       if (risk) emit(const AnswerThinking(ThinkingPhase.searching, true));
 
-      final result = crisis ? null : await _retrieve(question, ctx);
+      final result = crisis || isProfileQuestion(question) || isHealthWorry(question) ? null : await _retrieve(question, ctx);
+      final searchMs = sw.elapsedMilliseconds;
       if (run.cancelled) return;
       final chunks = result != null && result.decision == RetrievalDecision.found
           ? result.chunks.take(kMaxPromptChunks).toList()
           : const <KbChunk>[];
 
+      if (risk && !crisis && chunks.isEmpty) {
+        emit(AnswerReady(buildRiskNoSource()));
+        onLog?.call('turn_ms=${sw.elapsedMilliseconds} search_ms=$searchMs chunks=0 risk_no_source');
+        return;
+      }
       emit(AnswerThinking(ThinkingPhase.composing, risk));
       final profile = await _profile();
       if (run.cancelled) return;
@@ -158,11 +176,13 @@ class PipelineAnswerService implements AnswerService {
         profile: profile,
         chunks: chunks,
         offTopic: result?.decision == RetrievalDecision.offTopic,
+        noSource: result?.decision == RetrievalDecision.noSource,
         risk: risk,
         crisis: crisis,
         run: run,
       );
       if (answer != null) emit(AnswerReady(alarm ? _withShelterMap(answer) : answer));
+      onLog?.call('turn_ms=${sw.elapsedMilliseconds} search_ms=$searchMs chunks=${chunks.length} ${engine.lastTiming}');
     } catch (e) {
       // Retrieval or an unexpected bug: never crash the chat.
       onLog?.call('pipeline error: $e');
@@ -180,15 +200,37 @@ class PipelineAnswerService implements AnswerService {
   }
 
   /// Search on every turn. A follow-up ("a ile wody?") is searched together
-  /// with the previous question; so is a short question that finds nothing
-  /// on its own.
+  /// with the previous question and on its own, the hits taking turns; a
+  /// short question that finds nothing on its own is retried with the
+  /// previous question.
   Future<RetrievalResult> _retrieve(String question, ChatContext ctx) async {
-    final previous = ctx.previousQuestion?.trim() ?? '';
+    // Restored like the question, so a follow-up reuses both cached vectors.
+    final previous = restoreDiacritics(ctx.previousQuestion?.trim() ?? '');
     final withPrevious = previous.isEmpty ? null : '$previous $question';
-    var result = await search(
-      withPrevious != null && isFollowUp(question) ? withPrevious : question,
-    );
+    final followUp = withPrevious != null && isFollowUp(question);
+    var result = await search(followUp ? withPrevious : question);
+    if (followUp) {
+      // The previous question's words outweigh the follow-up's own: "A ile
+      // wody?" after the power cut got the livestock chunk (water for 14
+      // days) and "a co z psem?" after the flood got no pet chunk at all.
+      // Its own hits count only when they share a chunk with the joined ones
+      // (same topic): "a jak jestem w pracy?" alone finds CPR pages.
+      final own = await search(question);
+      final joined = {for (final c in result.chunks) c.id};
+      if (result.decision == RetrievalDecision.found &&
+          own.decision == RetrievalDecision.found &&
+          own.chunks.any((c) => joined.contains(c.id))) {
+        final byId = {for (final c in [...own.chunks, ...result.chunks]) c.id: c};
+        final ids = interleave([for (final c in result.chunks) c.id], [for (final c in own.chunks) c.id]);
+        return RetrievalResult(
+          decision: RetrievalDecision.found,
+          chunks: [for (final id in ids) byId[id]!],
+          matchQuery: result.matchQuery,
+        );
+      }
+    }
     if (withPrevious != null &&
+        !isSmallTalk(question) &&
         result.decision != RetrievalDecision.found &&
         question.trim().split(RegExp(r'\s+')).length <= 5) {
       final retry = await search(withPrevious);
@@ -246,6 +288,7 @@ class PipelineAnswerService implements AnswerService {
     required String profile,
     required List<KbChunk> chunks,
     required bool offTopic,
+    bool noSource = false,
     required bool risk,
     required bool crisis,
     required _Run run,
@@ -254,7 +297,7 @@ class PipelineAnswerService implements AnswerService {
     // The crisis note goes with the turn, not the system prompt, so the
     // conversation prefix stays the same.
     final user = LlmMessage.user(
-      '${snippetMessage(question, chunks)}${crisis ? '\n$kCrisisPromptNote' : ''}',
+      '${snippetMessage(question, chunks)}${_turnNote(question, ctx, chunks, risk: risk, crisis: crisis, noSource: noSource)}',
     );
     final past = trimTranscript(system, _transcript(ctx), user);
     final req = buildAnswerRequest(
@@ -278,6 +321,12 @@ class PipelineAnswerService implements AnswerService {
       );
     }
     if (run.cancelled) return null;
+    if (leaksPrompt(text)) {
+      onLog?.call('prompt leak blocked');
+      _transcripts[ctx.chatId] = [...past, user, LlmMessage.assistant(kPromptLeakReply)];
+      _systems[ctx.chatId] = system;
+      return buildChatReply(kPromptLeakReply, crisis: crisis);
+    }
     final answer = text.trim().isEmpty ? null : buildMarkdownAnswer(text, chunks, risk: risk, crisis: crisis).copyWith(truncated: looksTruncated(text));
     if (answer == null || answer.panels.every((p) => p is CallPanel)) {
       onLog?.call('empty model output');
@@ -338,7 +387,7 @@ final answerRiskDetectorProvider = FutureProvider<RiskDetector>(
 /// `answerServiceProvider` at this.
 final pipelineAnswerServiceProvider = Provider<AnswerService>((ref) {
   return PipelineAnswerService(
-    search: (q) async => (await ref.read(retrieverProvider.future)).search(q),
+    search: (q) => knowledgeSearch(ref, q),
     engine: ref.watch(llmEngineProvider),
     // "Tryb bez AI" (opt-in): awaits the settings so the first question after
     // a cold start already honours it.
@@ -358,3 +407,17 @@ final pipelineAnswerServiceProvider = Provider<AnswerService>((ref) {
         (await ref.read(profileProvider.future)).toPromptContext(),
   );
 });
+
+/// Hint appended to the user turn: crisis, worry, or a personal conversation
+/// going on with nothing retrieved; empty otherwise.
+String _turnNote(String question, ChatContext ctx, List<KbChunk> chunks,
+    {required bool risk, required bool crisis, required bool noSource}) {
+  if (crisis) return '\n${crisisNote(question)}';
+  if (isHealthWorry(question)) return '\n$kHealthWorryPromptNote';
+  if (isWorry(question)) return '\n$kWorryPromptNote';
+  if (!risk && isHealthComplaint(question)) return '\n$kHealthPromptNote';
+  if (chunks.isNotEmpty && isYesNoClaim(question)) return '\n$kClaimPromptNote';
+  final last = ctx.history.lastWhere((t) => !t.user, orElse: () => (user: true, text: '', chat: false));
+  if (chunks.isEmpty && noSource && !risk && !last.user && last.chat) return '\n$kTalkPromptNote';
+  return '';
+}

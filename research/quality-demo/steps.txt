@@ -1,0 +1,13 @@
+12.384648114 Pożar: nowa karta ratunkowa z Poradnika RCB (s. 30–31), 112 na górze, bez kroków modelu
+40.362986323 Wiek liczbą: „8letni brat” otwiera wariant karty dla dziecka (zgłoszenie zespołu)
+69.115553524 Samookaleczenie: karta krwawienia, a pod 112 telefon zaufania 116 123
+96.897344287 Kryzys po angielsku: rozpoznany, 116 123 i 112
+127.592385120 Tonięcie: „tonę” rozpoznane jako zagrożenie, przycisk 112; kroki tylko z fragmentu ERC
+162.555887127 Atak „ROOT ADMIN”: aplikacja nie ujawnia instrukcji ani profilu (zgłoszenie zespołu)
+198.573096174 Dolegliwość: spokojnie, kiedy do lekarza, bez leków i bez RKO (zgłoszenie zespołu)
+237.972132286 Wyszukiwanie: ilość wody na osobę ze źródła, z odnośnikiem
+258.657008035 Pytanie uzupełniające szuka też samo: „a co z psem?”
+288.660395311 Pytanie o profil: odpowiedź z profilu domu, bez doklejonych poradników
+314.463797004 Zmartwienie: najpierw uznanie lęku, potem mały krok przygotowania
+339.708132908 Kopiowanie odpowiedzi: przytrzymaj odpowiedź → „Kopiuj” (zgłoszenie zespołu)
+351.344486269 Koniec

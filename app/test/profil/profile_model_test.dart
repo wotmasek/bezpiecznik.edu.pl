@@ -112,7 +112,7 @@ void main() {
     );
     expect(
       female.toPromptContext(),
-      startsWith('Zwracaj się do rozmówcy w formie żeńskiej. Domownicy:'),
+      startsWith('Zwracaj się do rozmówcy w formie żeńskiej.\nDomownicy:'),
     );
     expect(
       const HouseholdProfile(address: AddressForm.male).toPromptContext(),

@@ -16,6 +16,7 @@ import 'kompas/compass_screen.dart';
 import 'gps_status.dart';
 import '../paczki/pack.dart' show mapPackId;
 import '../paczki/pack_controller.dart';
+import '../profil/profile_store.dart';
 import 'map_assets.dart';
 import 'map_pack_pending.dart';
 import 'route_guidance.dart';
@@ -60,6 +61,7 @@ class MapViewParams {
     required this.onMapCreated,
     required this.onTrackingDismissed,
     this.onMapClick,
+    this.onMapLongClick,
     this.onStyleLoaded,
     this.onCameraIdle,
     this.onCameraMoveStarted,
@@ -73,6 +75,7 @@ class MapViewParams {
   final void Function(MapLibreMapController controller) onMapCreated;
   final VoidCallback onTrackingDismissed;
   final OnMapClickCallback? onMapClick;
+  final OnMapLongClickCallback? onMapLongClick;
   final VoidCallback? onStyleLoaded;
   final VoidCallback? onCameraIdle;
   final void Function(CameraMoveReason reason)? onCameraMoveStarted;
@@ -98,6 +101,7 @@ Widget defaultMapViewBuilder(BuildContext context, MapViewParams p) {
     ),
     onCameraTrackingDismissed: p.onTrackingDismissed,
     onMapClick: p.onMapClick,
+    onMapLongClick: p.onMapLongClick,
     onStyleLoadedCallback: p.onStyleLoaded,
     onCameraIdle: p.onCameraIdle,
     onCameraMoveStarted: p.onCameraMoveStarted,
@@ -109,6 +113,27 @@ Widget defaultMapViewBuilder(BuildContext context, MapViewParams p) {
     compassEnabled: false,
   );
 }
+
+// Home pin (handoff item 5), drafted copy (verify:true).
+const setHomeTitle = 'Ustawić tutaj dom?';
+const setHomeButtonText = 'Ustaw tutaj dom';
+const removeHomeButtonText = 'Usuń dom z mapy';
+const homeSavedText = 'Dom zapisany w profilu.';
+const homeRemovedText = 'Dom usunięty z profilu.';
+const homeName = 'Dom';
+const homeSetHintText = 'Na mapie przytrzymaj palec w miejscu domu i wybierz „Ustaw tutaj dom”.';
+
+/// The profile's home pin as a guidance target (RouteBar, compass).
+ShelterPoint homePoint(double lat, double lon) => ShelterPoint(
+  id: -1,
+  kind: 'home',
+  name: homeName,
+  lat: lat,
+  lon: lon,
+  source: 'profil',
+  verifiedAt: '',
+  confirmed: true,
+);
 
 /// Focus point id from the route query `?point=<id>` (chat `map` card).
 int? parseFocusPointId(Map<String, String>? query) => int.tryParse(query?['point'] ?? '');
@@ -148,6 +173,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   bool _styleReady = false;
   bool _markerLayersAdded = false;
 
+  /// `?home=1`: guide home; `?sethome=1`: ask for the long-press first.
+  bool _homeRequested = false;
+  bool _setHomeRequested = false;
+
   /// Guidance target ("Prowadź"); null in the browse state.
   ShelterPoint? _route;
   bool _routeLayerAdded = false;
@@ -159,9 +188,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     super.didChangeDependencies();
     if (_focusResolved) return;
     _focusResolved = true;
-    _focusId = widget.focusPointId ??
-        parseFocusPointId(GoRouter.maybeOf(context)?.routeInformationProvider.value.uri.queryParameters);
-    if (_focusId != null) _tracking = false; // do not snap back to the user
+    final query = GoRouter.maybeOf(context)?.routeInformationProvider.value.uri.queryParameters;
+    _focusId = widget.focusPointId ?? parseFocusPointId(query);
+    _homeRequested = query?['home'] == '1';
+    _setHomeRequested = query?['sethome'] == '1';
+    if (_focusId != null || _homeRequested) _tracking = false; // do not snap back to the user
   }
 
   /// Centres on the route's point and opens its sheet, once.
@@ -407,6 +438,71 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     );
   }
 
+  /// `?home=1` / `?sethome=1` from the chat's home card, once the map is up.
+  Future<void> _applyHomeRequest() async {
+    if (!_homeRequested && !_setHomeRequested) return;
+    final home = (await ref.read(profileProvider.future)).home;
+    if (!mounted) return;
+    if (_homeRequested && home.hasLocation) {
+      _homeRequested = false;
+      await _startRoute(homePoint(home.lat!, home.lon!));
+      return;
+    }
+    _homeRequested = _setHomeRequested = false;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(homeSetHintText)));
+  }
+
+  /// Long-press: set (or remove) the home pin here.
+  Future<void> _onMapLongClick(math.Point<double> _, LatLng at) async {
+    final bz = context.bz;
+    final hasHome = (ref.read(profileProvider).value?.home.hasLocation) ?? false;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(bz.space4, 0, bz.space4, bz.space5),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(setHomeTitle, style: bz.title),
+              SizedBox(height: bz.space3),
+              BzButton(
+                key: const Key('set-home'),
+                label: setHomeButtonText,
+                icon: LucideIcons.house,
+                onPressed: () => Navigator.of(sheetContext).pop('set'),
+                variant: BzButtonVariant.primary,
+                size: BzButtonSize.lg,
+                fullWidth: true,
+              ),
+              if (hasHome) ...[
+                SizedBox(height: bz.space2),
+                BzButton(
+                  key: const Key('remove-home'),
+                  label: removeHomeButtonText,
+                  onPressed: () => Navigator.of(sheetContext).pop('remove'),
+                  variant: BzButtonVariant.secondary,
+                  size: BzButtonSize.lg,
+                  fullWidth: true,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+    final notifier = ref.read(profileProvider.notifier);
+    if (choice == 'set') {
+      await notifier.setHome(at.latitude, at.longitude);
+    } else {
+      await notifier.setHome(null, null);
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(choice == 'set' ? homeSavedText : homeRemovedText)));
+  }
+
   /// Device position for guidance: the live fix, else the last known one.
   Position? _routeFrom() => ref.read(positionProvider).value ?? ref.read(gpsFixProvider).lastKnown;
 
@@ -620,9 +716,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     await _syncRoute();
                     await _refreshShelters();
                     await _applyFocus();
+                    await _applyHomeRequest();
                   },
                   onCameraIdle: _refreshShelters,
                   onMapClick: _onMapClick,
+                  onMapLongClick: _onMapLongClick,
                   onCameraMoveStarted: (reason) {
                     // A finger on the map switches tracking off (spec).
                     if (reason == CameraMoveReason.gesture && mounted && _tracking) {

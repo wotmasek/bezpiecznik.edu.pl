@@ -19,7 +19,7 @@
 
 ## Co zostaje dla budującego
 
-- Dokładny próg pewności wyszukiwania i reguły walidatora (dobrać na zestawie testowym).
+- Progi wyszukiwania (BM25, wektory) i reguły odpowiedzi stroić tylko na [bramce jakości](../05-technologia/testy-odpowiedzi.md).
 - Wybór konkretnego modelu po teście po polsku.
 - Projekt wizualny: spokojny, czytelny, „służbowy”, bez estetyki gry i bez wojskowego kiczu.
 - Format grafu tras i sposób jego budowy z OSM.

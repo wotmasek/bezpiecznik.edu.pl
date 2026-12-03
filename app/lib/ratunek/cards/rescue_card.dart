@@ -19,6 +19,7 @@ const List<String> rescueCardIds = <String>[
   'bleeding',
   'unconscious',
   'aed',
+  'fire',
 ];
 
 final RegExp _idPattern = RegExp(r'^[a-z_]+$');

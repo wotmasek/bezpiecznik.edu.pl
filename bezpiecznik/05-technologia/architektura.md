@@ -28,8 +28,8 @@ Bezpiecznik to natywna aplikacja mobilna na **Android i iOS**. Nie ma wersji web
 |---|---|---|
 | Aplikacja | Flutter (Dart) | Jeden kod na Android i iOS |
 | Stan i nawigacja | `riverpod`, `go_router` | |
-| Lokalne AI | Gemma 4 E2B przez `flutter_edge_ai` (dawniej `flutter_gemma`, wycofany; LiteRT-LM, plik `.litertlm`) | Alternatywy: Gemma 4 E4B, Bielik 4.5B v3. Szczegóły: [lokalne AI](lokalne-ai.md) |
-| Baza wiedzy | `sqlite3` 3.x (wbudowana SQLite przez hooki; `sqlite3_flutter_libs` jest wycofany), opcjonalnie `drift`. FTS5 i R*Tree są w domyślnych binarkach `sqlite3` (sprawdzone w dokumentacji hooka) | MVP: samo FTS5. Po MVP: wektory w tej samej bazie, podobieństwo liczone w Dart |
+| Lokalne AI | Gemma 4 E2B przez `flutter_edge_ai` (dawniej `flutter_gemma`, wycofany; LiteRT-LM, plik `.litertlm`), CPU, kontekst 4096, jedna żywa rozmowa na czat | Szczegóły i odrzucone alternatywy: [lokalne AI](lokalne-ai.md). Przebieg odpowiedzi: [agent i moduły](agent-i-moduly.md) |
+| Baza wiedzy | `sqlite3` 3.x (wbudowana SQLite przez hooki; `sqlite3_flutter_libs` jest wycofany), opcjonalnie `drift`. FTS5 i R*Tree są w domyślnych binarkach `sqlite3` (sprawdzone w dokumentacji hooka) | FTS5 (BM25) i wektory w tej samej bazie (`chunk_vectors`), podobieństwo liczone w Dart. Wektor pytania: EmbeddingGemma 2 270M przez `flutter_edge_ai_litertlm` |
 | Profil domu i historia czatów | `sqlite3` 3.x z SQLCipher lub SQLite3MultipleCiphers (opcja hooka; `sqlcipher_flutter_libs` jest wycofany), `flutter_secure_storage` (klucz) | Jedna szyfrowana baza użytkownika: profil i czaty |
 | Mapa | `maplibre_gl` z lokalnymi kafelkami **MBTiles** (`mbtiles://`, działa na Androidzie i iOS; plik skopiować z assets na dysk, bo silnik nie czyta z paczki assets). PMTiles z pliku nie jest potwierdzone na iOS; zapasowo `flutter_map` + `vector_map_tiles` | Szczegóły: [mapa offline](mapa-offline.md) |
 | Trasy | Własny graf dróg z OSM, A* w Dart | Graf w płaskich tablicach, podzielony na kafelki |
@@ -60,16 +60,21 @@ Aktualne wersje pakietów i obsługę obu platform trzeba sprawdzić na pub.dev 
 
 ## Moduły aplikacji
 
+Moduły czatu (karty, mapa, plecak) i przebieg jednej odpowiedzi: [agent i moduły](agent-i-moduly.md).
+
 ```
 lib/
-  czat/            przepływ odpowiedzi, szablony, wiele czatów, tryb bez AI, okno PDF z podświetleniem
-  ratunek/         karty ratunkowe, instruktor RKO, rozpoznawanie fraz
+  czat/            router i moduły czatu, ścieżka ze źródłami (answer/), wyszukiwanie (retrieval/),
+                   silnik modelu (llm/), szablony, wiele czatów, tryb bez AI, okno PDF z podświetleniem
+  ratunek/         karty ratunkowe, instruktor RKO, rozpoznawanie fraz ryzyka i kart
   mapa/            mapa, punkty, trasy, kompas, paczki regionów
   profil/          profil domu, reguły planu 72 h i plecaka
   onboarding/      pierwsze uruchomienie, pobieranie paczek
   alarm/           przycisk SOS, panel alarmowy, sygnał ratunkowy
+  paczki/          pobieranie paczek (model, embedder, mapy)
+  poradniki/       czytnik PDF poradników
   ustawienia/
-  wspolne/         baza wiedzy, AI, czujniki, pobieranie paczek, motywy
+  wspolne/         motyw, konfiguracja, powłoka aplikacji
 ```
 
 ## Priorytety pod obciążeniem
@@ -89,7 +94,8 @@ Gdy telefon jest przeciążony lub bateria niska, działają kolejno:
 |---|---|---|
 | Aplikacja z mapą uproszczoną Polski i kartami ratunkowymi | Instalacja (MVP: plik APK z serwera WWW, później sklepy) | Do zmierzenia |
 | Baza wiedzy | Pierwsze uruchomienie | Do zmierzenia |
-| Model AI (Gemma 4 E2B) | Pierwsze uruchomienie, opcjonalnie tylko Wi-Fi | 2,58 GB |
+| Model AI (Gemma 4 E2B) | Pierwsze uruchomienie, opcjonalnie tylko Wi-Fi | 2,59 GB |
+| Embedder pytań (EmbeddingGemma 2 270M, paczka `embedder-gemma-2-270m`) | Pobierana jak model; bez niej wyszukiwanie działa samym BM25 | 165 MB |
 | Województwo szczegółowe | Pierwsze uruchomienie i na żądanie | Setki MB, do zmierzenia |
 
 ## Dystrybucja
